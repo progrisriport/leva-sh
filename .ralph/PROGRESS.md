@@ -328,3 +328,9 @@
 - Live effect (throw-away build): 821 entries get 3 592 tldr examples; build about 6 s, 3 431 entries.
 - For T-7.R / T-10.x: alias pages (`aa` -> `tldr yaa`) are vendored as published; their "View documentation for the original command" example is noise in Leva. A re-vendor that changes the output for the same zip must bump `CONVERTER_REVISION`.
 - `make check` 1945 passed, 19 deselected, coverage gate passed; `make live` 19 passed. Tool coverage 94% (only `fetch_url`, `_today` and `__main__` uncovered: network).
+
+## 2026-12-03T15:57:44Z T-7.3 `leva.verify` (A): sandbox and exec mode — DONE
+- Interactive session. `leva.verify._sandbox` (`SANDBOX_PROFILE`, `Sandbox`, `prepare`, `run_script`) and `leva.verify._exec` (`VerifyResult`, `Verifier`); rules in D-059. A spike in the scratch dir measured the profile first (nested `sandbox-exec` works here).
+- Tests (`tests/unit/test_verify_exec.py`, 42, real `sandbox-exec`, about 1.7 s): pass path, each check and its message, setup, literal bind, unbound placeholder before any file exists, HOME/cwd/TMPDIR inside the sandbox, minimal env, real HOME untouched, writes outside and to a neighbour example denied, /dev/null allowed, signal to the pytest pid denied, own children allowed, stdin /dev/null, TCP connect to a test-owned 127.0.0.1 listener denied (and accepted when unsandboxed, as a control), fail-closed without sandbox-exec, timeout kills the process group, fresh directory, min_macos, static -> ValueError. Mutation check: with the three deny rules weakened, the 5 security tests fail.
+- For T-7.4: `Verifier.verify` raises `ValueError("verify mode static is not supported yet")` for static; add `_static.py` and dispatch there. `command` is unused by exec (noqa ARG002) and is meant for static lookups. `repo` is stored as `Verifier.repo`.
+- `make check` 1987 passed, 19 deselected, verify 100%, coverage gate passed.

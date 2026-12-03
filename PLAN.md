@@ -678,9 +678,9 @@ Each review writes `docs/design/leva-sh/reviews/phase-N.md` (checked items, find
   - The provider (D-046) rejects any JSONL line that is not exactly `{name, platform, description, examples: [{desc, cmd}]}` with string values, a `platform` different from the file stem, or a second page with the same name in one file; example commands that break the D-033 invariants are dropped with a warning. `content_version` hashes `SOURCE.json` and not the JSONL files, so any change of the JSONL output, also a converter change at the same tag, must change `SOURCE.json` (record a converter revision in it).
 - Accept: `uv run pytest tests/unit/test_vendor_tldr.py tests/unit/test_attribution.py tests/integration/test_content_real.py -q`; `make check`.
 
-- [ ] T-7.3 `leva.verify` (A): sandbox and exec mode
+- [x] T-7.3 `leva.verify` (A): sandbox and exec mode
 - Files: `src/leva/verify/{__init__.py,_sandbox.py,_exec.py}`, `tests/unit/test_verify_exec.py`.
-- Refs: DITS §16; ADR-0004 §3; TEST-STRATEGY (verify row); D-016.
+- Refs: DITS §16; ADR-0004 §3; TEST-STRATEGY (verify row); D-016; D-059.
 - Steps:
   - `VerifyResult`.
   - Repo facts (D-049): `Repository.examples(entry_id)` returns each `Example` with its `danger`; `Repository.stats()` is `IndexStats(entries, man_pages, builtins, curated, examples, subcommands)` with no per-verify-mode counts, so `--stats` counts modes itself.
