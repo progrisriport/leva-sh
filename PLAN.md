@@ -660,10 +660,10 @@ Each review writes `docs/design/leva-sh/reviews/phase-N.md` (checked items, find
   4. If the content licence is NOT CC BY 4.0, mark T-7.2 `[!]`, add U-NB3 (decision: drop tldr or relicense), and stop per R7.
 - Accept: the doc concludes "CC BY 4.0 confirmed at <tag>" (or the R7 path was taken).
 
-- [ ] T-7.2 Vendor the tldr snapshot
+- [x] T-7.2 Vendor the tldr snapshot
 - Blocked-by: T-7.1
 - Files: `tools/vendor_tldr.py`, `tests/unit/test_vendor_tldr.py` (synthetic zip, no network), `src/leva/content/tldr/{common.jsonl,osx.jsonl,SOURCE.json,LICENSE.md}`, `src/leva/content/ATTRIBUTION.md`, `tests/unit/test_attribution.py`, `NOTICE.md`.
-- Refs: ADR-0004 §4; D-017.
+- Refs: ADR-0004 §4; D-017; D-057; D-058.
 - Steps:
   - The tool (idempotent):
     - downloads `tldr-pages.en.zip` and `tldr.sha256sums` for `--tag`, then verifies sha256;

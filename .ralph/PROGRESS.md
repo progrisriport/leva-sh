@@ -321,3 +321,10 @@
 - Interactive session. Note `docs/design/leva-sh/spikes/NB-3-tldr-license.md`: latest release `v2.3`; `LICENSE.md` at the tag and the root `LICENSE.md` of `tldr-pages.en.zip` are identical (sha256 `826498c9...`): pages CC BY 4.0, `scripts/` MIT. CC BY 4.0 confirmed at v2.3; NB-3 marked resolved in DESIGN-STATUS.
 - Warning for T-7.2 (D-057): the v2.3 assets were created 2026-12-03T10:28:28Z although the release is from 2025-03-07, so the tag does not pin the content. The pin is the sha256 of the converted zip (today `3372dba7...`, 3 431 467 bytes, 4 795 `common/` + 377 `osx/` pages); SOURCE.json also records the asset `updated_at`. PLAN T-7.2 gained that step (R10).
 - Network: GitHub API (latest release), raw LICENSE.md at the tag, the en zip and `tldr.sha256sums`, into the scratch dir only.
+
+## 2026-12-03T15:51:47Z T-7.2 Vendor the tldr snapshot — DONE
+- Interactive session. `tools/vendor_tldr.py` (`--tag`, `--out`): release metadata -> zip -> `tldr.sha256sums` check -> convert -> validate with `TldrSnapshotProvider` in a temp dir -> write. Rules in D-058. Ran once on `v2.3`: sha256 `3372dba7...` (same bytes as T-7.1), asset `updated_at` 2026-12-03T10:28:28Z, 4 794 `common` + 376 `osx` pages (5 140 after the osx override), 22 877 examples, none dropped by the provider. Rerun is byte-identical.
+- `src/leva/content/tldr/{common.jsonl,osx.jsonl,SOURCE.json,LICENSE.md}` (3.1 MB + 0.15 MB); ATTRIBUTION.md tldr section (tag, sha256, list of changes); NOTICE.md names tag and sha256; `tests/unit/test_attribution.py` keeps both in step with SOURCE.json.
+- Live effect (throw-away build): 821 entries get 3 592 tldr examples; build about 6 s, 3 431 entries.
+- For T-7.R / T-10.x: alias pages (`aa` -> `tldr yaa`) are vendored as published; their "View documentation for the original command" example is noise in Leva. A re-vendor that changes the output for the same zip must bump `CONVERTER_REVISION`.
+- `make check` 1945 passed, 19 deselected, coverage gate passed; `make live` 19 passed. Tool coverage 94% (only `fetch_url`, `_today` and `__main__` uncovered: network).
