@@ -644,7 +644,8 @@ Each review writes `docs/design/leva-sh/reviews/phase-N.md` (checked items, find
   - Write the numbers into `docs/design/leva-sh/reviews/ingest-live.md`.
 - Accept: `make live` (this file) passes; `make check`.
 
-- [ ] T-6.R Phase 6 review (RC + determinism + failure paths)
+- [x] T-6.R Phase 6 review (RC + determinism + failure paths)
+- Files: `docs/design/leva-sh/reviews/phase-6.md`, `src/leva/ingest/{__init__.py,_builder.py,_enrich.py,_pipeline.py,_progress.py}`, `tests/integration/test_ingest_build.py`, `tests/unit/{test_ingest_enrich.py,test_ingest_lock.py,test_sources_probe.py}`, `tests/support/ingest_fakes.py`, `tests/live/{conftest.py,test_ingest_live.py}`.
 - Accept: review note; `make check`; `make live`.
 
 ### Phase 7 — Verification and first curated content
@@ -854,7 +855,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
 - Refs: ARCHITECTURE §3, §5; DITS §15; D-012, D-014.
 - Steps:
   - Wire paths, config, sources, renderer, extractors, providers, probes and IndexBuilder.
-    - Builder facts (D-056): `IndexBuilder(executables=ExecutableScanner(bin dirs), man=ManPageLocator(man dirs, config.sections), renderer=MandocRenderer(), providers=(CuratedYamlProvider(default_root()), TldrSnapshotProvider(default_root())), system=SystemInfo.detect(), config_digest=config.digest(), clock=<aware now>, leva_version=leva.__version__, content_root=default_root())`; `build(target, progress, *, cancel=None)` raises `IngestError` (lock busy, cannot write, too many unreadable pages, `build cancelled`) or `ContentError`; `KeyboardInterrupt` propagates after clean-up.
+    - Builder facts (D-056): `IndexBuilder(executables=ExecutableScanner(bin dirs), man=ManPageLocator(man dirs, config.sections), renderer=MandocRenderer(), providers=(CuratedYamlProvider(default_root()), TldrSnapshotProvider(default_root())), system=SystemInfo.detect(), config_digest=config.digest(), clock=<aware now>, leva_version=leva.__version__, content_root=default_root())`; `build(target, progress, *, cancel=None)` raises `IngestError` (lock busy, cannot write, too many unreadable pages, `build cancelled`) or `ContentError`; `KeyboardInterrupt` propagates after clean-up. A busy lock has `message == leva.ingest.BUSY` (D-056 amendment): with an existing index, use it instead of failing (TEST-STRATEGY §3).
   - Staleness: MISSING/VERSION_CHANGED → `needs_build`.
   - `open_library` factory.
   - Headless `--rebuild` with line progress on stderr; Ctrl-C → 130.

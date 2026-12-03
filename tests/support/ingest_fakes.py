@@ -114,14 +114,23 @@ class FakeCancel:
 class FakeProber:
     """`Prober` for tests: help texts by name; names in `failing` raise `IngestError`.
 
+    `on_run`, when given, is called with the name at the start of every `run`.
+
     Attributes:
         allowlists: Every allowlist the factory received.
         calls: Names passed to `run`, in call order.
     """
 
-    def __init__(self, texts: Mapping[str, str], failing: Collection[str] = ()) -> None:
+    def __init__(
+        self,
+        texts: Mapping[str, str],
+        failing: Collection[str] = (),
+        *,
+        on_run: Callable[[str], None] | None = None,
+    ) -> None:
         self._texts = dict(texts)
         self._failing = frozenset(failing)
+        self._on_run = on_run
         self.allowlists: list[dict[str, tuple[str, ...]]] = []
         self.calls: list[str] = []
 
@@ -133,6 +142,8 @@ class FakeProber:
     def run(self, command: str) -> str:
         """Record the call, then fail or return the text of `command`."""
         self.calls.append(command)
+        if self._on_run is not None:
+            self._on_run(command)
         if command in self._failing:
             raise IngestError(f"probe failed: {command}")
         return self._texts[command]

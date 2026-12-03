@@ -21,7 +21,7 @@ from leva.ingest._enrich import DEFAULT_EXTRACTORS, ProbeFactory, enrich
 from leva.ingest._fingerprint import Fingerprint, Staleness, compute_fingerprint, staleness
 from leva.ingest._lock import LOCK_NAME, index_lock
 from leva.ingest._pipeline import DEFAULT_WORKERS, render_pages
-from leva.ingest._progress import CANCELLED, CancelToken, ProgressSink
+from leva.ingest._progress import CancelToken, ProgressSink, check_cancel
 from leva.manparse import ManRenderer
 from leva.model import IngestError, Kind
 from leva.sources import ExecutableScanner, ManPageLocator, ProbeRunner, SystemInfo
@@ -201,13 +201,13 @@ class IndexBuilder:
         progress.phase("scan", None)
         executables = list(self._executables.scan())
         man_files = list(self._man.locate())
-        _check_cancel(cancel)
+        check_cancel(cancel)
         page_set = render_pages(
             man_files, self._renderer, progress, workers=self._workers, cancel=cancel
         )
         catalog = build_catalog(page_set.pages, page_set.aliases, executables)
         curated, tldr = self._load_content()
-        _check_cancel(cancel)
+        check_cancel(cancel)
         enrichment = enrich(
             catalog.entries,
             curated=curated,
@@ -216,8 +216,9 @@ class IndexBuilder:
             probe_factory=self._probe_factory,
             progress=progress,
             extractors=self._extractors,
+            cancel=cancel,
         )
-        _check_cancel(cancel)
+        check_cancel(cancel)
         digest = self._write(new, enrichment.entries, meta, progress, cancel)
         skipped = page_set.skipped + catalog.skipped + enrichment.skipped
         return _Built(enrichment.entries, skipped, enrichment.curated, digest)
@@ -256,7 +257,7 @@ class IndexBuilder:
             for entry in entries:
                 _write_entry(writer, entry)
                 progress.advance()
-                _check_cancel(cancel)
+                check_cancel(cancel)
             for key, value in meta.items():
                 writer.set_meta(key, value)
             progress.phase("finalize", None)
@@ -286,8 +287,3 @@ def _write_entry(writer: IndexWriter, entry: CatalogEntry) -> None:
     writer.add_notes(entry_id, entry.notes)
     writer.add_related(entry_id, entry.related)
     writer.add_intents(entry_id, entry.intents)
-
-
-def _check_cancel(cancel: CancelToken | None) -> None:
-    if cancel is not None and cancel.is_set():
-        raise IngestError(CANCELLED)

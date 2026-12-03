@@ -9,7 +9,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Final
 
-from leva.ingest._progress import CANCELLED, CancelToken, ProgressSink
+from leva.ingest._progress import CANCELLED, CancelToken, ProgressSink, check_cancel
 from leva.manparse import ManRenderer, ParsedMan, parse_man, read_man_source, stub_target
 from leva.model import IngestError, ManRenderError
 from leva.sources import ManFile
@@ -184,8 +184,7 @@ def _collect(
     """Consume the futures in input order, reporting progress; raise when cancelled."""
     outcomes: list[_Outcome] = []
     for man, future in zip(winners, futures, strict=True):
-        if cancel is not None and cancel.is_set():
-            raise IngestError(CANCELLED)
+        check_cancel(cancel)
         outcome = future.result()
         if isinstance(outcome, _Cancelled):
             raise IngestError(CANCELLED)

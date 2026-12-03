@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Final, Protocol
 
+from leva.model import IngestError
+
 CANCELLED: Final = "build cancelled"
 
 
@@ -42,3 +44,13 @@ class CancelToken(Protocol):
     def is_set(self) -> bool:
         """Return True once the build must stop."""
         ...
+
+
+def check_cancel(cancel: CancelToken | None) -> None:
+    """Raise once the build must stop.
+
+    Raises:
+        IngestError: `CANCELLED` when `cancel` is set.
+    """
+    if cancel is not None and cancel.is_set():
+        raise IngestError(CANCELLED)

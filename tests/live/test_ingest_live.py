@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Final
 
 import pytest
 
+from leva.ingest import IndexBuilder, NullProgress
 from leva.repo import Repository
 from leva.sources import ExecutableScanner
 from leva.store import open_readonly
@@ -80,3 +81,18 @@ def test_subcommand_thresholds(repo: Repository, name: str, minimum: int) -> Non
 
     _log.info("subcommands of %s: %d", name, len(found))
     assert len(found) >= minimum
+
+
+def test_rebuild_gives_the_same_digest(
+    real_builder: IndexBuilder, real_index: LiveIndex, tmp_path: Path
+) -> None:
+    again = real_builder.build(tmp_path / "again" / "index.db", NullProgress())
+
+    _log.info(
+        "rebuild: seconds %.2f (first %.2f), digest %s",
+        again.seconds,
+        real_index.report.seconds,
+        again.digest,
+    )
+    assert again.entries == real_index.report.entries
+    assert again.digest == real_index.report.digest

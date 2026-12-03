@@ -10,7 +10,7 @@ from typing import Final, Protocol, TypeAlias
 
 from leva.content import CuratedCommand, TldrPage
 from leva.ingest._catalog import CatalogEntry, assign_ranks, rank_key
-from leva.ingest._progress import ProgressSink
+from leva.ingest._progress import CancelToken, ProgressSink, check_cancel
 from leva.model import IngestError, Kind, Subcommand
 from leva.sources import Executable
 from leva.subcmd import (
@@ -122,6 +122,7 @@ def enrich(
     probe_factory: ProbeFactory,
     progress: ProgressSink,
     extractors: Sequence[SubcommandExtractor] = DEFAULT_EXTRACTORS,
+    cancel: CancelToken | None = None,
 ) -> Enrichment:
     """Attach curated content, tldr examples and subcommands to `entries` (D-055).
 
@@ -138,9 +139,13 @@ def enrich(
         probe_factory: Builds the prober from the allowlist; called exactly once.
         progress: Receives the ``enrich`` phase, one advance per entry and probe warnings.
         extractors: Subcommand extractors run on every entry.
+        cancel: Checked before every probe and every entry; once set the enrichment stops.
 
     Returns:
         The enriched entries, the curated commands without an entry and the curated count.
+
+    Raises:
+        IngestError: ``build cancelled`` once `cancel` is set.
     """
     progress.phase("enrich", len(entries))
     attached, skipped, targets = _attach_curated(entries, curated)
@@ -153,9 +158,10 @@ def enrich(
         for cmd in commands.values()
         if cmd.help_probe is not None and cmd.name in allowlist
     }
-    probes = _probe_subcommands(allowlist, profiles, probe_factory, progress, known)
+    probes = _probe_subcommands(allowlist, profiles, probe_factory, progress, known, cancel)
     result: list[CatalogEntry] = []
     for position, entry in enumerate(ranked):
+        check_cancel(cancel)
         cmd = targets.get(position)
         own = () if cmd is None else cmd.subcommands
         probed = () if cmd is None else probes.get(cmd.name, ())
@@ -252,11 +258,13 @@ def _probe_subcommands(
     probe_factory: ProbeFactory,
     progress: ProgressSink,
     known: Mapping[str, KnownPage],
+    cancel: CancelToken | None,
 ) -> dict[str, list[Subcommand]]:
     """Run the allowed probes in name order; a failed probe warns and gives nothing (D-009)."""
     prober = probe_factory(allowlist)
     found: dict[str, list[Subcommand]] = {}
     for name in sorted(allowlist):
+        check_cancel(cancel)
         try:
             text = prober.run(name)
         except IngestError as exc:

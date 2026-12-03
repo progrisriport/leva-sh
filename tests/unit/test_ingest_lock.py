@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+import leva.ingest
 from leva.ingest import NullProgress
 from leva.ingest._lock import BUSY, LOCK_NAME, index_lock
 from leva.model import IngestError
@@ -42,6 +43,14 @@ def test_second_lock_on_the_same_path_is_busy_with_a_hint(tmp_path: Path) -> Non
     assert caught.value.message == BUSY == "another leva is building the index"
     assert caught.value.hint == "wait for it to finish, then try again"
     assert isinstance(caught.value.__cause__, BlockingIOError)
+
+
+def test_busy_message_is_public_api_of_the_package(tmp_path: Path) -> None:
+    assert "BUSY" in leva.ingest.__all__
+    path = tmp_path / LOCK_NAME
+    with index_lock(path), pytest.raises(IngestError) as caught, index_lock(path):
+        pass
+    assert caught.value.message == leva.ingest.BUSY
 
 
 def test_lock_in_a_missing_directory_is_an_error(tmp_path: Path) -> None:

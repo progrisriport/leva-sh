@@ -13,9 +13,11 @@ from leva.ingest._fingerprint import (
     dir_stat,
     staleness,
 )
+from leva.ingest._lock import BUSY
 from leva.ingest._progress import CancelToken, NullProgress, ProgressSink
 
 __all__ = [
+    "BUSY",
     "DEFAULT_EXTRACTORS",
     "META_SYSTEM",
     "META_VERSION",

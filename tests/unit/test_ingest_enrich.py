@@ -5,6 +5,8 @@ from __future__ import annotations
 from collections.abc import Collection, Mapping, Sequence
 from pathlib import Path
 
+import pytest
+
 from leva.content import (
     CuratedCommand,
     ExampleSpec,
@@ -23,10 +25,11 @@ from leva.ingest._enrich import (
     probe_allowlist,
 )
 from leva.ingest._pipeline import Page
+from leva.ingest._progress import CANCELLED
 from leva.manparse import parse_man
-from leva.model import Example, Note, Origin, Subcommand
+from leva.model import Example, IngestError, Note, Origin, Subcommand
 from leva.sources import Executable, ManFile
-from tests.support.ingest_fakes import FakeProber, RecordingProgress, rendered_page
+from tests.support.ingest_fakes import FakeCancel, FakeProber, RecordingProgress, rendered_page
 
 
 def page(
@@ -101,6 +104,7 @@ def run(
     executables: Sequence[Executable] = (),
     prober: FakeProber | None = None,
     progress: RecordingProgress | None = None,
+    cancel: FakeCancel | None = None,
 ) -> Enrichment:
     fake = prober or FakeProber({})
     return enrich(
@@ -110,6 +114,7 @@ def run(
         executables=executables,
         probe_factory=fake.factory,
         progress=progress or RecordingProgress(),
+        cancel=cancel,
     )
 
 
@@ -530,3 +535,78 @@ def test_output_keeps_the_input_key_order() -> None:
 def test_two_runs_are_equal() -> None:
     assert _scenario() == _scenario()
     assert _scenario().entries != _scenario(extra=["zzz"]).entries
+
+
+# 13. cancel
+PROBE = HelpProbe(("commands",), "brew-commands")
+
+
+def probed_commands() -> tuple[tuple[CatalogEntry, ...], list[CuratedCommand], list[Executable]]:
+    entries = catalog([page("a"), page("b"), page("c")])
+    commands = [curated("a", help_probe=PROBE), curated("b", help_probe=PROBE)]
+    return entries, commands, [exe("/bin/a"), exe("/bin/b")]
+
+
+def test_cancel_set_before_the_call_runs_no_probe_and_no_entry() -> None:
+    entries, commands, executables = probed_commands()
+    cancel = FakeCancel()
+    cancel.set()
+    prober = FakeProber({"a": "x\n", "b": "y\n"})
+    progress = RecordingProgress()
+
+    with pytest.raises(IngestError) as caught:
+        run(
+            entries,
+            commands=commands,
+            executables=executables,
+            prober=prober,
+            progress=progress,
+            cancel=cancel,
+        )
+
+    assert caught.value.message == CANCELLED
+    assert prober.calls == []
+    assert [e for e in progress.events if e[0] == "advance"] == []
+
+
+def test_cancel_set_by_a_probe_stops_before_the_next_probe() -> None:
+    entries, commands, executables = probed_commands()
+    cancel = FakeCancel()
+    prober = FakeProber({"a": "x\n", "b": "y\n"}, on_run=lambda name: cancel.set())
+
+    with pytest.raises(IngestError) as caught:
+        run(entries, commands=commands, executables=executables, prober=prober, cancel=cancel)
+
+    assert caught.value.message == CANCELLED
+    assert prober.calls == ["a"]
+
+
+def test_cancel_set_during_extraction_stops_before_the_next_entry() -> None:
+    entries, commands, executables = probed_commands()
+    cancel = FakeCancel()
+    progress = RecordingProgress(on_advance=lambda n: cancel.set())
+
+    with pytest.raises(IngestError) as caught:
+        run(
+            entries,
+            commands=commands,
+            executables=executables,
+            prober=FakeProber({"a": "x\n", "b": "y\n"}),
+            progress=progress,
+            cancel=cancel,
+        )
+
+    assert caught.value.message == CANCELLED
+    assert [e for e in progress.events if e[0] == "advance"] == [("advance", 1)]
+
+
+def test_unset_cancel_changes_nothing() -> None:
+    entries, commands, executables = probed_commands()
+
+    def enriched(cancel: FakeCancel | None) -> Enrichment:
+        prober = FakeProber({"a": "x\n", "b": "y\n"})
+        return run(
+            entries, commands=commands, executables=executables, prober=prober, cancel=cancel
+        )
+
+    assert enriched(FakeCancel()) == enriched(None)

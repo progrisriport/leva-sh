@@ -47,15 +47,14 @@ class LiveIndex:
 
 
 @pytest.fixture(scope="session")
-def real_index(tmp_path_factory: pytest.TempPathFactory) -> LiveIndex:
-    """Build this Mac's index once into ``tmp_path_factory.mktemp("leva-live")/index.db``."""
-    path = tmp_path_factory.mktemp("leva-live") / "index.db"
+def real_builder() -> IndexBuilder:
+    """Return a builder over this Mac's man pages, executables and bundled content."""
     man_dirs = discover_man_dirs(run_manpath(dict(os.environ)))
     system = SystemInfo.detect()
     _log.info("live system: %s; man dirs: %d", system, len(man_dirs))
     config = LevaConfig()
     root = default_root()
-    builder = IndexBuilder(
+    return IndexBuilder(
         executables=ExecutableScanner(DEFAULT_BIN_DIRS),
         man=ManPageLocator(man_dirs, config.sections),
         renderer=MandocRenderer(),
@@ -66,8 +65,14 @@ def real_index(tmp_path_factory: pytest.TempPathFactory) -> LiveIndex:
         leva_version=leva.__version__,
         content_root=root,
     )
+
+
+@pytest.fixture(scope="session")
+def real_index(real_builder: IndexBuilder, tmp_path_factory: pytest.TempPathFactory) -> LiveIndex:
+    """Build this Mac's index once into ``tmp_path_factory.mktemp("leva-live")/index.db``."""
+    path = tmp_path_factory.mktemp("leva-live") / "index.db"
     started = time.perf_counter()
-    report = builder.build(path, NullProgress())
+    report = real_builder.build(path, NullProgress())
     wall_seconds = time.perf_counter() - started
     _log.info(
         "live build: entries=%d man_pages=%d skipped=%d curated=%d seconds=%.2f wall=%.2f",

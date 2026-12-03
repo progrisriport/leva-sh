@@ -153,13 +153,20 @@ def exits_within(pid: int, timeout: float) -> bool:
 
 
 def test_timeout_kills_process_group_and_removes_temp_dir(tmp_path: Path) -> None:
-    # The script must write both files before the kill; 3 s leaves room for a slow first
-    # exec under load and is still far below the 30 s sleeps.
+    # The script must write both files before the kill. The first exec of a new file is
+    # slow on macOS (the system scans it) and under heavy load can take longer than the
+    # timeout, so the fake runs once with `warm` before the timed run (Phase 6 review F-5).
     pid_file = tmp_path / "grandchild.pid"
     seen = tmp_path / "home.txt"
-    script = f'echo "$HOME" > "{seen}"\n/bin/sleep 30 &\necho $! > "{pid_file}"\nexec /bin/sleep 30'
+    script = (
+        '[ "$1" = warm ] && { echo warm; exit 0; }\n'
+        f'echo "$HOME" > "{seen}"\n/bin/sleep 30 &\necho $! > "{pid_file}"\nexec /bin/sleep 30'
+    )
+    runner = probe(tmp_path, script, timeout=3.0)
+    warm = ProbeRunner({"tool": (str(tmp_path / "bin" / "tool"), "warm")})
+    assert warm.run("tool") == "warm\n"
     with pytest.raises(IngestError, match=r"^probe timed out: tool$"):
-        probe(tmp_path, script, timeout=3.0).run("tool")
+        runner.run("tool")
     assert exits_within(int(pid_file.read_text(encoding="utf-8")), timeout=5.0)
     assert not Path(seen.read_text(encoding="utf-8").strip()).parent.exists()
 
