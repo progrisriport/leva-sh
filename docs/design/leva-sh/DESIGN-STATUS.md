@@ -31,7 +31,7 @@
 ## Non-blocking questions
 - NB-1 Licenze codice (MIT) e contenuto (CC BY 4.0)
 - NB-2 Aggiornare il design system `PyDF Tool/CLAUDE.md` per Textual e nuove convenzioni, prima della UI
-- NB-3 Verificare licenza reale di tldr-pages (fonti discordanti BY / BY-SA)
+- NB-3 Verificare licenza reale di tldr-pages (fonti discordanti BY / BY-SA) — risolta 2026-12-03 (T-7.1): CC BY 4.0 a v2.3, vedi `spikes/NB-3-tldr-license.md`
 - NB-4 Org/utente GitHub e nome del tap
 - NB-5 Conferma lista comandi curati e priorità
 - NB-6 Sezioni man oltre 1 e 8 in v1

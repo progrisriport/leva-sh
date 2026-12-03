@@ -316,3 +316,8 @@
 - F-5: `test_timeout_kills_process_group_and_removes_temp_dir` not reproduced in 40 runs (15 idle, 25 under load); cause is the slow first exec of a new script on macOS (0.064 s vs 0.008 s warm, up to 0.9 s under load) racing the 3 s timeout. Fixed by running the fake once with `warm` before the timed run; no quarantine.
 - For T-9.2: a busy lock is `IngestError` with `message == leva.ingest.BUSY`; with an existing index use it (TEST-STRATEGY §3). For T-8.9: cancel now also stops `enrich` between probes.
 - `make check` 1881 passed, 19 deselected, ingest 100.0%, overall 99.9%; `make live` 19 passed.
+
+## 2026-12-03T14:30:00Z T-7.1 Verify the tldr-pages licence (NB-3) — DONE
+- Interactive session. Note `docs/design/leva-sh/spikes/NB-3-tldr-license.md`: latest release `v2.3`; `LICENSE.md` at the tag and the root `LICENSE.md` of `tldr-pages.en.zip` are identical (sha256 `826498c9...`): pages CC BY 4.0, `scripts/` MIT. CC BY 4.0 confirmed at v2.3; NB-3 marked resolved in DESIGN-STATUS.
+- Warning for T-7.2 (D-057): the v2.3 assets were created 2026-12-03T10:28:28Z although the release is from 2025-03-07, so the tag does not pin the content. The pin is the sha256 of the converted zip (today `3372dba7...`, 3 431 467 bytes, 4 795 `common/` + 377 `osx/` pages); SOURCE.json also records the asset `updated_at`. PLAN T-7.2 gained that step (R10).
+- Network: GitHub API (latest release), raw LICENSE.md at the tag, the en zip and `tldr.sha256sums`, into the scratch dir only.

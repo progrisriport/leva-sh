@@ -650,7 +650,7 @@ Each review writes `docs/design/leva-sh/reviews/phase-N.md` (checked items, find
 
 ### Phase 7 — Verification and first curated content
 
-- [ ] T-7.1 Verify the tldr-pages licence (NB-3)
+- [x] T-7.1 Verify the tldr-pages licence (NB-3)
 - Files: `docs/design/leva-sh/spikes/NB-3-tldr-license.md`.
 - Refs: ADR-0004 §4–5; ANALYSIS R-7; NOTICE.md.
 - Steps:
@@ -671,6 +671,7 @@ Each review writes `docs/design/leva-sh/reviews/phase-N.md` (checked items, find
     - converts pages to JSONL `{name, platform, description, examples:[{desc, cmd}]}`, sorted;
     - normalises `{{[-x|--long]}}` to `-x` and drops mnemonic `[c]` brackets in descriptions;
     - writes SOURCE.json (tag, url, sha256, license, retrieved date) and copies the licence.
+    - release assets are re-uploaded after the release (D-057): also record the asset `updated_at` from the GitHub API in SOURCE.json; the sha256 of the converted zip, not the tag, is the pin.
   - ATTRIBUTION.md: tldr-pages, CC BY 4.0, tag and sha, list of changes.
   - Licence test: ATTRIBUTION mentions tldr-pages and the SOURCE.json tag.
   - Run the tool once (network allowed only here).
