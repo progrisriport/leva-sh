@@ -1,0 +1,91 @@
+schema: 1
+kind: command
+name: open
+section: "1"
+summary: Open a file, folder or web address as if you had double-clicked it in Finder.
+explain: >-
+  open hands what you name to macOS, which picks the default app for it: a PDF opens in
+  Preview, a folder in Finder, an https address in your browser. Use -a to choose the app
+  yourself and -R to show a file in Finder instead of opening it. It is the way to jump from
+  the terminal to the graphical side of the Mac, and it returns at once without waiting for
+  the app.
+intents:
+  - open a file from the terminal
+  - open the current folder in Finder
+  - open a file with a specific app
+  - show a file in Finder
+  - open a url in the browser
+  - open a file in TextEdit
+  - send command output to a text editor
+tags:
+  - macos
+  - files
+  - apps
+notes:
+  - kind: macos
+    text: >-
+      open exists only on macOS. Paths are read relative to the current folder, and a name
+      that looks like a URL is opened as a URL. Use -u to force a URL even when a file of the
+      same name exists.
+  - kind: macos
+    text: >-
+      -a takes an application name or path, so quote names with spaces, as in -a "Visual
+      Studio Code". -b opens with an app given by its bundle identifier instead.
+  - kind: macos
+    text: >-
+      open returns immediately. Add -W to wait until the app has quit, which is what you need
+      when open serves as the $EDITOR program, together with -n.
+examples:
+  - id: open-file
+    desc: Open a file with its default app
+    cmd: open {{file}}
+    verify:
+      mode: static
+      reason: open is on the exec denylist because it launches apps on the real desktop.
+  - id: open-current-folder
+    desc: Open the current folder in Finder
+    cmd: open .
+    verify:
+      mode: static
+      reason: open is on the exec denylist because it launches apps on the real desktop.
+  - id: open-with-app
+    desc: Open a file with an app you choose
+    cmd: open -a "{{app}}" {{file}}
+    verify:
+      mode: static
+      reason: open is on the exec denylist because it launches apps on the real desktop.
+  - id: open-reveal
+    desc: Show a file in Finder instead of opening it
+    cmd: open -R {{file}}
+    verify:
+      mode: static
+      reason: open is on the exec denylist because it launches apps on the real desktop.
+  - id: open-textedit
+    desc: Open a file in TextEdit
+    cmd: open -e {{file}}
+    verify:
+      mode: static
+      reason: open is on the exec denylist because it launches apps on the real desktop.
+  - id: open-url
+    desc: Open a web address in the default browser
+    cmd: open {{url}}
+    verify:
+      mode: static
+      reason: open is on the exec denylist because it launches apps on the real desktop.
+  - id: open-pipe
+    desc: Show the output of a command in the default text editor
+    cmd: ls | open -f
+    verify:
+      mode: static
+      reason: open is on the exec denylist because it launches apps on the real desktop.
+  - id: open-new-instance
+    desc: Start a second copy of an app that is already running
+    cmd: open -n -a "{{app}}"
+    verify:
+      mode: static
+      reason: open is on the exec denylist because it launches apps on the real desktop.
+related:
+  - pbcopy
+  - cd
+  - ls
+  - cat

@@ -1,0 +1,72 @@
+schema: 1
+kind: command
+name: kill
+section: "1"
+summary: Send a signal to a process by its id, usually to ask it to quit.
+explain: >-
+  kill sends a signal to the processes whose ids you give it. The default signal, TERM, asks
+  a program to shut down and lets it tidy up first. If that does not work, signal 9 (KILL)
+  stops it at once without a chance to save anything. Find the process id with ps before you
+  run it, and double-check the number, because kill acts on whatever id you type.
+intents:
+  - stop a process
+  - kill a process by pid
+  - force quit a frozen program
+  - end a hung command
+  - list signal names
+  - send a signal to a process
+  - restart a daemon with hangup
+tags:
+  - processes
+  - signals
+notes:
+  - kind: zsh-bash
+    text: >-
+      Typing kill in zsh runs zsh's own builtin, which also accepts job numbers such as %1
+      and the -n option for a signal number. The program in /bin/kill takes process ids
+      only. Both agree on kill -s NAME pid and kill -9 pid.
+  - kind: safety
+    text: >-
+      Signal 9 (KILL) cannot be caught or ignored, so the program gets no chance to save its
+      work or remove temporary files. Try the default TERM first and wait a moment.
+  - kind: macos
+    text: >-
+      Only the super-user may send signals to other users' processes. kill -l lists the
+      signal names, and kill -l followed by an exit status prints the name of the signal.
+examples:
+  - id: kill-default
+    desc: Ask a process to quit politely
+    cmd: kill {{pid}}
+    verify:
+      mode: static
+      reason: kill is on the exec denylist and the process ids depend on this machine.
+  - id: kill-several
+    desc: Ask two processes to quit
+    cmd: kill {{first}} {{second}}
+    verify:
+      mode: static
+      reason: kill is on the exec denylist and the process ids depend on this machine.
+  - id: kill-hup
+    desc: Send the hangup signal, which many daemons treat as reload your settings
+    cmd: kill -s HUP {{pid}}
+    verify:
+      mode: static
+      reason: kill is on the exec denylist and the process ids depend on this machine.
+  - id: kill-force
+    desc: Force a process that ignores the polite request to stop
+    cmd: kill -9 {{pid}}
+    danger: stops the process instantly with no chance to save its work or clean up
+    verify:
+      mode: static
+      reason: kill is on the exec denylist and the process ids depend on this machine.
+  - id: kill-list
+    desc: List the signal names kill knows
+    cmd: kill -l
+    verify:
+      mode: static
+      reason: kill is on the exec denylist, so its examples are only checked against the man page.
+related:
+  - ps
+  - killall
+  - pgrep
+  - top

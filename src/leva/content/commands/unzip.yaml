@@ -1,0 +1,128 @@
+schema: 1
+kind: command
+name: unzip
+section: "1"
+summary: Extract, list or test the files inside a .zip archive.
+explain: >-
+  unzip opens a .zip archive and, with no options, extracts everything into the current folder
+  with its folder structure. Use -l to list what is inside first, -d to extract somewhere else
+  and -t to check that the archive is intact. If a file already exists, unzip asks what to do,
+  unless you pass -n to keep it or -o to overwrite it. Name files after the archive to extract
+  only those.
+intents:
+  - unzip a file
+  - extract a zip archive
+  - list the contents of a zip
+  - extract a zip into another folder
+  - extract one file from a zip
+  - check if a zip file is corrupt
+  - print a file from a zip without extracting
+tags:
+  - archive
+  - compression
+notes:
+  - kind: macos
+    text: >-
+      unzip needs a terminal answer when a file already exists. In scripts pass -n to never
+      overwrite or -o to always overwrite, otherwise it waits for input.
+  - kind: safety
+    text: >-
+      The man page calls -o a dangerous option, because it overwrites existing files without
+      prompting. List the archive with -l first to see which names it will write.
+  - kind: zsh-bash
+    text: >-
+      Quote wildcards that are meant for unzip, as in unzip archive.zip '*.txt'. Unquoted, the
+      shell expands them against the current folder before unzip sees them.
+examples:
+  - id: unzip-extract
+    desc: Extract everything into the current folder
+    cmd: unzip {{archive}}
+    verify:
+      mode: exec
+      setup: mkdir project && echo hi > project/a.txt && zip -rq archive.zip project && rm -r project
+      bind:
+        archive: archive.zip
+      stdout_contains:
+        - 'Archive:'
+      files_exist:
+        - project/a.txt
+  - id: unzip-list
+    desc: List the contents without extracting
+    cmd: unzip -l {{archive}}
+    verify:
+      mode: exec
+      setup: mkdir project && echo hi > project/a.txt && zip -rq archive.zip project && rm -r project
+      bind:
+        archive: archive.zip
+      stdout_contains:
+        - project/a.txt
+  - id: unzip-to-folder
+    desc: Extract into a folder of your choice
+    cmd: unzip {{archive}} -d {{folder}}
+    verify:
+      mode: exec
+      setup: mkdir project && echo hi > project/a.txt && zip -rq archive.zip project && rm -r project
+      bind:
+        archive: archive.zip
+        folder: out
+      files_exist:
+        - out/project/a.txt
+  - id: unzip-one-file
+    desc: Extract only one file from the archive
+    cmd: unzip {{archive}} {{entry}}
+    verify:
+      mode: exec
+      setup: echo one > a.txt && echo two > b.txt && zip -q both.zip a.txt b.txt && rm a.txt b.txt
+      bind:
+        archive: both.zip
+        entry: b.txt
+      stdout_regex: '(?s)\A(?!.*a\.txt).*: b\.txt'
+      files_exist:
+        - b.txt
+  - id: unzip-test
+    desc: Check that an archive is not damaged
+    cmd: unzip -t {{archive}}
+    verify:
+      mode: exec
+      setup: mkdir project && echo hi > project/a.txt && zip -rq archive.zip project && rm -r project
+      bind:
+        archive: archive.zip
+      stdout_contains:
+        - No errors detected
+  - id: unzip-print
+    desc: Print one file from the archive to the terminal
+    cmd: unzip -p {{archive}} {{entry}}
+    verify:
+      mode: exec
+      setup: echo hello > a.txt && zip -q one.zip a.txt && rm a.txt
+      bind:
+        archive: one.zip
+        entry: a.txt
+      stdout_regex: '^hello\n$'
+  - id: unzip-never-overwrite
+    desc: Extract but skip files that already exist
+    cmd: unzip -n {{archive}}
+    verify:
+      mode: exec
+      setup: echo old > a.txt && echo new > b.txt && zip -q both.zip a.txt b.txt && rm a.txt b.txt && echo mine > a.txt
+      bind:
+        archive: both.zip
+      stdout_regex: '(?s)\A(?!.*a\.txt).*: b\.txt'
+      files_exist:
+        - a.txt
+        - b.txt
+  - id: unzip-overwrite
+    desc: Extract and overwrite existing files without asking
+    cmd: unzip -o {{archive}}
+    danger: replaces files of the same name in the current folder without asking
+    verify:
+      mode: exec
+      setup: echo old > a.txt && zip -q one.zip a.txt && echo mine > a.txt
+      bind:
+        archive: one.zip
+      stdout_regex: '(extracting|inflating): a\.txt'
+related:
+  - zip
+  - tar
+  - gzip
+  - ls

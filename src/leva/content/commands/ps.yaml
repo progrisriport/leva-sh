@@ -1,0 +1,90 @@
+schema: 1
+kind: command
+name: ps
+section: "1"
+summary: List the processes running on the Mac, with their ids, owners and commands.
+explain: >-
+  ps prints a snapshot of running processes. With no options it shows only your own processes
+  that have a terminal, so you usually add -ax to see everything the system runs. The -o
+  option chooses the columns, for example pid, %cpu, %mem and comm, and -p limits the list to
+  given process ids. The id in the PID column is what kill takes when you want to stop a
+  program.
+intents:
+  - list running processes
+  - find a process by name
+  - find the pid of a program
+  - show what is using the cpu
+  - show what is using memory
+  - show processes of a user
+  - see the full command line of a process
+tags:
+  - processes
+  - system
+notes:
+  - kind: bsd-gnu
+    text: >-
+      This is BSD ps. "ps aux" still works as a convenience, but "ps -aux" would ask for the
+      user x, because -u takes user names here. Sorting uses -m for memory and -r for CPU
+      instead of GNU's --sort.
+  - kind: macos
+    text: >-
+      Output cut at the window width can be widened with -w, which uses 132 columns, or with
+      -ww for as many columns as needed. When output goes to a pipe or a file there is no limit.
+  - kind: zsh-bash
+    text: >-
+      ps -ax | grep name also lists the grep itself. A pattern such as '[n]ame' keeps it out
+      of the result.
+examples:
+  - id: ps-all
+    desc: List every process on the system
+    cmd: ps -ax
+    verify:
+      mode: static
+      reason: ps is refused inside the verify sandbox and the list depends on this machine.
+  - id: ps-columns
+    desc: Show only the process id and program name of one process
+    cmd: ps -o pid,comm -p {{pid}}
+    verify:
+      mode: static
+      reason: ps is refused inside the verify sandbox and the output depends on this machine.
+  - id: ps-no-header
+    desc: Print one column without the header, handy in scripts
+    cmd: ps -o comm= -p {{pid}}
+    verify:
+      mode: static
+      reason: ps is refused inside the verify sandbox and the output depends on this machine.
+  - id: ps-full-format
+    desc: Show owner, parent process and start time for every process
+    cmd: ps -ef
+    verify:
+      mode: static
+      reason: ps is refused inside the verify sandbox and the list depends on this machine.
+  - id: ps-memory
+    desc: Show the processes using the most memory first
+    cmd: ps -amcx -o pid,%mem,comm | head -n 6
+    verify:
+      mode: static
+      reason: ps is refused inside the verify sandbox and the list depends on this machine.
+  - id: ps-cpu
+    desc: Show the processes using the most CPU first
+    cmd: ps -arcx -o pid,%cpu,comm | head -n 6
+    verify:
+      mode: static
+      reason: ps is refused inside the verify sandbox and the list depends on this machine.
+  - id: ps-user
+    desc: List the processes of one user
+    cmd: ps -u {{user}}
+    verify:
+      mode: static
+      reason: ps is refused inside the verify sandbox and the list depends on this machine.
+  - id: ps-find
+    desc: Find a program by name and get its process id
+    cmd: ps -ax -o pid,comm | grep -i {{name}}
+    verify:
+      mode: static
+      reason: the matching processes depend on what is running on this machine.
+related:
+  - kill
+  - grep
+  - top
+  - lsof

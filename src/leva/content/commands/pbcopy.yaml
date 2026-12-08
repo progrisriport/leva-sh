@@ -1,0 +1,65 @@
+schema: 1
+kind: command
+name: pbcopy
+section: "1"
+summary: Copy whatever you pipe into it to the macOS clipboard, ready to paste with Cmd+V.
+explain: >-
+  pbcopy reads standard input and puts it on the system clipboard, so you can paste it into
+  any app. It prints nothing on success. Feed it a file with a redirect, or the output of
+  another command with a pipe. It takes no file argument, so pbcopy file.txt does not work.
+  pbpaste is the opposite direction and shares its manual page.
+intents:
+  - copy to the clipboard
+  - copy a file to the clipboard
+  - copy command output
+  - copy the current path
+  - copy text without a trailing newline
+  - pipe into the clipboard
+tags:
+  - macos
+  - clipboard
+notes:
+  - kind: macos
+    text: >-
+      pbcopy and pbpaste are macOS commands. They use the locale to choose the text encoding,
+      so keep LANG=en_US.UTF-8 or another UTF-8 locale set, which Terminal does by default.
+  - kind: zsh-bash
+    text: >-
+      echo adds a newline at the end, which then lands in the clipboard. printf with a format
+      such as '%s' copies the text exactly as given.
+examples:
+  - id: pbcopy-file
+    desc: Copy the contents of a file
+    cmd: pbcopy < {{file}}
+    verify:
+      mode: static
+      reason: pbcopy is on the exec denylist because it changes the real clipboard.
+  - id: pbcopy-pwd
+    desc: Copy the path of the current folder
+    cmd: pwd | pbcopy
+    verify:
+      mode: static
+      reason: pbcopy is on the exec denylist because it changes the real clipboard.
+  - id: pbcopy-listing
+    desc: Copy the names of the files in a folder, one per line
+    cmd: ls -1 | pbcopy
+    verify:
+      mode: static
+      reason: pbcopy is on the exec denylist because it changes the real clipboard.
+  - id: pbcopy-text
+    desc: Copy a piece of text without a trailing newline
+    cmd: printf '%s' "{{text}}" | pbcopy
+    verify:
+      mode: static
+      reason: pbcopy is on the exec denylist because it changes the real clipboard.
+  - id: pbcopy-grep
+    desc: Copy only the lines of a file that contain a word
+    cmd: grep {{word}} {{file}} | pbcopy
+    verify:
+      mode: static
+      reason: pbcopy is on the exec denylist because it changes the real clipboard.
+related:
+  - pbpaste
+  - cat
+  - open
+  - grep

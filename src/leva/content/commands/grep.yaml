@@ -1,0 +1,111 @@
+schema: 1
+kind: command
+name: grep
+section: "1"
+summary: Print the lines of files or piped text that match a word or pattern.
+explain: >-
+  grep reads text line by line and prints the lines that match the pattern you give it. The
+  pattern is a plain word or a regular expression, and the text comes from the files you name
+  or from a pipe. Options change what is reported: line numbers, only the file names, a count,
+  or the lines that do not match. With -r it searches every file inside a folder.
+intents:
+  - search text in files
+  - find a word in a file
+  - search all files in a folder for text
+  - show lines that do not match
+  - count matching lines
+  - find which files contain a string
+  - filter command output
+  - case insensitive search
+tags:
+  - text
+  - search
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The macOS man page documents no -P option, so Perl-style patterns are not available. Use
+      -E for extended regular expressions with alternation like 'a|b'. -r and -R are the same
+      option here.
+  - kind: zsh-bash
+    text: >-
+      Quote patterns that contain characters special to the shell, such as * ? | ( ) or $. A
+      single-quoted pattern reaches grep exactly as typed.
+  - kind: macos
+    text: >-
+      On a binary file grep prints a "Binary file ... matches" message instead of the lines.
+      -a treats the file as text, and -I skips binary files.
+examples:
+  - id: grep-basic
+    desc: Print the lines of a file that contain a word
+    cmd: grep error {{file}}
+    verify:
+      mode: exec
+      setup: printf 'start ok\nerror disk full\nall fine\n' > app.log
+      bind:
+        file: app.log
+      stdout_regex: '^error disk full\n$'
+  - id: grep-ignore-case
+    desc: Match regardless of upper or lower case
+    cmd: grep -i warning {{file}}
+    verify:
+      mode: exec
+      setup: printf 'WARNING low space\nall fine\nWarning again\n' > app.log
+      bind:
+        file: app.log
+      stdout_regex: '^WARNING low space\nWarning again\n$'
+  - id: grep-line-numbers
+    desc: Show the line number in front of each match
+    cmd: grep -n error {{file}}
+    verify:
+      mode: exec
+      setup: printf 'start ok\nerror disk full\nall fine\nerror again\n' > app.log
+      bind:
+        file: app.log
+      stdout_regex: '^2:error disk full\n4:error again\n$'
+  - id: grep-recursive
+    desc: Search every file below the current folder
+    cmd: grep -r TODO .
+    verify:
+      mode: exec
+      setup: mkdir src && echo 'TODO fix this' > src/a.txt && echo done > src/b.txt
+      stdout_contains:
+        - 'src/a.txt:TODO fix this'
+  - id: grep-files-only
+    desc: List only the names of the files that contain a match
+    cmd: grep -rl TODO .
+    verify:
+      mode: exec
+      setup: mkdir src && echo 'TODO fix this' > src/a.txt && echo done > src/b.txt
+      stdout_regex: '^\./src/a\.txt\n$'
+  - id: grep-invert
+    desc: Show the lines that do not match, for example a config without comments
+    cmd: grep -v '^#' {{file}}
+    verify:
+      mode: exec
+      setup: printf '# comment\nname=leva\n# other\nmode=dark\n' > app.conf
+      bind:
+        file: app.conf
+      stdout_regex: '^name=leva\nmode=dark\n$'
+  - id: grep-count
+    desc: Count how many lines match
+    cmd: grep -c error {{file}}
+    verify:
+      mode: exec
+      setup: printf 'error 1\nok\nerror 2\nerror 3\n' > app.log
+      bind:
+        file: app.log
+      stdout_regex: '^3\n$'
+  - id: grep-extended
+    desc: Match either of two words with an extended regular expression
+    cmd: grep -E 'error|warn' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'error bad\ninfo fine\nwarn careful\n' > app.log
+      bind:
+        file: app.log
+      stdout_regex: '^error bad\nwarn careful\n$'
+related:
+  - find
+  - sed
+  - awk
+  - cat

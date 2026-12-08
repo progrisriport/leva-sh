@@ -1,0 +1,121 @@
+schema: 1
+kind: command
+name: sed
+section: "1"
+summary: Edit text as it streams through, to replace words or to delete or print chosen lines.
+explain: >-
+  sed reads text from files or a pipe, applies a small editing command to every line and
+  prints the result, leaving the original untouched. The most common command is s/old/new/,
+  which replaces text; others delete lines (d) or print them (p). A line number, a range or a
+  pattern in front of the command limits which lines it touches. With -i sed rewrites the file
+  itself instead of printing.
+intents:
+  - replace text in a file
+  - find and replace in a file
+  - delete lines matching a pattern
+  - print a range of lines
+  - show a single line of a file
+  - edit a file in place
+  - change text in command output
+  - swap words with a regular expression
+tags:
+  - text
+  - editing
+notes:
+  - kind: bsd-gnu
+    text: >-
+      On macOS -i always takes an extension argument, and an empty one ('') means no backup.
+      GNU-style "sed -i 's/a/b/' file" would treat the script as the extension, so write
+      -i '' or -i .bak.
+  - kind: bsd-gnu
+    text: >-
+      -E selects extended regular expressions, and -r is accepted as the same thing. The
+      macOS man page also documents -I, which edits in place like -i but treats all files as
+      one stream of lines.
+  - kind: safety
+    text: >-
+      Run the command without -i first and read the output. An in-place edit with an empty
+      extension keeps no copy of the original.
+examples:
+  - id: sed-substitute
+    desc: Replace the first "cat" on each line with "dog"
+    cmd: sed 's/cat/dog/' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'the cat sat\ncat and cat\n' > pets.txt
+      bind:
+        file: pets.txt
+      stdout_regex: '^the dog sat\ndog and cat\n$'
+  - id: sed-global
+    desc: Replace every match on each line, not just the first
+    cmd: sed 's/cat/dog/g' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'the cat sat\ncat and cat\n' > pets.txt
+      bind:
+        file: pets.txt
+      stdout_regex: '^the dog sat\ndog and dog\n$'
+  - id: sed-print-line
+    desc: Print only line 2 of a file
+    cmd: sed -n '2p' {{file}}
+    verify:
+      mode: exec
+      setup: seq 1 5 > numbers.txt
+      bind:
+        file: numbers.txt
+      stdout_regex: '^2\n$'
+  - id: sed-print-range
+    desc: Print lines 2 to 4
+    cmd: sed -n '2,4p' {{file}}
+    verify:
+      mode: exec
+      setup: seq 1 5 > numbers.txt
+      bind:
+        file: numbers.txt
+      stdout_regex: '^2\n3\n4\n$'
+  - id: sed-delete-lines
+    desc: Drop every line that starts with #
+    cmd: sed '/^#/d' {{file}}
+    verify:
+      mode: exec
+      setup: printf '# note\nname=leva\n# other\nmode=dark\n' > app.conf
+      bind:
+        file: app.conf
+      stdout_regex: '^name=leva\nmode=dark\n$'
+  - id: sed-extended
+    desc: Swap two numbers with an extended regular expression and groups
+    cmd: sed -E 's/([0-9]+)-([0-9]+)/\2-\1/' {{file}}
+    verify:
+      mode: exec
+      setup: printf '10-20\nrange 3-7 ok\n' > ranges.txt
+      bind:
+        file: ranges.txt
+      stdout_regex: '^20-10\nrange 7-3 ok\n$'
+  - id: sed-in-place-backup
+    desc: Edit a file in place and keep the original as a .bak copy
+    cmd: sed -i .bak 's/foo/bar/' {{file}}
+    danger: rewrites the file in place; only the .bak copy keeps the original text
+    verify:
+      mode: exec
+      setup: echo foo > app.conf
+      bind:
+        file: app.conf
+      files_exist:
+        - app.conf
+        - app.conf.bak
+  - id: sed-in-place
+    desc: Edit a file in place with no backup (macOS needs the empty '')
+    cmd: sed -i '' 's/foo/bar/' {{file}}
+    danger: rewrites the file in place with no backup, so the original text is lost
+    verify:
+      mode: exec
+      setup: echo foo > app.conf
+      bind:
+        file: app.conf
+      files_exist:
+        - app.conf
+related:
+  - grep
+  - awk
+  - cat
+  - tr

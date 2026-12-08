@@ -1,0 +1,108 @@
+schema: 1
+kind: command
+name: find
+section: "1"
+summary: Search a folder and everything below it for files and folders by name, type, size or age.
+explain: >-
+  find walks the folder you give it and every folder inside, and tests each item against the
+  conditions you write after the path. Conditions can be a name pattern, a type such as file
+  or directory, a size, or how long ago the item was changed. Matches are printed by default,
+  but find can also run another command on them with -exec or remove them with -delete. The
+  path comes first and the conditions after it, and they are combined with an implicit "and".
+intents:
+  - find files by name
+  - search for a file in a folder
+  - find files modified recently
+  - find big files
+  - find old files
+  - list all folders below this one
+  - run a command on every matching file
+  - delete files that match a pattern
+tags:
+  - files
+  - search
+notes:
+  - kind: zsh-bash
+    text: >-
+      Put patterns such as '*.txt' in quotes. Unquoted, the shell expands them before find
+      runs, and zsh stops with "no matches found" when nothing in the current folder fits.
+  - kind: safety
+    text: >-
+      -delete acts the moment the test reaches it, so keep it last in the expression. The man
+      page advises running the same command with -print first to see what would go.
+  - kind: bsd-gnu
+    text: >-
+      On macOS -E switches -regex to extended regular expressions, and -regex must match the
+      whole path. A bare number after -mtime counts whole 24-hour periods, but macOS also
+      accepts units, for example -mtime -2h30m.
+examples:
+  - id: find-by-name
+    desc: Find files whose name ends in .txt
+    cmd: find {{folder}} -name '*.txt'
+    verify:
+      mode: exec
+      setup: mkdir docs && touch docs/a.txt docs/b.md
+      bind:
+        folder: docs
+      stdout_regex: '^docs/a\.txt\n$'
+  - id: find-iname
+    desc: Find files by name, ignoring upper and lower case
+    cmd: find . -iname '*.jpg'
+    verify:
+      mode: exec
+      setup: touch a.jpg B.JPG c.png
+      stdout_contains:
+        - ./a.jpg
+        - ./B.JPG
+  - id: find-type-dir
+    desc: List every folder below the current one
+    cmd: find . -type d
+    verify:
+      mode: exec
+      setup: mkdir -p one/two three
+      stdout_contains:
+        - ./one/two
+        - ./three
+  - id: find-old-files
+    desc: Find files not modified for more than 30 days
+    cmd: find . -type f -mtime +30
+    verify:
+      mode: exec
+      setup: touch -t 202001010000 old.txt && touch new.txt
+      stdout_regex: '^\./old\.txt\n$'
+  - id: find-big-files
+    desc: Find files larger than 1 megabyte
+    cmd: find . -type f -size +1M
+    verify:
+      mode: exec
+      setup: head -c 2097152 /dev/zero > big.bin && echo hi > small.txt
+      stdout_regex: '^\./big\.bin\n$'
+  - id: find-maxdepth
+    desc: Look only in the current folder, not in the ones below
+    cmd: find . -maxdepth 1 -type f
+    verify:
+      mode: exec
+      setup: mkdir sub && touch top.txt sub/deep.txt
+      stdout_regex: '^\./top\.txt\n$'
+  - id: find-exec
+    desc: Run grep on all matching files at once and list those containing "error"
+    cmd: find . -name '*.log' -exec grep -l error {} +
+    verify:
+      mode: exec
+      setup: echo error > a.log && echo fine > b.log
+      stdout_regex: '^\./a\.log\n$'
+  - id: find-delete
+    desc: Print and then delete every .tmp file below the current folder
+    cmd: find . -name '*.tmp' -print -delete
+    danger: deletes the matching files permanently, with no Trash and no undo
+    verify:
+      mode: exec
+      setup: touch a.tmp keep.txt
+      stdout_regex: '^\./a\.tmp\n$'
+      files_exist:
+        - keep.txt
+related:
+  - grep
+  - ls
+  - xargs
+  - locate

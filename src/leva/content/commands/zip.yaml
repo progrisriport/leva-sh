@@ -1,0 +1,129 @@
+schema: 1
+kind: command
+name: zip
+section: "1"
+summary: Pack files and folders into a .zip archive that also opens on Windows and Linux.
+explain: >-
+  zip compresses files into a single .zip archive that almost every system can open. Give it
+  the archive name first and then what to put inside. To include everything inside a folder
+  you need -r, which makes zip travel the folder recursively. If the archive already exists,
+  zip adds new files and replaces entries of the same name. When the archive name has no
+  extension, zip adds .zip to it.
+intents:
+  - create a zip file
+  - zip a folder
+  - compress files into a zip
+  - add a file to an existing zip
+  - make a zip without some files
+  - remove a file from a zip
+  - zip files to send by email
+tags:
+  - archive
+  - compression
+notes:
+  - kind: macos
+    text: >-
+      The man page says support for macOS resource forks is expected in a later release, so
+      do not count on them being stored in the archive.
+  - kind: safety
+    text: >-
+      -m moves the files into the archive, which deletes the originals once the zip has been
+      written. The man page recommends testing the archive with -T when you use it.
+  - kind: zsh-bash
+    text: >-
+      Quote or escape patterns given to -x, for example -x '*.log', so zip matches the names
+      itself instead of the shell expanding them first.
+examples:
+  - id: zip-folder
+    desc: Zip a whole folder with everything inside it
+    cmd: zip -r {{archive}} {{folder}}
+    verify:
+      mode: exec
+      setup: mkdir project && echo hi > project/a.txt
+      bind:
+        archive: backup.zip
+        folder: project
+      stdout_contains:
+        - 'adding: project/a.txt'
+      files_exist:
+        - backup.zip
+  - id: zip-files
+    desc: Zip two files into one archive
+    cmd: zip {{archive}} {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: echo one > a.txt && echo two > b.txt
+      bind:
+        archive: both.zip
+        first: a.txt
+        second: b.txt
+      stdout_contains:
+        - 'adding: a.txt'
+        - 'adding: b.txt'
+      files_exist:
+        - both.zip
+  - id: zip-exclude
+    desc: Zip a folder but leave out the .log files
+    cmd: zip -r {{archive}} {{folder}} -x '*.log'
+    verify:
+      mode: exec
+      setup: mkdir project && echo hi > project/a.txt && echo noise > project/run.log
+      bind:
+        archive: backup.zip
+        folder: project
+      stdout_regex: '(?s)\A(?!.*run\.log).*project/a\.txt'
+      files_exist:
+        - backup.zip
+  - id: zip-quiet
+    desc: Zip a folder without printing every file
+    cmd: zip -rq {{archive}} {{folder}}
+    verify:
+      mode: exec
+      setup: mkdir project && echo hi > project/a.txt
+      bind:
+        archive: backup.zip
+        folder: project
+      stdout_regex: '\A\Z'
+      files_exist:
+        - backup.zip
+  - id: zip-junk-paths
+    desc: Store only file names, without the folders they sit in
+    cmd: zip -j {{archive}} {{file}}
+    verify:
+      mode: exec
+      setup: mkdir project && echo hi > project/a.txt
+      bind:
+        archive: flat.zip
+        file: project/a.txt
+      stdout_contains:
+        - 'adding: a.txt'
+      files_exist:
+        - flat.zip
+  - id: zip-update
+    desc: Refresh an archive with files that changed since it was made
+    cmd: zip -u {{archive}} {{file}}
+    verify:
+      mode: exec
+      setup: echo a > a.txt && touch -t 202001010000 a.txt && zip -q notes.zip a.txt && touch a.txt
+      bind:
+        archive: notes.zip
+        file: a.txt
+      stdout_contains:
+        - 'updating: a.txt'
+  - id: zip-delete
+    desc: Remove one file from an existing archive
+    cmd: zip -d {{archive}} {{entry}}
+    danger: removes the entry from the archive for good, there is no undo
+    verify:
+      mode: exec
+      setup: echo a > a.txt && echo b > b.txt && zip -q both.zip a.txt b.txt
+      bind:
+        archive: both.zip
+        entry: b.txt
+      stdout_contains:
+        - 'deleting: b.txt'
+related:
+  - unzip
+  - tar
+  - gzip
+  - cp

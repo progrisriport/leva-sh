@@ -360,3 +360,12 @@
 - Reviewer fixes: cp explain (no "default permissions": cp uses the source mode minus umask) and `-c` note (no unsourced APFS space claim), ln explain (a `-s` source need not exist; relative link paths), cat note adds `-l`, pwd note (man page does not say `-L` needs an exported PWD), `pwd-program` reason, mv related `rename` -> `mkdir` (`rename` is not an entry on macOS).
 - For T-7.R: nothing validates that `related` names exist as entries (`rename` passed `make check`); consider a live or content check. Note kinds are loose for less (`bsd-gnu`/`macos` notes describe GNU less in general); CONTENT-GUIDE could define the kinds more strictly.
 - `make check` green (2067 passed), `make live` 123 passed, `make verify CMD=<name>` exit 0 for all 15.
+
+## 2026-12-08T23:22:09Z T-7.7 Curated batch 3: find, grep, sed, awk, tar, zip, unzip, gzip, open, pbcopy, pbpaste, ps, kill — DONE
+- 13 new YAML files. Examples exec/static/skip: find 8/0/0, grep 8/0/0, sed 8/0/0, awk 8/0/0, tar 8/0/0, zip 7/0/0, unzip 8/0/0, gzip 8/0/0, open 0/8/0, pbcopy 0/5/0, pbpaste 0/6/0, ps 0/8/0, kill 0/5/0. Danger on `find -delete`, `sed -i .bak`/`-i ''`, `tar -x` (3), `zip -d`, `unzip -o`, `gzip`/`gzip -d`, `kill -9`. No skip.
+- Static and why: open/pbcopy/pbpaste/kill are on the exec denylist (D-016); every ps example, because the sandbox refuses the setuid `/bin/ps` (`zsh:1: operation not permitted: ps`, exit 127; checked by the reviewer with `ps -o pid,comm -p 1`), so even stable output (pid 1 is launchd) cannot run as exec.
+- BSD facts used: `sed -i` always takes an extension; tar `-z`/`-j` ignored when reading (auto-detected); `find -mtime` accepts units; `ps -aux` means user "x"; grep documents no `-P`.
+- Reviewer fixes: awk note claimed a single `|` or `.` given to `-F` needs escaping, but macOS awk (20200816) treats a one-character separator literally; note now shows a real regex use (`-F '[,;]'`). `unzip -n` and `unzip <archive> <entry>` gained a negative stdout regex proving `a.txt` was not extracted (files_exist alone could not tell). zip explain rephrased (".zip added when the name has no extension", per the man page).
+- For T-7.R: note kinds remain loose (unzip's prompt note and awk's `-F` note are `macos`); in-place edits (`sed -i ''`) can only be checked by exit status since no content check exists after `cmd`.
+- `--stats` (cumulative, with T-7.5 and T-7.6): examples: 238 / exec: 164 (68.9%) / static: 74 (31.1%) / skip: 0 (0.0%).
+- `make verify CMD=<name>` exit 0 for all 13; `make check` green (2067 passed); `make live` 260 passed.

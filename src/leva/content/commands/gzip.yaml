@@ -1,0 +1,124 @@
+schema: 1
+kind: command
+name: gzip
+section: "1"
+summary: Compress a single file to .gz, or decompress one, replacing the original unless you keep it.
+explain: >-
+  gzip shrinks one file at a time and writes the result with a .gz ending. By default the
+  original file is deleted once the compressed copy exists, so use -k to keep it. It cannot
+  pack a folder: for that, bundle the folder with tar first, or use zip. With -d it
+  decompresses instead, and -c sends the output to the terminal or a pipe so no files change.
+intents:
+  - compress a file
+  - gzip a file
+  - decompress a gz file
+  - keep the original when compressing
+  - read a gz file without extracting
+  - check a gz file for errors
+  - make a file smaller
+tags:
+  - compression
+  - files
+notes:
+  - kind: safety
+    text: >-
+      Without -k, gzip removes the input file after compressing, and gzip -d removes the .gz
+      file after decompressing. Use -k, or -c with a redirect, when you want to keep both.
+  - kind: macos
+    text: >-
+      The man page says this gzip can also decompress files made by compress, bzip2, lzip and
+      xz. gunzip is the same program with -d switched on, and zcat adds -c as well.
+  - kind: macos
+    text: >-
+      The size stored inside a .gz is 32 bits wide, so the -l listing cannot be right for
+      files over 4 GB.
+examples:
+  - id: gzip-compress
+    desc: Compress a file, which turns notes.txt into notes.txt.gz
+    cmd: gzip {{file}}
+    danger: replaces the original file with the compressed copy, so the plain file is gone
+    verify:
+      mode: exec
+      setup: seq 1 100 > notes.txt
+      bind:
+        file: notes.txt
+      files_exist:
+        - notes.txt.gz
+  - id: gzip-keep
+    desc: Compress a file and keep the original
+    cmd: gzip -k {{file}}
+    verify:
+      mode: exec
+      setup: seq 1 100 > notes.txt
+      bind:
+        file: notes.txt
+      files_exist:
+        - notes.txt
+        - notes.txt.gz
+  - id: gzip-decompress
+    desc: Decompress a .gz file back into the original
+    cmd: gzip -d {{file}}
+    danger: removes the .gz file once it has been decompressed
+    verify:
+      mode: exec
+      setup: seq 1 100 > notes.txt && gzip notes.txt
+      bind:
+        file: notes.txt.gz
+      files_exist:
+        - notes.txt
+  - id: gzip-to-stdout
+    desc: Write the compressed data to a new file and leave the original alone
+    cmd: gzip -c {{file}} > {{output}}
+    verify:
+      mode: exec
+      setup: seq 1 100 > notes.txt
+      bind:
+        file: notes.txt
+        output: notes.txt.gz
+      files_exist:
+        - notes.txt
+        - notes.txt.gz
+  - id: gzip-read
+    desc: Print a compressed file without extracting it
+    cmd: gzip -dc {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello\nworld\n' > notes.txt && gzip notes.txt
+      bind:
+        file: notes.txt.gz
+      stdout_regex: '^hello\nworld\n$'
+  - id: gzip-list
+    desc: Show the compressed and original size of a .gz file
+    cmd: gzip -l {{file}}
+    verify:
+      mode: exec
+      setup: seq 1 100 > notes.txt && gzip notes.txt
+      bind:
+        file: notes.txt.gz
+      stdout_contains:
+        - compressed
+        - uncompressed
+  - id: gzip-test
+    desc: Check that a .gz file is intact
+    cmd: gzip -t {{file}}
+    verify:
+      mode: exec
+      setup: seq 1 100 > notes.txt && gzip notes.txt
+      bind:
+        file: notes.txt.gz
+  - id: gzip-best
+    desc: Compress as small as possible, slower, and keep the original
+    cmd: gzip -9 -k {{file}}
+    verify:
+      mode: exec
+      setup: seq 1 1000 > notes.txt
+      bind:
+        file: notes.txt
+      files_exist:
+        - notes.txt
+        - notes.txt.gz
+related:
+  - tar
+  - zip
+  - unzip
+  - cat

@@ -1,0 +1,128 @@
+schema: 1
+kind: command
+name: tar
+section: "1"
+summary: Pack files and folders into one archive file, or unpack, list and compress one.
+explain: >-
+  tar bundles many files and folders into a single archive, usually named something.tar.gz when
+  it is also compressed. The first option picks the job: -c creates an archive, -t lists what
+  is inside and -x extracts it. -f names the archive file and must be followed by that name.
+  Add -z to compress with gzip while creating. When reading, macOS tar recognizes the
+  compression on its own, so extracting a .tar.gz needs no -z.
+intents:
+  - compress a folder
+  - extract an archive
+  - create a tar.gz file
+  - unpack a tar.gz
+  - list the contents of an archive
+  - extract one file from an archive
+  - extract an archive into another folder
+  - make a backup of a folder
+tags:
+  - archive
+  - compression
+notes:
+  - kind: macos
+    text: >-
+      macOS tar is the libarchive implementation (bsdtar). Besides tar it can extract zip,
+      cpio, 7-zip and several other formats, and with -a it picks the format and compression
+      from the archive file's suffix, for example .tgz or .zip.
+  - kind: bsd-gnu
+    text: >-
+      In list and extract mode the -z, -j options are ignored because compression is detected
+      automatically, so the same -xf works for .tar.gz and .tar.bz2 files.
+  - kind: safety
+    text: >-
+      Extracting overwrites files of the same name without asking. Add -k to keep existing
+      files, and list the archive with -t first to see where the files will land.
+examples:
+  - id: tar-create-gz
+    desc: Pack a folder into a gzip-compressed archive
+    cmd: tar -czf {{archive}} {{folder}}
+    verify:
+      mode: exec
+      setup: mkdir project && echo hi > project/a.txt
+      bind:
+        archive: backup.tar.gz
+        folder: project
+      files_exist:
+        - backup.tar.gz
+  - id: tar-list
+    desc: List what is inside an archive without extracting it
+    cmd: tar -tzf {{archive}}
+    verify:
+      mode: exec
+      setup: mkdir d && echo hi > d/a && tar -czf archive.tar.gz d && rm -r d
+      bind:
+        archive: archive.tar.gz
+      stdout_contains:
+        - d/a
+  - id: tar-list-long
+    desc: List an archive with sizes and dates, like ls -l
+    cmd: tar -tvf {{archive}}
+    verify:
+      mode: exec
+      setup: mkdir d && echo hi > d/a && tar -czf archive.tar.gz d && rm -r d
+      bind:
+        archive: archive.tar.gz
+      stdout_regex: 'd/a$'
+  - id: tar-extract
+    desc: Extract an archive into the current folder
+    cmd: tar -xzf {{archive}}
+    danger: overwrites files of the same name in the current folder without asking
+    verify:
+      mode: exec
+      setup: mkdir d && echo hi > d/a && tar -czf archive.tar.gz d && rm -r d
+      bind:
+        archive: archive.tar.gz
+      files_exist:
+        - d/a
+  - id: tar-extract-to
+    desc: Extract an archive into another folder
+    cmd: tar -xzf {{archive}} -C {{folder}}
+    verify:
+      mode: exec
+      setup: mkdir d out && echo hi > d/a && tar -czf archive.tar.gz d && rm -r d
+      bind:
+        archive: archive.tar.gz
+        folder: out
+      files_exist:
+        - out/d/a
+  - id: tar-extract-one
+    desc: Extract a single file from an archive
+    cmd: tar -xzf {{archive}} d/a
+    danger: overwrites a file of the same name in the current folder without asking
+    verify:
+      mode: exec
+      setup: mkdir d && echo hi > d/a && echo no > d/b && tar -czf archive.tar.gz d && rm -r d
+      bind:
+        archive: archive.tar.gz
+      files_exist:
+        - d/a
+  - id: tar-auto-compress
+    desc: Let the file suffix choose the compression
+    cmd: tar -acf {{archive}} {{folder}}
+    verify:
+      mode: exec
+      setup: mkdir project && echo hi > project/a.txt
+      bind:
+        archive: backup.tar.bz2
+        folder: project
+      files_exist:
+        - backup.tar.bz2
+  - id: tar-strip-components
+    desc: Extract without the archive's top folder
+    cmd: tar -xzf {{archive}} --strip-components 1
+    danger: overwrites files of the same name in the current folder without asking
+    verify:
+      mode: exec
+      setup: mkdir d && echo hi > d/a && tar -czf archive.tar.gz d && rm -r d
+      bind:
+        archive: archive.tar.gz
+      files_exist:
+        - a
+related:
+  - zip
+  - unzip
+  - gzip
+  - cp

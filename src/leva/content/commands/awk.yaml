@@ -1,0 +1,114 @@
+schema: 1
+kind: command
+name: awk
+section: "1"
+summary: Split each line into columns and print, filter or add them up with a tiny program.
+explain: >-
+  awk reads text line by line and splits every line into fields, so $1 is the first column, $2
+  the second and $NF the last. A program is made of pattern and action pairs in braces: the
+  action runs on the lines the pattern selects, or on every line when there is no pattern. You
+  can keep variables between lines, which makes sums and counts easy, and an END block runs
+  once after the last line. By default fields are separated by whitespace, and -F changes that.
+intents:
+  - print a column of a file
+  - sum a column of numbers
+  - split a CSV by comma
+  - print the last field of each line
+  - filter rows by a value
+  - skip the header line
+  - count lines
+  - reformat the output of a command
+tags:
+  - text
+  - columns
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The macOS man page documents only -F, -v and -f, and its list of built-in functions has
+      no gawk extras such as gensub or strftime. Stick to the functions the page lists if the
+      program must run on a stock Mac.
+  - kind: macos
+    text: >-
+      The -F separator may be a regular expression, so -F '[,;]' splits on either a comma or
+      a semicolon. The BUGS section says only eight-bit character sets are handled correctly.
+  - kind: zsh-bash
+    text: >-
+      Wrap the program in single quotes so the shell leaves $1, braces and quotes alone.
+examples:
+  - id: awk-print-column
+    desc: Print the first column of a file
+    cmd: awk '{print $1}' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'ann 31\nbob 42\n' > people.txt
+      bind:
+        file: people.txt
+      stdout_regex: '^ann\nbob\n$'
+  - id: awk-field-separator
+    desc: Print the second column of a comma separated file
+    cmd: awk -F ',' '{print $2}' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'ann,31\nbob,42\n' > people.csv
+      bind:
+        file: people.csv
+      stdout_regex: '^31\n42\n$'
+  - id: awk-last-field
+    desc: Print the last column, however many there are
+    cmd: awk '{print $NF}' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a b c\nd e\n' > words.txt
+      bind:
+        file: words.txt
+      stdout_regex: '^c\ne\n$'
+  - id: awk-sum
+    desc: Add up the numbers in the first column
+    cmd: awk '{sum += $1} END {print sum}' {{file}}
+    verify:
+      mode: exec
+      setup: printf '5\n4\n6\n' > numbers.txt
+      bind:
+        file: numbers.txt
+      stdout_regex: '^15\n$'
+  - id: awk-filter
+    desc: Print only the rows where the second column is above 30
+    cmd: awk '$2 > 30' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'ann 25\nbob 42\ncy 31\n' > people.txt
+      bind:
+        file: people.txt
+      stdout_regex: '^bob 42\ncy 31\n$'
+  - id: awk-skip-header
+    desc: Print the first column but skip the header line
+    cmd: awk 'NR > 1 {print $1}' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'name age\nann 31\nbob 42\n' > people.txt
+      bind:
+        file: people.txt
+      stdout_regex: '^ann\nbob\n$'
+  - id: awk-variable
+    desc: Pass a value into the program with -v
+    cmd: awk -v min=30 '$2 > min {print $1}' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'ann 25\nbob 42\ncy 31\n' > people.txt
+      bind:
+        file: people.txt
+      stdout_regex: '^bob\ncy\n$'
+  - id: awk-count-lines
+    desc: Count the lines of a file
+    cmd: awk 'END {print NR}' {{file}}
+    verify:
+      mode: exec
+      setup: seq 1 7 > numbers.txt
+      bind:
+        file: numbers.txt
+      stdout_regex: '^7\n$'
+related:
+  - sed
+  - grep
+  - cut
+  - sort
