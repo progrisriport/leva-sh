@@ -1,0 +1,88 @@
+schema: 1
+kind: command
+name: brew
+section: "1"
+summary: Install, update and remove command-line tools and apps with the Homebrew package manager.
+explain: >-
+  brew downloads software from Homebrew's catalogue and keeps it up to date. A formula is a
+  command-line tool or library, and a cask is a macOS app with its own installer. Use
+  brew search to find a name, brew install to add it, brew upgrade to move everything to the
+  newest versions and brew uninstall to remove it again. Add --formula or --cask when a name
+  could mean either and you want to choose.
+intents:
+  - install a program
+  - install a mac app from the terminal
+  - search for a package
+  - update installed packages
+  - remove an installed package
+  - list installed packages
+  - see details of a package
+  - fix homebrew problems
+tags:
+  - packages
+  - install
+  - homebrew
+notes:
+  - kind: macos
+    text: >-
+      install, info, list and uninstall accept --formula or --cask to make brew treat every
+      name you give as one kind. brew doctor ends with a non-zero status when it finds
+      something to report, which is a hint rather than an error in your own work.
+examples:
+  - id: brew-search
+    desc: Look for a package by part of its name
+    cmd: brew search {{text}}
+    verify:
+      mode: static
+      reason: brew is on the exec denylist and the search needs the network.
+  - id: brew-install
+    desc: Install a command-line tool
+    cmd: brew install {{formula}}
+    verify:
+      mode: static
+      reason: brew is on the exec denylist and installing changes the system.
+  - id: brew-install-cask
+    desc: Install a macOS app
+    cmd: brew install --cask {{cask}}
+    verify:
+      mode: static
+      reason: brew is on the exec denylist and installing changes the system.
+  - id: brew-list
+    desc: Show everything you have installed
+    cmd: brew list
+    verify:
+      mode: static
+      reason: The list depends on this machine.
+  - id: brew-info
+    desc: Show what a package is and whether it is installed
+    cmd: brew info {{formula}}
+    verify:
+      mode: static
+      reason: brew is on the exec denylist and the answer comes from the network.
+  - id: brew-upgrade
+    desc: Upgrade every outdated package
+    cmd: brew upgrade
+    verify:
+      mode: static
+      reason: brew is on the exec denylist and upgrading changes the system.
+  - id: brew-uninstall
+    desc: Remove an installed package
+    cmd: brew uninstall {{formula}}
+    verify:
+      mode: static
+      reason: brew is on the exec denylist and removing changes the system.
+  - id: brew-doctor
+    desc: Check your Homebrew setup for problems
+    cmd: brew doctor
+    verify:
+      mode: static
+      reason: The report depends on this machine.
+related:
+  - git
+  - curl
+  - port
+  - pip3
+help_probe:
+  args:
+    - commands
+  profile: brew-commands

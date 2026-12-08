@@ -342,3 +342,12 @@
 - Reviewer fix: `tools.build_index.main` now builds the builder inside the `try`, so a `manpath`/`sw_vers` `IngestError` prints `error:`/`hint:` with exit 1 instead of a traceback (test added).
 - Note: a skipped stub page appears twice in the build output (`warning:` from the progress sink, then `skipped`); harmless.
 - `make check` green (2067 passed), `make live` 28 passed, `make verify CMD=ls` 8/8 pass and second run `index fresh`.
+
+## 2026-12-08T23:01:15Z T-7.5 Curated batch 1: git, brew, diskutil, defaults, launchctl — DONE
+- Five YAML files, 8 examples each: git 7 exec + 1 static (`clone`, network); brew, diskutil, defaults, launchctl 8 static each (exec denylist). Danger on `git reset --hard`, `diskutil eraseVolume`, `defaults delete`. No skips.
+- Subcommands (live index): git 152 (hyphen), brew 110 (probe `brew commands`, 55 with a man summary), diskutil 35 (section), defaults 11 (curated, from the man page command list), launchctl 45 (probe `help`, two-col). Thresholds in `test_ingest_live.py` raised to git 20, brew 20, diskutil 15, defaults 8, launchctl 10.
+- Reviewer fix: launchctl got `help_probe: {args: [help], profile: two-col}`. Without it the section extractor gave 20 names and missed `bootout`, `disable` (second name of `a | b` headings) and the whole LEGACY SUBCOMMANDS section (`list`, `load`, `unload`, ...), although the examples use them. Also tightened three notes/explain texts against the man pages (launchctl load/unload exit status, defaults "quit before writing", diskutil UUID advice).
+- No git `help_probe`: `git help -a` with `git-list` adds guides and file formats (`attributes`, `hooks`, `format-pack`, `protocol-v2`, ...) as subcommands; hyphen pages already give 152 real ones. For T-7.R: `git-list` should stop at the guide/interface headings if git ever needs a probe.
+- For T-7.R (extractor gaps, no code change here): section extraction ignores the second name of `name | name` headings and sections other than COMMANDS/SUBCOMMANDS/VERBS (launchctl LEGACY SUBCOMMANDS); brew `search` and the developer commands get no summary.
+- `--stats`: examples 48, exec 12 (25.0%), static 36 (75.0%), skip 0 (0.0%). Batches 2–3 must bring exec back to >= 60% by T-7.7.
+- `make verify CMD=<each>` 8/8 pass; `make check` green; `make live` green.

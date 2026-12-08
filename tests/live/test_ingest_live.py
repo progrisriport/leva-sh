@@ -71,7 +71,10 @@ def test_index_is_small_enough(real_index: LiveIndex) -> None:
     assert size <= MAX_INDEX_BYTES
 
 
-@pytest.mark.parametrize(("name", "minimum"), [("git", 20), ("diskutil", 15), ("launchctl", 10)])
+@pytest.mark.parametrize(
+    ("name", "minimum"),
+    [("git", 20), ("brew", 20), ("diskutil", 15), ("defaults", 8), ("launchctl", 10)],
+)
 def test_subcommand_thresholds(repo: Repository, name: str, minimum: int) -> None:
     entry = repo.get_entry(name)
     if entry is None:

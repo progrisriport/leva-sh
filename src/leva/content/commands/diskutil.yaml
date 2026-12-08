@@ -1,0 +1,88 @@
+schema: 1
+kind: command
+name: diskutil
+section: "8"
+summary: List, mount, eject, check and erase disks and volumes from the terminal.
+explain: >-
+  diskutil is the command-line version of Disk Utility. Each action is a verb followed by a
+  disk identifier such as disk3 or disk3s1, which you read from diskutil list. Verbs like
+  list, info, mount, unmount and eject are everyday housekeeping, while the erase and
+  partition verbs rewrite a disk and remove its data. Most verbs do not ask for confirmation.
+intents:
+  - list disks and volumes
+  - find the disk identifier of a drive
+  - eject a usb drive
+  - mount a volume
+  - unmount a disk
+  - check a disk for errors
+  - erase a volume
+  - show details of a disk
+tags:
+  - disks
+  - volumes
+  - storage
+notes:
+  - kind: safety
+    text: >-
+      Many diskutil verbs lose data when used wrongly and most of them do not ask for
+      confirmation, so back up first and double-check the identifier with diskutil list.
+  - kind: macos
+    text: >-
+      Identifiers such as disk3s1 can change when disks are added or removed or the Mac
+      restarts. Verbs also accept a mount point or a UUID (shown by diskutil info), and the
+      man page prefers the UUID for that reason.
+examples:
+  - id: diskutil-list
+    desc: Show all disks and their partitions
+    cmd: diskutil list
+    verify:
+      mode: static
+      reason: diskutil is on the exec denylist and the output depends on this machine.
+  - id: diskutil-info
+    desc: Show details of one disk or volume
+    cmd: diskutil info {{disk}}
+    verify:
+      mode: static
+      reason: diskutil is on the exec denylist and the output depends on this machine.
+  - id: diskutil-apfs-list
+    desc: Show APFS containers and their volumes
+    cmd: diskutil apfs list
+    verify:
+      mode: static
+      reason: diskutil is on the exec denylist and the output depends on this machine.
+  - id: diskutil-mount
+    desc: Mount a volume
+    cmd: diskutil mount {{disk}}
+    verify:
+      mode: static
+      reason: diskutil is on the exec denylist and mounting changes the system.
+  - id: diskutil-unmount
+    desc: Unmount a volume
+    cmd: diskutil unmount {{disk}}
+    verify:
+      mode: static
+      reason: diskutil is on the exec denylist and unmounting changes the system.
+  - id: diskutil-eject
+    desc: Unmount a whole disk and eject it
+    cmd: diskutil eject {{disk}}
+    verify:
+      mode: static
+      reason: diskutil is on the exec denylist and ejecting changes the system.
+  - id: diskutil-verify-volume
+    desc: Check a volume's file system for errors
+    cmd: diskutil verifyVolume {{disk}}
+    verify:
+      mode: static
+      reason: diskutil is on the exec denylist and the result depends on this machine.
+  - id: diskutil-erase-volume
+    desc: Erase a volume and give it a new empty file system
+    cmd: diskutil eraseVolume APFS {{name}} {{disk}}
+    danger: wipes every file on the volume, there is no confirmation and no undo
+    verify:
+      mode: static
+      reason: diskutil is on the exec denylist and erasing destroys data.
+related:
+  - df
+  - mount
+  - hdiutil
+  - du

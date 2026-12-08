@@ -1,0 +1,103 @@
+schema: 1
+kind: command
+name: git
+section: "1"
+summary: Track changes to your files, save snapshots called commits and share them with others.
+explain: >-
+  git keeps the history of a project folder. You pick which changes go into the next snapshot
+  with git add, record it with git commit, and look back with git log and git diff. Branches
+  let you work on something new without touching the main line, and git clone, git pull and
+  git push copy history to and from another repository. Every action is a subcommand, so
+  git <subcommand> --help shows the details for that one.
+intents:
+  - save my changes
+  - see what changed
+  - undo the last commit
+  - discard local changes
+  - create a new branch
+  - switch to another branch
+  - show the commit history
+  - download a repository
+tags:
+  - version control
+  - repository
+  - commits
+notes:
+  - kind: safety
+    text: >-
+      git reset --hard overwrites the files in your working folder with the chosen commit, so
+      changes you have not committed are lost. git reset --soft only moves the branch pointer
+      and keeps your files.
+examples:
+  - id: git-status
+    desc: Show which files are modified, staged or untracked
+    cmd: git status --short
+    verify:
+      mode: exec
+      setup: git init -q -b main && echo hi > a.txt
+      stdout_contains:
+        - "?? a.txt"
+  - id: git-add-commit
+    desc: Stage a file and save it as a commit
+    cmd: git add {{file}} && git commit -m {{message}}
+    verify:
+      mode: exec
+      setup: git init -q -b main && git config user.name Leva && git config user.email leva@example.invalid && echo hi > a.txt
+      bind:
+        file: a.txt
+        message: first
+      stdout_contains:
+        - first
+  - id: git-log-oneline
+    desc: List the commits, one line each
+    cmd: git log --oneline
+    verify:
+      mode: exec
+      setup: git init -q -b main && git config user.name Leva && git config user.email leva@example.invalid && echo hi > a.txt && git add a.txt && git commit -q -m first
+      stdout_regex: '^[0-9a-f]{7,} first\n$'
+  - id: git-diff
+    desc: Show the changes you have not staged yet
+    cmd: git diff
+    verify:
+      mode: exec
+      setup: git init -q -b main && git config user.name Leva && git config user.email leva@example.invalid && echo hi > a.txt && git add a.txt && git commit -q -m first && echo more >> a.txt
+      stdout_contains:
+        - +more
+  - id: git-switch-new-branch
+    desc: Create a branch and move to it
+    cmd: git switch -c {{branch}}
+    verify:
+      mode: exec
+      setup: git init -q -b main && git config user.name Leva && git config user.email leva@example.invalid && echo hi > a.txt && git add a.txt && git commit -q -m first
+      bind:
+        branch: feature
+      files_exist:
+        - .git/refs/heads/feature
+  - id: git-undo-commit
+    desc: Undo the last commit but keep its changes staged
+    cmd: git reset --soft HEAD~1 && git status --short
+    verify:
+      mode: exec
+      setup: git init -q -b main && git config user.name Leva && git config user.email leva@example.invalid && echo hi > a.txt && git add a.txt && git commit -q -m first && echo more > b.txt && git add b.txt && git commit -q -m second
+      stdout_contains:
+        - A  b.txt
+  - id: git-reset-hard
+    desc: Throw away every uncommitted change and match the last commit
+    cmd: git reset --hard HEAD
+    danger: deletes all uncommitted changes in tracked files for good, there is no undo
+    verify:
+      mode: exec
+      setup: git init -q -b main && git config user.name Leva && git config user.email leva@example.invalid && echo hi > a.txt && git add a.txt && git commit -q -m first && echo more >> a.txt
+      stdout_contains:
+        - HEAD is now at
+  - id: git-clone
+    desc: Download a copy of a repository into a new folder
+    cmd: git clone {{url}} {{directory}}
+    verify:
+      mode: static
+      reason: Cloning needs the network and a real repository address.
+related:
+  - diff
+  - patch
+  - ssh
+  - gh

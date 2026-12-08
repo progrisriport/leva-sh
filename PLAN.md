@@ -711,7 +711,7 @@ Each review writes `docs/design/leva-sh/reviews/phase-N.md` (checked items, find
   - CONTENT-GUIDE for authors (US-10).
 - Accept: `uv run pytest tests/unit/test_verify_static.py tests/unit/test_verify_cli.py -q`; `make verify CMD=ls`; `make check`.
 
-- [ ] T-7.5 Curated batch 1: git, brew, diskutil, defaults, launchctl
+- [x] T-7.5 Curated batch 1: git, brew, diskutil, defaults, launchctl
 - Every one of these has subcommands, and `help_probe` where available (D-009).
 - Refs: CB, FR-8.
 - Accept: CB passes for each; the live ingest assertion that FR-8 subcommands are ≥ thresholds (update `tests/live/test_ingest_live.py`: git ≥20, brew ≥20 if installed, diskutil ≥15, defaults ≥8, launchctl ≥10); `make check`.

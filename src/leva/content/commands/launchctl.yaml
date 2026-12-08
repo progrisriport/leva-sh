@@ -1,0 +1,92 @@
+schema: 1
+kind: command
+name: launchctl
+section: "1"
+summary: Inspect and control the background services (daemons and agents) that launchd runs.
+explain: >-
+  launchctl talks to launchd, the macOS service manager that starts daemons and agents. A
+  service lives in a domain: system for the whole machine, or gui/<uid> for what runs in your
+  login session, and most subcommands take such a target. Use print and list to look, then
+  bootstrap and bootout to add or remove a service, enable and disable to allow it or not,
+  and kickstart to run it now.
+intents:
+  - list running background services
+  - start a launch agent
+  - stop a launch agent
+  - restart a service
+  - load a plist
+  - disable a service
+  - see why a service is running
+  - show services of my user
+tags:
+  - services
+  - daemons
+  - launchd
+notes:
+  - kind: macos
+    text: >-
+      load and unload are legacy subcommands. The man page recommends bootstrap, bootout,
+      enable and disable instead. load and unload return a non-zero status only for wrong
+      usage, so a script cannot tell from it whether they worked.
+  - kind: macos
+    text: >-
+      Anyone may read the system domain, but changing it needs root. The output of print is
+      not a stable format, so read it yourself rather than parsing it in a script.
+examples:
+  - id: launchctl-list
+    desc: List the jobs launchd has loaded
+    cmd: launchctl list
+    verify:
+      mode: static
+      reason: launchctl is on the exec denylist and the list depends on this machine.
+  - id: launchctl-print-gui
+    desc: Show the services of your login session
+    cmd: launchctl print gui/{{uid}}
+    verify:
+      mode: static
+      reason: launchctl is on the exec denylist and the output depends on this machine.
+  - id: launchctl-print-service
+    desc: Show the state of one service
+    cmd: launchctl print gui/{{uid}}/{{label}}
+    verify:
+      mode: static
+      reason: launchctl is on the exec denylist and the output depends on this machine.
+  - id: launchctl-bootstrap
+    desc: Load a launch agent plist into your session
+    cmd: launchctl bootstrap gui/{{uid}} {{plist}}
+    verify:
+      mode: static
+      reason: launchctl is on the exec denylist and bootstrapping changes the system.
+  - id: launchctl-bootout
+    desc: Unload a service from your session
+    cmd: launchctl bootout gui/{{uid}}/{{label}}
+    verify:
+      mode: static
+      reason: launchctl is on the exec denylist and removing a service changes the system.
+  - id: launchctl-disable
+    desc: Keep a service from loading, also after a restart
+    cmd: launchctl disable gui/{{uid}}/{{label}}
+    verify:
+      mode: static
+      reason: launchctl is on the exec denylist and disabling persists across boots.
+  - id: launchctl-print-disabled
+    desc: List the services disabled for your user
+    cmd: launchctl print-disabled gui/{{uid}}
+    verify:
+      mode: static
+      reason: launchctl is on the exec denylist and the list depends on this machine.
+  - id: launchctl-kickstart
+    desc: Run a service right now, restarting it if it is running
+    cmd: launchctl kickstart -k gui/{{uid}}/{{label}}
+    verify:
+      mode: static
+      reason: launchctl is on the exec denylist and kickstarting runs a real service.
+related:
+  - defaults
+  - ps
+  - log
+  - diskutil
+help_probe:
+  args:
+    - help
+  profile: two-col

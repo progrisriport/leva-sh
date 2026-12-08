@@ -1,0 +1,111 @@
+schema: 1
+kind: command
+name: defaults
+section: "1"
+summary: Read, change and delete the saved preferences of macOS and its apps.
+explain: >-
+  Every app on macOS keeps its settings in a domain, usually named like com.apple.finder, and
+  all apps also share a global domain. defaults lets you look at those settings with read and
+  change them with write, which is how many hidden options are switched on. Give write a type
+  flag such as -bool, -int or -string so the value is stored as the right kind. Quit an app
+  before you change its settings and open it again afterwards to see the effect.
+intents:
+  - read a macOS setting
+  - change a hidden setting from the terminal
+  - list preference domains
+  - find where a setting is stored
+  - remove a setting
+  - reset an app's preferences
+  - back up app preferences
+  - check the type of a preference
+tags:
+  - preferences
+  - settings
+  - plist
+notes:
+  - kind: macos
+    text: >-
+      Do not change the settings of an app that is running: it does not see the change and
+      may overwrite it with its own copy. Quit the app first, then write.
+  - kind: macos
+    text: >-
+      -g, -globalDomain and NSGlobalDomain all name the domain shared by every app. Add
+      -currentHost to limit an operation to the host you are logged in on.
+subcommands:
+  - name: read
+    summary: Print all settings, those of one domain or the value of one key.
+  - name: read-type
+    summary: Print the plist type of a key, such as string, boolean or integer.
+  - name: write
+    summary: Store a value for a key in a domain, or replace the whole domain.
+  - name: rename
+    summary: Give an existing key in a domain a new name.
+  - name: delete
+    summary: Remove one key or a whole domain from your settings.
+  - name: delete-all
+    summary: Remove a key or a domain from every known container.
+  - name: import
+    summary: Load a plist file or standard input into a domain.
+  - name: export
+    summary: Save a domain to a plist file or print it as XML.
+  - name: domains
+    summary: List the names of all domains that have settings.
+  - name: find
+    summary: Search domain names, keys and values for a word.
+  - name: help
+    summary: Print the possible command formats.
+examples:
+  - id: defaults-read-key
+    desc: Print the value of one setting
+    cmd: defaults read {{domain}} {{key}}
+    verify:
+      mode: static
+      reason: defaults is on the exec denylist and the value depends on this machine.
+  - id: defaults-read-global
+    desc: Print a setting from the domain shared by all apps
+    cmd: defaults read -g {{key}}
+    verify:
+      mode: static
+      reason: defaults is on the exec denylist and the value depends on this machine.
+  - id: defaults-write-bool
+    desc: Switch a setting on or off
+    cmd: defaults write {{domain}} {{key}} -bool true
+    verify:
+      mode: static
+      reason: defaults is on the exec denylist and writing changes your preferences.
+  - id: defaults-write-string
+    desc: Set a setting to a text value
+    cmd: defaults write {{domain}} {{key}} -string {{value}}
+    verify:
+      mode: static
+      reason: defaults is on the exec denylist and writing changes your preferences.
+  - id: defaults-read-type
+    desc: Find out what type a setting has
+    cmd: defaults read-type {{domain}} {{key}}
+    verify:
+      mode: static
+      reason: defaults is on the exec denylist and the type depends on this machine.
+  - id: defaults-domains
+    desc: List every domain that has settings
+    cmd: defaults domains
+    verify:
+      mode: static
+      reason: defaults is on the exec denylist and the list depends on this machine.
+  - id: defaults-find
+    desc: Search all settings for a word
+    cmd: defaults find {{word}}
+    verify:
+      mode: static
+      reason: defaults is on the exec denylist and the matches depend on this machine.
+  - id: defaults-delete
+    desc: Remove a setting so the app uses its default again
+    cmd: defaults delete {{domain}} {{key}}
+    danger: removes the stored value for good, the app falls back to its default
+    verify:
+      mode: static
+      reason: defaults is on the exec denylist and deleting changes your preferences.
+related:
+  - plutil
+  - killall
+  - launchctl
+  - scutil
