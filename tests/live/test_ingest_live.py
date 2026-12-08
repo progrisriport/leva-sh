@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Final
 
 import pytest
 
+from leva.content import CuratedYamlProvider, default_root
 from leva.ingest import IndexBuilder, NullProgress
 from leva.repo import Repository
 from leva.sources import ExecutableScanner
@@ -84,6 +85,20 @@ def test_subcommand_thresholds(repo: Repository, name: str, minimum: int) -> Non
 
     _log.info("subcommands of %s: %d", name, len(found))
     assert len(found) >= minimum
+
+
+def test_every_curated_command_is_attached_to_an_entry(repo: Repository) -> None:
+    commands = list(CuratedYamlProvider(default_root()).load())
+
+    unattached = []
+    for item in commands:
+        entry = repo.get_entry(item.name, item.section)
+        if entry is None or entry.name != item.name or not entry.curated:
+            unattached.append(item.name)
+
+    _log.info("curated commands: %d, unattached: %s", len(commands), unattached)
+    assert commands
+    assert not unattached, f"curated files without an entry of their own name: {unattached}"
 
 
 def test_rebuild_gives_the_same_digest(

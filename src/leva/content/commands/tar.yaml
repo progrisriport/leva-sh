@@ -39,6 +39,7 @@ examples:
   - id: tar-create-gz
     desc: Pack a folder into a gzip-compressed archive
     cmd: tar -czf {{archive}} {{folder}}
+    danger: replaces the archive without asking if a file of that name already exists
     verify:
       mode: exec
       setup: mkdir project && echo hi > project/a.txt
@@ -80,6 +81,7 @@ examples:
   - id: tar-extract-to
     desc: Extract an archive into another folder
     cmd: tar -xzf {{archive}} -C {{folder}}
+    danger: overwrites files of the same name in that folder without asking
     verify:
       mode: exec
       setup: mkdir d out && echo hi > d/a && tar -czf archive.tar.gz d && rm -r d
@@ -102,6 +104,7 @@ examples:
   - id: tar-auto-compress
     desc: Let the file suffix choose the compression
     cmd: tar -acf {{archive}} {{folder}}
+    danger: replaces the archive without asking if a file of that name already exists
     verify:
       mode: exec
       setup: mkdir project && echo hi > project/a.txt

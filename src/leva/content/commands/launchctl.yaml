@@ -60,6 +60,7 @@ examples:
   - id: launchctl-bootout
     desc: Unload a service from your session
     cmd: launchctl bootout gui/{{uid}}/{{label}}
+    danger: stops the service and removes its definition from launchd until it is bootstrapped again
     verify:
       mode: static
       reason: launchctl is on the exec denylist and removing a service changes the system.
@@ -78,6 +79,7 @@ examples:
   - id: launchctl-kickstart
     desc: Run a service right now, restarting it if it is running
     cmd: launchctl kickstart -k gui/{{uid}}/{{label}}
+    danger: kills the running instance first, so any unsaved work in that service is lost
     verify:
       mode: static
       reason: launchctl is on the exec denylist and kickstarting runs a real service.

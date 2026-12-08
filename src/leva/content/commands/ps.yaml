@@ -54,7 +54,7 @@ examples:
       mode: static
       reason: ps is refused inside the verify sandbox and the output depends on this machine.
   - id: ps-full-format
-    desc: Show owner, parent process and start time for every process
+    desc: Show user id, parent process and start time for every process
     cmd: ps -ef
     verify:
       mode: static

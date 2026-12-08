@@ -7,7 +7,8 @@ explain: >-
   mv has two jobs that look the same to the system. With two names it renames the first one
   to the second. When the last argument is an existing folder it moves everything before it
   into that folder, keeping the names. If the destination file already exists mv replaces it
-  without asking, unless you pass -i to be prompted or -n to leave it alone.
+  without asking, unless you pass -i to be prompted or -n to leave it alone. A destination you
+  have no write permission for is the exception: mv asks before replacing it.
 intents:
   - rename a file
   - rename a folder

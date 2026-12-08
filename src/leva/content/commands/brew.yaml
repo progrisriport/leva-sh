@@ -68,6 +68,7 @@ examples:
   - id: brew-uninstall
     desc: Remove an installed package
     cmd: brew uninstall {{formula}}
+    danger: deletes the package from your Mac, and anything that needs it stops working
     verify:
       mode: static
       reason: brew is on the exec denylist and removing changes the system.
@@ -80,7 +81,6 @@ examples:
 related:
   - git
   - curl
-  - port
   - pip3
 help_probe:
   args:

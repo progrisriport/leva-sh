@@ -2,12 +2,13 @@ schema: 1
 kind: command
 name: pbcopy
 section: "1"
-summary: Copy whatever you pipe into it to the macOS clipboard, ready to paste with Cmd+V.
+summary: Copy piped text to the macOS clipboard, or print the clipboard with its twin pbpaste.
 explain: >-
   pbcopy reads standard input and puts it on the system clipboard, so you can paste it into
   any app. It prints nothing on success. Feed it a file with a redirect, or the output of
   another command with a pipe. It takes no file argument, so pbcopy file.txt does not work.
-  pbpaste is the opposite direction and shares its manual page.
+  pbpaste goes the other way and writes the clipboard text to standard output; it shares this
+  manual page, so its examples are here too.
 intents:
   - copy to the clipboard
   - copy a file to the clipboard
@@ -15,6 +16,8 @@ intents:
   - copy the current path
   - copy text without a trailing newline
   - pipe into the clipboard
+  - paste from the clipboard
+  - save the clipboard to a file
 tags:
   - macos
   - clipboard
@@ -27,6 +30,11 @@ notes:
     text: >-
       echo adds a newline at the end, which then lands in the clipboard. printf with a format
       such as '%s' copies the text exactly as given.
+  - kind: macos
+    text: >-
+      pbpaste prints nothing when the clipboard holds only an image or a file, because it looks
+      only for plain text, Encapsulated PostScript and rich text. -Prefer picks the format tried
+      first (txt, rtf or ps); without it pbpaste prefers plain text, which is what pipelines want.
 examples:
   - id: pbcopy-file
     desc: Copy the contents of a file
@@ -58,8 +66,27 @@ examples:
     verify:
       mode: static
       reason: pbcopy is on the exec denylist because it changes the real clipboard.
+  - id: pbcopy-paste-print
+    desc: Print the clipboard text
+    cmd: pbpaste
+    verify:
+      mode: static
+      reason: pbpaste is on the exec denylist and its output is whatever is on the clipboard.
+  - id: pbcopy-paste-save
+    desc: Save the clipboard text to a file
+    cmd: pbpaste > {{file}}
+    danger: truncates the file if it already exists
+    verify:
+      mode: static
+      reason: pbpaste is on the exec denylist and its output is whatever is on the clipboard.
+  - id: pbcopy-paste-count-lines
+    desc: Count the lines of the copied text
+    cmd: pbpaste | wc -l
+    verify:
+      mode: static
+      reason: pbpaste is on the exec denylist and its output is whatever is on the clipboard.
 related:
-  - pbpaste
   - cat
   - open
   - grep
+  - wc

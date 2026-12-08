@@ -722,7 +722,7 @@ Each review writes `docs/design/leva-sh/reviews/phase-N.md` (checked items, find
 - [x] T-7.7 Curated batch 3: find, grep, sed, awk, tar, zip, unzip, gzip, open, pbcopy, pbpaste, ps, kill
 - Accept: CB; `make check`; `--stats` reports exec ≥60% and skip <15% cumulatively.
 
-- [ ] T-7.R Phase 7 review (RC + content sample self-review: re-check 10 random examples and notes against man pages)
+- [x] T-7.R Phase 7 review (RC + content sample self-review: re-check 10 random examples and notes against man pages)
 - Accept: review note; `make check`; `make live`.
 
 ### Phase 8 — TUI

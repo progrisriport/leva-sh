@@ -65,6 +65,7 @@ examples:
   - id: cp-recursive
     desc: Copy a folder and everything inside it
     cmd: cp -R {{source}} {{target}}
+    danger: overwrites files of the same name in the target without asking
     verify:
       mode: exec
       setup: mkdir -p project/src && touch project/src/main.c
@@ -100,6 +101,7 @@ examples:
   - id: cp-preserve
     desc: Keep the original dates, permissions and owner
     cmd: cp -p {{source}} {{target}}
+    danger: overwrites the target without asking if it already exists
     verify:
       mode: exec
       setup: touch -t 202001010000 a.txt
@@ -111,6 +113,7 @@ examples:
   - id: cp-verbose
     desc: Print each file as it is copied
     cmd: cp -v {{source}} {{target}}
+    danger: overwrites the target without asking if it already exists
     verify:
       mode: exec
       setup: touch a.txt

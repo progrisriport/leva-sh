@@ -69,6 +69,7 @@ examples:
   - id: gzip-to-stdout
     desc: Write the compressed data to a new file and leave the original alone
     cmd: gzip -c {{file}} > {{output}}
+    danger: truncates the output file if it already exists
     verify:
       mode: exec
       setup: seq 1 100 > notes.txt

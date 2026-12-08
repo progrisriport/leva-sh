@@ -369,3 +369,12 @@
 - For T-7.R: note kinds remain loose (unzip's prompt note and awk's `-F` note are `macos`); in-place edits (`sed -i ''`) can only be checked by exit status since no content check exists after `cmd`.
 - `--stats` (cumulative, with T-7.5 and T-7.6): examples: 238 / exec: 164 (68.9%) / static: 74 (31.1%) / skip: 0 (0.0%).
 - `make verify CMD=<name>` exit 0 for all 13; `make check` green (2067 passed); `make live` 260 passed.
+
+## 2026-12-08T23:39:16Z T-7.R Phase 7 review (RC + content sample self-review) — DONE
+- Review note `docs/design/leva-sh/reviews/phase-7.md`: RC 1–10 ok, findings F-1..F-6, seed-7 sample of 10 examples all true against the macOS man pages (fixes only in neighbouring text). D-061.
+- F-1: `pbpaste.yaml` never reached the index (alias of `pbcopy`, D-055 exact-name attach). Merged into `pbcopy.yaml` (ids `pbcopy-paste-*`); new live test `test_every_curated_command_is_attached_to_an_entry` (looks up with the file's `section`). Rule for T-10.x batches: a command without its own page gets no curated file.
+- F-2: hand-written `danger` on overwrite/stop shapes D-045 does not detect (tar create/extract-to, cp -R/-p/-v, gzip -c > f, pbpaste > f, brew uninstall, launchctl bootout/kickstart -k). For T-8.x: cards will show these lines.
+- F-4/F-5: mv explain (prompts on a non-writable destination), `ps -ef` "user id", brew `related` dropped `port` (not an entry).
+- Not fixed, carried forward (note §Follow-ups): tldr alias pages (526 `tldr` static failures; filter = converter change + `CONVERTER_REVISION`, T-10.x), multiline `stdout_regex` anchors, `sed -i` only exit-checked, section extractor gaps (`a | b`, LEGACY SUBCOMMANDS), `git-list` guides, `related` names unchecked, loose note kinds.
+- Numbers: `--stats` 235 examples, exec 69.8%, static 30.2%, skip 0.0%; live index 3431 entries, 32 curated, summary share 0.9626; tldr static 3 830 / 22 877 (16.7%).
+- `make check` green (2067 passed, 258 deselected); `make live` 258 passed.

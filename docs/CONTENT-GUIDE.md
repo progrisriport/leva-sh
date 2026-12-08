@@ -43,6 +43,16 @@ The schema is strict: an unknown key is an error, `section` and `min_macos` must
 strings, `null` is never accepted, and a multi-line `cmd` needs a backslash before every
 newline. `make verify` reports the first problem as `commands/<name>.yaml:<path>: <reason>`.
 
+### Commands that share a manual page
+
+A curated file attaches to the entry whose name equals its `name` exactly; aliases are not
+looked up (D-055). `pbpaste` has no page of its own (`pbcopy(1)` documents both), so it is an
+alias of `pbcopy` and a `pbpaste.yaml` would never reach the index: build output says
+`skipped pbpaste: curated command not installed`. Put the examples of such a twin in the file
+of the entry that holds the page (`pbcopy.yaml`, ids `pbcopy-...`) and mention the twin in
+`summary` and `explain`. `tests/live/test_ingest_live.py` fails when a curated file has no
+entry of its own name.
+
 ## The batch procedure
 
 For each command:
@@ -130,8 +140,9 @@ erase and format verbs; `newfs*`; `defaults delete`; `crontab -r`; `tmutil delet
 
 The detector is lexical and has known gaps: overwriting with `mv`, `cp` or `>`, `shred`,
 `truncate`, `git checkout .`, `git restore` and `sh -c '...'` are not detected, and a dry run
-such as `git clean -fn` is reported. Add `danger` by hand wherever an example can lose data.
-A destructive example may still be `exec` when it only touches its own `setup` fixtures; the
+such as `git clean -fn` is reported. Add `danger` by hand wherever an example can lose data,
+also when it only creates: `tar -czf` and `gzip -c ... > file` replace an archive or file that
+already has the name. A destructive example may still be `exec` when it only touches its own `setup` fixtures; the
 sandbox denies writes anywhere else.
 
 ## Help probes
