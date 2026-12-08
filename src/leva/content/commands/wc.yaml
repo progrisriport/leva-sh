@@ -1,0 +1,100 @@
+schema: 1
+kind: command
+name: wc
+section: "1"
+summary: Count the lines, words and bytes of files or of piped input.
+explain: >-
+  wc reads files, or standard input, and reports how many lines, words and bytes they hold, in
+  that order. Pick a single count with -l for lines, -w for words, -c for bytes or -m for
+  characters. With several files it adds a final total line. A line is counted for each
+  newline character, so a last line without a trailing newline is not included.
+intents:
+  - count lines in a file
+  - count words in a file
+  - count characters
+  - count the files in a folder
+  - get the size of a file in bytes
+  - find the longest line
+tags:
+  - files
+  - text
+  - counting
+notes:
+  - kind: macos
+    text: >-
+      The counts are padded with leading spaces, so the numbers line up in columns. Strip them
+      with tr -d ' ' or by letting the shell do the arithmetic if you need a bare number.
+  - kind: bsd-gnu
+    text: >-
+      -L, the length of the longest line, exists on macOS as in GNU wc. The man page documents
+      no GNU long options such as --lines, only the short ones and --libxo.
+examples:
+  - id: wc-default
+    desc: Count lines, words and bytes of a file
+    cmd: wc {{file}}
+    verify:
+      mode: exec
+      setup: printf 'one two\nthree\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^ *2 +3 +14 text\.txt\n$'
+  - id: wc-lines
+    desc: Count the lines of a file
+    cmd: wc -l {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a\nb\nc\n' > list.txt
+      bind:
+        file: list.txt
+      stdout_regex: '^ *3 list\.txt\n$'
+  - id: wc-words
+    desc: Count the words of a file
+    cmd: wc -w {{file}}
+    verify:
+      mode: exec
+      setup: printf 'one two\nthree\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^ *3 text\.txt\n$'
+  - id: wc-bytes
+    desc: Get the size of a file in bytes
+    cmd: wc -c {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^ *5 text\.txt\n$'
+  - id: wc-pipe
+    desc: Count how many items a folder has
+    cmd: ls {{directory}} | wc -l
+    verify:
+      mode: exec
+      setup: mkdir d && touch d/a d/b d/c d/d
+      bind:
+        directory: d
+      stdout_regex: '^ *4\n$'
+  - id: wc-total
+    desc: Count several files and get a total
+    cmd: wc -l {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: printf 'a\nb\n' > one.txt && printf 'c\n' > two.txt
+      bind:
+        first: one.txt
+        second: two.txt
+      stdout_regex: '^ *2 one\.txt\n *1 two\.txt\n *3 total\n$'
+  - id: wc-longest
+    desc: Find the length of the longest line
+    cmd: wc -L {{file}}
+    verify:
+      mode: exec
+      setup: printf 'ab\nabcdef\nabc\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^ *6 text\.txt\n$'
+related:
+  - cat
+  - head
+  - tail
+  - grep

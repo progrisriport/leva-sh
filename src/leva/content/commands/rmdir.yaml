@@ -1,0 +1,82 @@
+schema: 1
+kind: command
+name: rmdir
+section: "1"
+summary: Remove empty folders. It refuses to touch a folder that still has files in it.
+explain: >-
+  rmdir deletes a folder only when it is empty, so it is the safe way to tidy up: a folder
+  with anything inside is left alone and the command reports an error. With -p it also
+  removes the parent folders that become empty, from the innermost one outwards. When you
+  need to delete a folder together with its contents use rm -r instead.
+intents:
+  - remove an empty folder
+  - delete an empty directory
+  - remove nested empty folders
+  - delete a folder safely
+  - remove several empty folders
+tags:
+  - folders
+  - delete
+notes:
+  - kind: safety
+    text: >-
+      rmdir only removes empty folders, so it cannot destroy files by accident. Hidden files
+      count as contents: if the folder holds even a dot file, rmdir fails.
+  - kind: bsd-gnu
+    text: >-
+      The man page lists only -p and -v. GNU options such as --ignore-fail-on-non-empty are
+      not documented on macOS.
+examples:
+  - id: rmdir-basic
+    desc: Remove an empty folder
+    cmd: rmdir {{directory}}
+    verify:
+      mode: exec
+      setup: mkdir old
+      bind:
+        directory: old
+      stdout_regex: '^$'
+  - id: rmdir-verbose
+    desc: Print each folder as it is removed
+    cmd: rmdir -v {{directory}}
+    verify:
+      mode: exec
+      setup: mkdir old
+      bind:
+        directory: old
+      stdout_regex: '^old\n$'
+  - id: rmdir-parents
+    desc: Remove a chain of empty folders at once
+    cmd: rmdir -pv {{path}}
+    verify:
+      mode: exec
+      setup: mkdir -p a/b/c
+      bind:
+        path: a/b/c
+      stdout_regex: '^a/b/c\na/b\na\n$'
+  - id: rmdir-several
+    desc: Remove several empty folders
+    cmd: rmdir {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: mkdir one two
+      bind:
+        first: one
+        second: two
+      stdout_regex: '^$'
+  - id: rmdir-not-empty
+    desc: See the error you get for a folder that still has files
+    cmd: rmdir {{directory}}
+    verify:
+      mode: exec
+      setup: mkdir full && touch full/file
+      bind:
+        directory: full
+      expect_exit: 1
+      files_exist:
+        - full/file
+related:
+  - rm
+  - mkdir
+  - ls
+  - find

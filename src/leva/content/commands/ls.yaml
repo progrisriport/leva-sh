@@ -24,7 +24,8 @@ notes:
   - kind: bsd-gnu
     text: >-
       macOS ls is the BSD one, not GNU coreutils. Colour is switched on with -G (or
-      --color=auto), and GNU-only options such as --group-directories-first do not exist.
+      --color=always to keep it in a pipe), and GNU-only options such as
+      --group-directories-first do not exist.
   - kind: macos
     text: >-
       -@ adds extended attribute names and sizes to the long format, and -O adds file flags.
@@ -85,20 +86,29 @@ examples:
     desc: Show sizes in K, M or G units
     cmd: ls -lh {{directory}}
     verify:
-      mode: static
-      reason: The sizes, owners and dates depend on the machine.
+      mode: exec
+      setup: mkdir d && head -c 2048 /dev/zero > d/big
+      bind:
+        directory: d
+      stdout_regex: ' 2\.0K [^\n]* big\n'
   - id: ls-newest-first
     desc: Put the most recently changed entries first
     cmd: ls -lt {{directory}}
     verify:
-      mode: static
-      reason: The order depends on file timestamps.
+      mode: exec
+      setup: mkdir d && touch -t 202001010000 d/old && touch -t 202401010000 d/new
+      bind:
+        directory: d
+      stdout_regex: '(?s) new\n.* old\n'
   - id: ls-largest-first
     desc: Put the biggest entries first
     cmd: ls -lhS {{directory}}
     verify:
-      mode: static
-      reason: The order depends on file sizes.
+      mode: exec
+      setup: mkdir d && head -c 10 /dev/zero > d/a-small && head -c 4096 /dev/zero > d/z-big
+      bind:
+        directory: d
+      stdout_regex: '(?s) z-big\n.* a-small\n'
 related:
   - find
   - stat

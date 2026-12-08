@@ -1,0 +1,71 @@
+schema: 1
+kind: command
+name: pwd
+summary: Print the full path of the folder you are in right now.
+explain: >-
+  pwd writes the absolute path of the current working directory, which answers the question
+  of where the shell is at the moment. If you reached the folder through a symbolic link,
+  the default shows the path with the link name in it, and -P shows the real location with
+  every link resolved. It is mostly used to check your position or to embed the path in
+  another command, as in $(pwd).
+intents:
+  - show the current directory
+  - print the working directory
+  - where am I in the terminal
+  - get the full path of the current folder
+  - show the real path without symlinks
+tags:
+  - navigation
+  - folders
+  - shell
+notes:
+  - kind: zsh-bash
+    text: >-
+      zsh has pwd built in, with -L and -P, and adds -r, which acts like -P. The system also
+      ships a separate program, /bin/pwd, that you reach by typing its full path.
+  - kind: macos
+    text: >-
+      The man page of /bin/pwd assumes -L when you give no option, and takes the logical path
+      from the PWD environment variable that the shell keeps up to date.
+examples:
+  - id: pwd-basic
+    desc: Show where you are
+    cmd: pwd
+    verify:
+      mode: exec
+      stdout_regex: '/home\n$'
+  - id: pwd-logical
+    desc: Show the path with symbolic link names kept
+    cmd: cd {{link}} && pwd -L
+    verify:
+      mode: exec
+      setup: mkdir real && ln -s real shortcut
+      bind:
+        link: shortcut
+      stdout_regex: '/home/shortcut\n$'
+  - id: pwd-physical
+    desc: Show the real path with every link resolved
+    cmd: cd {{link}} && pwd -P
+    verify:
+      mode: exec
+      setup: mkdir real && ln -s real shortcut
+      bind:
+        link: shortcut
+      stdout_regex: '/home/real\n$'
+  - id: pwd-substitute
+    desc: Use the current path inside another command
+    cmd: echo "working in $(pwd)"
+    verify:
+      mode: exec
+      stdout_regex: '^working in /.*/home\n$'
+  - id: pwd-program
+    desc: Run the standalone program instead of the shell built-in
+    cmd: /bin/pwd -P
+    verify:
+      mode: static
+      reason: The printed path depends on the machine.
+related:
+  - cd
+  - ls
+  - realpath
+  - dirname

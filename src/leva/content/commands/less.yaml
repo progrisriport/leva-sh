@@ -1,0 +1,92 @@
+schema: 1
+kind: command
+name: less
+section: "1"
+summary: Read a long file or command output one screen at a time, with scrolling and search.
+explain: >-
+  less opens a file, or whatever you pipe into it, in a viewer that shows one screen at a
+  time and does not load the whole file first. Press space to go forward a page, b to go
+  back, g and G to jump to the start or the end, and q to quit. Type /word to search
+  forward, then n for the next match and N for the previous one. Press h inside it to see
+  every key.
+intents:
+  - read a long file page by page
+  - scroll through command output
+  - search inside a file while reading it
+  - show line numbers while viewing a file
+  - view a file without wrapping long lines
+  - open a file at a search match
+  - keep colours when paging output
+tags:
+  - files
+  - text
+  - pager
+notes:
+  - kind: bsd-gnu
+    text: >-
+      macOS less accepts long option names as well as the short ones, for example
+      --LINE-NUMBERS for -N and --chop-long-lines for -S. Short options are the portable choice.
+  - kind: macos
+    text: >-
+      The F key scrolls to the end and keeps waiting for new data, like tail -f inside the
+      viewer. Pressing ^X stops the waiting so you can scroll again.
+examples:
+  - id: less-file
+    desc: Open a file in the viewer
+    cmd: less {{file}}
+    verify:
+      mode: exec
+      setup: printf 'one\ntwo\n' > notes.txt
+      bind:
+        file: notes.txt
+      stdout_regex: '^one\ntwo\n$'
+  - id: less-pipe
+    desc: Page through the output of another command
+    cmd: ls -l {{directory}} | less
+    verify:
+      mode: exec
+      setup: mkdir d && touch d/a
+      bind:
+        directory: d
+      stdout_regex: '^total [0-9]+\n[^\n]* a\n$'
+  - id: less-line-numbers
+    desc: Show a line number in front of each line
+    cmd: less -N {{file}}
+    verify:
+      mode: static
+      reason: The numbers are drawn on a terminal screen, so there is no output to check.
+  - id: less-no-wrap
+    desc: Cut long lines at the screen edge instead of wrapping them
+    cmd: less -S {{file}}
+    verify:
+      mode: static
+      reason: Only the screen layout changes, so there is no output to check.
+  - id: less-ignore-case
+    desc: Search without caring about upper or lower case
+    cmd: less -i {{file}}
+    verify:
+      mode: static
+      reason: The search is typed inside the viewer, so there is no output to check.
+  - id: less-start-at-match
+    desc: Open the file at the first line that matches a pattern
+    cmd: less -p {{pattern}} {{file}}
+    verify:
+      mode: static
+      reason: The viewer scrolls on a terminal screen, so there is no output to check.
+  - id: less-quit-if-short
+    desc: Exit at once when the whole file fits on one screen
+    cmd: less -F -X {{file}}
+    verify:
+      mode: static
+      reason: The result depends on the size of the terminal window.
+  - id: less-colours
+    desc: Page coloured output without showing the escape codes
+    cmd: grep --color=always {{pattern}} {{file}} | less -R
+    verify:
+      mode: static
+      reason: Colours only show on a terminal.
+related:
+  - cat
+  - head
+  - tail
+  - grep

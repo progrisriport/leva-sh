@@ -716,7 +716,7 @@ Each review writes `docs/design/leva-sh/reviews/phase-N.md` (checked items, find
 - Refs: CB, FR-8.
 - Accept: CB passes for each; the live ingest assertion that FR-8 subcommands are ≥ thresholds (update `tests/live/test_ingest_live.py`: git ≥20, brew ≥20 if installed, diskutil ≥15, defaults ≥8, launchctl ≥10); `make check`.
 
-- [ ] T-7.6 Curated batch 2: ls (extend), cd, pwd, mkdir, rmdir, rm, cp, mv, ln, touch, cat, less, head, tail, wc
+- [x] T-7.6 Curated batch 2: ls (extend), cd, pwd, mkdir, rmdir, rm, cp, mv, ln, touch, cat, less, head, tail, wc
 - Accept: CB; `make check`.
 
 - [ ] T-7.7 Curated batch 3: find, grep, sed, awk, tar, zip, unzip, gzip, open, pbcopy, pbpaste, ps, kill

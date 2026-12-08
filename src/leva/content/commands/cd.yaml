@@ -1,0 +1,99 @@
+schema: 1
+kind: command
+name: cd
+summary: Move the shell into another folder. With no argument it takes you home.
+explain: >-
+  cd changes the folder the shell is working in, so later commands such as ls or touch act
+  there. It is a built-in of the shell, not a separate program, which is why a script cannot
+  change the folder of the terminal that started it. Give it a path, .. for the parent folder,
+  ~ for your home folder or - for the folder you were in before. Type cd with nothing after it
+  to go straight home.
+intents:
+  - change directory
+  - go to a folder
+  - go up one folder
+  - go to the home folder
+  - go back to the previous folder
+  - open a folder whose name has spaces
+  - resolve symlinks when changing folder
+tags:
+  - navigation
+  - folders
+  - shell
+notes:
+  - kind: zsh-bash
+    text: >-
+      In zsh, cd with no argument goes to $HOME and cd - goes back to the previous folder.
+      zsh also accepts two arguments, cd old new, which swaps a piece of the current path and
+      moves there. Do not rely on that form in scripts meant for other shells.
+  - kind: zsh-bash
+    text: >-
+      cd -P resolves symbolic links to their real location, so the folder you end up in is
+      the real one. cd -L keeps the link names in the path. zsh reads the CHASE_LINKS option
+      when you give neither flag.
+examples:
+  - id: cd-folder
+    desc: Go into a folder
+    cmd: cd {{directory}} && pwd
+    verify:
+      mode: exec
+      setup: mkdir -p projects
+      bind:
+        directory: projects
+      stdout_regex: '/home/projects\n$'
+  - id: cd-parent
+    desc: Go up one level
+    cmd: cd {{directory}} && cd .. && pwd
+    verify:
+      mode: exec
+      setup: mkdir -p a/b
+      bind:
+        directory: a/b
+      stdout_regex: '/home/a\n$'
+  - id: cd-home
+    desc: Go to your home folder
+    cmd: cd && pwd
+    verify:
+      mode: exec
+      stdout_regex: '/home\n$'
+  - id: cd-home-subfolder
+    desc: Go to a folder inside your home folder, from anywhere
+    cmd: cd ~/{{directory}} && pwd
+    verify:
+      mode: exec
+      setup: mkdir -p Documents
+      bind:
+        directory: Documents
+      stdout_regex: '/home/Documents\n$'
+  - id: cd-previous
+    desc: Jump back to the folder you were in before
+    cmd: cd {{directory}} && cd - && pwd
+    verify:
+      mode: exec
+      setup: mkdir -p projects
+      bind:
+        directory: projects
+      stdout_regex: '/home\n$'
+  - id: cd-spaces
+    desc: Enter a folder whose name contains spaces
+    cmd: cd "{{directory}}" && pwd
+    verify:
+      mode: exec
+      setup: mkdir 'My Documents'
+      bind:
+        directory: My Documents
+      stdout_regex: '/home/My Documents\n$'
+  - id: cd-physical
+    desc: Follow a symbolic link and land in the real folder
+    cmd: cd -P {{link}} && pwd
+    verify:
+      mode: exec
+      setup: mkdir real && ln -s real shortcut
+      bind:
+        link: shortcut
+      stdout_regex: '/home/real\n$'
+related:
+  - pwd
+  - ls
+  - pushd
+  - mkdir

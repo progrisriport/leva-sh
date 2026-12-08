@@ -1,0 +1,104 @@
+schema: 1
+kind: command
+name: cat
+section: "1"
+summary: Print the contents of files to the screen, or join several files into one stream.
+explain: >-
+  cat reads the files you name, one after another, and writes them to standard output. That
+  makes it good for a quick look at a short file, for joining files together, and for feeding
+  a file into a pipe. With no file, or with a dash, it reads standard input instead. Redirect
+  the output with > to save the joined result in a new file.
+intents:
+  - show the contents of a file
+  - print a file in the terminal
+  - join several files together
+  - combine files into one
+  - number the lines of a file
+  - show line ends and hidden characters
+  - squeeze blank lines
+tags:
+  - files
+  - text
+notes:
+  - kind: safety
+    text: >-
+      Redirecting to a file that is also one of the inputs, as in cat a b > a, destroys the
+      original data of a before cat reads it. Redirecting to an existing file truncates it.
+  - kind: bsd-gnu
+    text: >-
+      macOS cat has -b, -e, -l, -n, -s, -t, -u and -v, but no GNU long options such as
+      --number, and no -A or -T. Here -e also implies -v, and -t displays tabs as ^I.
+examples:
+  - id: cat-file
+    desc: Print a file
+    cmd: cat {{file}}
+    verify:
+      mode: exec
+      setup: echo hello > greeting.txt
+      bind:
+        file: greeting.txt
+      stdout_regex: '^hello\n$'
+  - id: cat-join
+    desc: Print several files one after another
+    cmd: cat {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: echo one > a.txt && echo two > b.txt
+      bind:
+        first: a.txt
+        second: b.txt
+      stdout_regex: '^one\ntwo\n$'
+  - id: cat-combine
+    desc: Join files into a new file
+    cmd: cat {{first}} {{second}} > {{output}}
+    danger: truncates the output file if it already exists
+    verify:
+      mode: exec
+      setup: echo one > a.txt && echo two > b.txt
+      bind:
+        first: a.txt
+        second: b.txt
+        output: all.txt
+      files_exist:
+        - all.txt
+  - id: cat-number
+    desc: Number every line
+    cmd: cat -n {{file}}
+    verify:
+      mode: exec
+      setup: printf 'one\ntwo\n' > list.txt
+      bind:
+        file: list.txt
+      stdout_regex: '^ +1\tone\n +2\ttwo\n$'
+  - id: cat-number-nonblank
+    desc: Number only the lines that are not empty
+    cmd: cat -b {{file}}
+    verify:
+      mode: exec
+      setup: printf 'one\n\ntwo\n' > list.txt
+      bind:
+        file: list.txt
+      stdout_regex: '^ +1\tone\n\n +2\ttwo\n$'
+  - id: cat-squeeze
+    desc: Collapse runs of blank lines into one
+    cmd: cat -s {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a\n\n\n\nb\n' > gaps.txt
+      bind:
+        file: gaps.txt
+      stdout_regex: '^a\n\nb\n$'
+  - id: cat-show-ends
+    desc: Mark the end of each line with a dollar sign
+    cmd: cat -e {{file}}
+    verify:
+      mode: exec
+      setup: printf 'one  \ntwo\n' > list.txt
+      bind:
+        file: list.txt
+      stdout_regex: '^one  \$\ntwo\$\n$'
+related:
+  - less
+  - head
+  - tail
+  - wc

@@ -1,0 +1,100 @@
+schema: 1
+kind: command
+name: mkdir
+section: "1"
+summary: Create new folders, including missing parent folders with -p.
+explain: >-
+  mkdir creates the folders you name, in the order you give them. If a parent folder is
+  missing the command fails, unless you add -p, which creates every missing level and does
+  not complain when the folder already exists. Use -m to set the permissions of the new
+  folder and -v to print each folder as it is created.
+intents:
+  - create a folder
+  - make a directory
+  - create nested folders
+  - create several folders at once
+  - create a folder with specific permissions
+  - make a folder only if it does not exist
+tags:
+  - folders
+  - create
+notes:
+  - kind: zsh-bash
+    text: >-
+      Brace expansion such as {src,docs} is done by the shell, not by mkdir, and works the
+      same in zsh and bash: mkdir -p app/{src,docs} creates both folders.
+  - kind: macos
+    text: >-
+      -v is a non-standard option, so avoid it in scripts that must run on other systems.
+      -p also hides the error when the last folder already exists.
+examples:
+  - id: mkdir-basic
+    desc: Create a folder
+    cmd: mkdir {{directory}}
+    verify:
+      mode: exec
+      bind:
+        directory: projects
+      files_exist:
+        - projects
+  - id: mkdir-parents
+    desc: Create a folder and any missing parents
+    cmd: mkdir -p {{path}}
+    verify:
+      mode: exec
+      bind:
+        path: a/b/c
+      files_exist:
+        - a/b/c
+  - id: mkdir-several
+    desc: Create several folders in one go
+    cmd: mkdir {{first}} {{second}}
+    verify:
+      mode: exec
+      bind:
+        first: one
+        second: two
+      files_exist:
+        - one
+        - two
+  - id: mkdir-braces
+    desc: Create a small folder tree with brace expansion
+    cmd: mkdir -p app/{src,docs,tests}
+    verify:
+      mode: exec
+      files_exist:
+        - app/src
+        - app/docs
+        - app/tests
+  - id: mkdir-verbose
+    desc: Print each folder that gets created
+    cmd: mkdir -pv {{path}}
+    verify:
+      mode: exec
+      bind:
+        path: a/b
+      stdout_regex: '^a\na/b\n$'
+  - id: mkdir-mode
+    desc: Create a private folder that only you can open
+    cmd: mkdir -m 700 {{directory}}
+    verify:
+      mode: exec
+      bind:
+        directory: private
+      files_exist:
+        - private
+  - id: mkdir-existing
+    desc: Run safely when the folder may already exist
+    cmd: mkdir -p {{directory}}
+    verify:
+      mode: exec
+      setup: mkdir cache
+      bind:
+        directory: cache
+      files_exist:
+        - cache
+related:
+  - rmdir
+  - ls
+  - touch
+  - cp

@@ -1,0 +1,93 @@
+schema: 1
+kind: command
+name: head
+section: "1"
+summary: Show the first lines of a file, 10 by default, or the first bytes with -c.
+explain: >-
+  head prints the beginning of each file you give it, or of standard input when there is no
+  file. It shows 10 lines unless you ask for another number with -n, or a number of bytes with
+  -c. When you pass more than one file, each part is introduced by a header with the file name.
+  It pairs well with pipes, for example to keep only the first few lines of a long listing.
+intents:
+  - show the first lines of a file
+  - preview a file
+  - print the first 10 lines
+  - get the first few bytes of a file
+  - show the top of a command's output
+  - show a single line of a file
+tags:
+  - files
+  - text
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The macOS man page documents only -n and -c, so GNU's -q and -v are not listed. Given
+      more than one file, head always prints the ==> name <== headers.
+examples:
+  - id: head-default
+    desc: Show the first 10 lines
+    cmd: head {{file}}
+    verify:
+      mode: exec
+      setup: seq 1 20 > numbers.txt
+      bind:
+        file: numbers.txt
+      stdout_regex: '(?s)^1\n.*\n10\n$'
+  - id: head-lines
+    desc: Show the first 3 lines
+    cmd: head -n 3 {{file}}
+    verify:
+      mode: exec
+      setup: seq 1 20 > numbers.txt
+      bind:
+        file: numbers.txt
+      stdout_regex: '^1\n2\n3\n$'
+  - id: head-one-line
+    desc: Show only the first line, for example a CSV header
+    cmd: head -n 1 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'name,age\nann,31\nbob,42\n' > people.csv
+      bind:
+        file: people.csv
+      stdout_regex: '^name,age\n$'
+  - id: head-bytes
+    desc: Show the first 5 bytes
+    cmd: head -c 5 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello world' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^hello$'
+  - id: head-several
+    desc: Show the top of several files, each with a header
+    cmd: head -n 1 {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: echo one > a.txt && echo two > b.txt
+      bind:
+        first: a.txt
+        second: b.txt
+      stdout_regex: '^==> a\.txt <==\none\n\n==> b\.txt <==\ntwo\n$'
+  - id: head-pipe
+    desc: Keep only the first lines of another command's output
+    cmd: ls -1 | head -n 2
+    verify:
+      mode: exec
+      setup: touch a b c d
+      stdout_regex: '^a\nb\n$'
+  - id: head-middle
+    desc: Show one line from the middle of a file
+    cmd: head -n 4 {{file}} | tail -n 1
+    verify:
+      mode: exec
+      setup: seq 1 20 > numbers.txt
+      bind:
+        file: numbers.txt
+      stdout_regex: '^4\n$'
+related:
+  - tail
+  - cat
+  - less
+  - wc

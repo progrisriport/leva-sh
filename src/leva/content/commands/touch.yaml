@@ -1,0 +1,105 @@
+schema: 1
+kind: command
+name: touch
+section: "1"
+summary: Create an empty file, or update the modification time of an existing one.
+explain: >-
+  touch sets the access and modification times of each file to now. If a file does not exist
+  it is created empty, which makes touch the quickest way to start a new file. Options let
+  you pick a different time with -t or -d, copy the times of another file with -r, and
+  change only one of the two times with -a or -m. Add -c to avoid creating missing files.
+intents:
+  - create an empty file
+  - update a file's modification time
+  - set a file's date
+  - create several files at once
+  - copy timestamps from another file
+  - touch a file only if it exists
+tags:
+  - files
+  - timestamps
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The macOS man page documents no --date or --reference long options. Use -d with a
+      YYYY-MM-DDThh:mm:SS value or -t with [[CC]YY]MMDDhhmm[.SS], and -r file to copy times
+      from another file.
+  - kind: macos
+    text: >-
+      -h changes the times of a symbolic link itself instead of its target, and implies -c
+      so it never creates a file.
+examples:
+  - id: touch-create
+    desc: Create an empty file
+    cmd: touch {{file}}
+    verify:
+      mode: exec
+      bind:
+        file: notes.txt
+      files_exist:
+        - notes.txt
+  - id: touch-several
+    desc: Create several files at once
+    cmd: touch {{first}} {{second}} {{third}}
+    verify:
+      mode: exec
+      bind:
+        first: a.txt
+        second: b.txt
+        third: c.txt
+      files_exist:
+        - a.txt
+        - b.txt
+        - c.txt
+  - id: touch-braces
+    desc: Create numbered files with brace expansion
+    cmd: touch chapter-{1..3}.md
+    verify:
+      mode: exec
+      files_exist:
+        - chapter-1.md
+        - chapter-2.md
+        - chapter-3.md
+  - id: touch-no-create
+    desc: Update the time only if the file already exists
+    cmd: touch -c {{file}}
+    verify:
+      mode: exec
+      bind:
+        file: maybe.txt
+      stdout_regex: '^$'
+  - id: touch-time
+    desc: Set the modification time to a specific date
+    cmd: touch -t 202401311530 {{file}}
+    verify:
+      mode: exec
+      setup: touch report.txt
+      bind:
+        file: report.txt
+      files_exist:
+        - report.txt
+  - id: touch-date
+    desc: Set the time from a readable date
+    cmd: touch -d 2024-01-31T15:30:00 {{file}}
+    verify:
+      mode: exec
+      bind:
+        file: report.txt
+      files_exist:
+        - report.txt
+  - id: touch-reference
+    desc: Give a file the same times as another one
+    cmd: touch -r {{reference}} {{file}}
+    verify:
+      mode: exec
+      setup: touch -t 202001010000 ref.txt
+      bind:
+        reference: ref.txt
+        file: copy.txt
+      files_exist:
+        - copy.txt
+related:
+  - mkdir
+  - ls
+  - stat
+  - cat

@@ -1,0 +1,125 @@
+schema: 1
+kind: command
+name: cp
+section: "1"
+summary: Copy files, or whole folders with -R, to a new name or into another folder.
+explain: >-
+  cp makes a copy of a file under a new name, or copies several files into an existing
+  folder. To copy a folder with everything inside it, add -R. If the target already exists
+  cp overwrites it without asking, unless you pass -i to be prompted or -n to keep it. The
+  copy gets the current time as its modification time, unless you add -p to keep the
+  original times, owner and permissions.
+intents:
+  - copy a file
+  - duplicate a file
+  - copy a folder with its contents
+  - copy files into a folder
+  - copy without overwriting
+  - keep the original dates when copying
+  - back up a file
+tags:
+  - files
+  - folders
+  - copy
+notes:
+  - kind: safety
+    text: >-
+      If the target file exists, cp overwrites its contents without a prompt. Use -n to skip
+      existing files or -i to be asked first.
+  - kind: bsd-gnu
+    text: >-
+      On macOS a trailing slash on the source of -R changes the result: cp -R src/ dest
+      copies what is inside src, while cp -R src dest copies the folder itself. GNU options
+      such as --parents or -t are not available.
+  - kind: macos
+    text: >-
+      -p also keeps ACLs and extended attributes, and -c asks the file system to clone the
+      file instead of copying its data, falling back to a normal copy when the target disk
+      cannot clone.
+examples:
+  - id: cp-file
+    desc: Copy a file to a new name
+    cmd: cp {{source}} {{target}}
+    danger: overwrites the target without asking if it already exists
+    verify:
+      mode: exec
+      setup: echo hello > a.txt
+      bind:
+        source: a.txt
+        target: b.txt
+      files_exist:
+        - a.txt
+        - b.txt
+  - id: cp-into-folder
+    desc: Copy a file into an existing folder
+    cmd: cp {{file}} {{directory}}
+    danger: overwrites a file of the same name in the folder without asking
+    verify:
+      mode: exec
+      setup: mkdir backup && touch a.txt
+      bind:
+        file: a.txt
+        directory: backup
+      files_exist:
+        - backup/a.txt
+  - id: cp-recursive
+    desc: Copy a folder and everything inside it
+    cmd: cp -R {{source}} {{target}}
+    verify:
+      mode: exec
+      setup: mkdir -p project/src && touch project/src/main.c
+      bind:
+        source: project
+        target: project-copy
+      files_exist:
+        - project-copy/src/main.c
+  - id: cp-contents
+    desc: Copy only the contents of a folder into another one
+    cmd: cp -Rv {{source}}/ {{target}}
+    danger: overwrites files of the same name in the target without asking
+    verify:
+      mode: exec
+      setup: mkdir -p project dest && touch project/a.txt
+      bind:
+        source: project
+        target: dest
+      files_exist:
+        - dest/a.txt
+  - id: cp-no-overwrite
+    desc: Copy only if the target does not exist yet
+    cmd: cp -n {{source}} {{target}}
+    verify:
+      mode: exec
+      setup: echo new > a.txt && echo old > b.txt
+      bind:
+        source: a.txt
+        target: b.txt
+      expect_exit: 1
+      files_exist:
+        - b.txt
+  - id: cp-preserve
+    desc: Keep the original dates, permissions and owner
+    cmd: cp -p {{source}} {{target}}
+    verify:
+      mode: exec
+      setup: touch -t 202001010000 a.txt
+      bind:
+        source: a.txt
+        target: b.txt
+      files_exist:
+        - b.txt
+  - id: cp-verbose
+    desc: Print each file as it is copied
+    cmd: cp -v {{source}} {{target}}
+    verify:
+      mode: exec
+      setup: touch a.txt
+      bind:
+        source: a.txt
+        target: b.txt
+      stdout_regex: '^a\.txt -> b\.txt\n$'
+related:
+  - mv
+  - rm
+  - ln
+  - rsync

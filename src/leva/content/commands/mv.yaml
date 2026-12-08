@@ -1,0 +1,126 @@
+schema: 1
+kind: command
+name: mv
+section: "1"
+summary: Rename a file or folder, or move it into another folder.
+explain: >-
+  mv has two jobs that look the same to the system. With two names it renames the first one
+  to the second. When the last argument is an existing folder it moves everything before it
+  into that folder, keeping the names. If the destination file already exists mv replaces it
+  without asking, unless you pass -i to be prompted or -n to leave it alone.
+intents:
+  - rename a file
+  - rename a folder
+  - move a file to another folder
+  - move several files into a folder
+  - move without overwriting
+  - ask before overwriting
+  - see which files were moved
+tags:
+  - files
+  - folders
+  - move
+  - rename
+notes:
+  - kind: safety
+    text: >-
+      mv replaces an existing destination without a prompt, and there is no undo. Use -n to
+      refuse to overwrite or -i to be asked first.
+  - kind: bsd-gnu
+    text: >-
+      macOS mv has no -t option to name the destination folder first, as GNU mv does. -n and
+      -v exist but are non-standard, so avoid them in portable scripts.
+  - kind: macos
+    text: >-
+      -h stops mv from following a destination that is a symbolic link to a folder, so the
+      source is renamed to that link instead of being moved into the folder it points to.
+examples:
+  - id: mv-rename
+    desc: Rename a file
+    cmd: mv {{source}} {{target}}
+    danger: replaces the target without asking if it already exists
+    verify:
+      mode: exec
+      setup: touch old.txt
+      bind:
+        source: old.txt
+        target: new.txt
+      files_exist:
+        - new.txt
+  - id: mv-into-folder
+    desc: Move a file into an existing folder
+    cmd: mv {{file}} {{directory}}
+    danger: replaces a file of the same name in the folder without asking
+    verify:
+      mode: exec
+      setup: mkdir archive && touch report.txt
+      bind:
+        file: report.txt
+        directory: archive
+      files_exist:
+        - archive/report.txt
+  - id: mv-several
+    desc: Move several files into a folder at once
+    cmd: mv {{files}} {{directory}}
+    danger: replaces files of the same name in the folder without asking
+    verify:
+      mode: exec
+      setup: mkdir archive && touch a.txt b.txt
+      bind:
+        files: a.txt b.txt
+        directory: archive
+      files_exist:
+        - archive/a.txt
+        - archive/b.txt
+  - id: mv-rename-folder
+    desc: Rename a folder
+    cmd: mv {{source}} {{target}}
+    verify:
+      mode: exec
+      setup: mkdir -p draft && touch draft/a
+      bind:
+        source: draft
+        target: final
+      files_exist:
+        - final/a
+  - id: mv-no-overwrite
+    desc: Move only if the destination does not exist yet
+    cmd: mv -n {{source}} {{target}}
+    verify:
+      mode: exec
+      setup: touch a.txt b.txt
+      bind:
+        source: a.txt
+        target: b.txt
+      files_exist:
+        - a.txt
+        - b.txt
+  - id: mv-interactive
+    desc: Ask before overwriting an existing file
+    cmd: mv -i {{source}} {{target}}
+    danger: replaces the target if you answer y, with no undo
+    verify:
+      mode: exec
+      setup: touch a.txt b.txt
+      bind:
+        source: a.txt
+        target: b.txt
+      files_exist:
+        - a.txt
+        - b.txt
+  - id: mv-verbose
+    desc: Print each file after it is moved
+    cmd: mv -v {{source}} {{target}}
+    danger: replaces the target without asking if it already exists
+    verify:
+      mode: exec
+      setup: touch old.txt
+      bind:
+        source: old.txt
+        target: new.txt
+      stdout_regex: '^old\.txt -> new\.txt\n$'
+related:
+  - cp
+  - rm
+  - ln
+  - mkdir

@@ -1,0 +1,120 @@
+schema: 1
+kind: command
+name: ln
+section: "1"
+summary: Make a second name for a file, as a symbolic link (shortcut) with -s or a hard link.
+explain: >-
+  ln creates a new name that leads to an existing file. With -s it makes a symbolic link, a
+  small file that stores the path of the original and can point to folders or other disks.
+  Without -s it makes a hard link, a second name for the same data that cannot cross disks or
+  point to a folder. As with cp, the existing file comes first and the new name second. A
+  relative path stored in a symbolic link is read from the folder the link lives in.
+intents:
+  - create a symbolic link
+  - make a shortcut to a file
+  - link a folder
+  - create a hard link
+  - replace an existing symlink
+  - symlink a file into another folder
+tags:
+  - files
+  - links
+notes:
+  - kind: safety
+    text: >-
+      -f removes an existing target before linking, so ln -sf can replace a real file with a
+      link and lose its contents. A symbolic link breaks when the original is moved or deleted.
+  - kind: bsd-gnu
+    text: >-
+      To replace a link that points to a folder, add -h (or -n): ln -sfh new link. Without it
+      ln follows the old link and creates the new one inside the folder. GNU long options such
+      as --symbolic are not available.
+  - kind: macos
+    text: >-
+      -w warns when the source of a symbolic link does not exist at the time you create it, which
+      catches typos in the path you point to.
+examples:
+  - id: ln-symlink
+    desc: Create a symbolic link to a file
+    cmd: ln -s {{target}} {{link}}
+    verify:
+      mode: exec
+      setup: touch notes.txt
+      bind:
+        target: notes.txt
+        link: shortcut
+      files_exist:
+        - shortcut
+  - id: ln-symlink-folder
+    desc: Create a symbolic link to a folder
+    cmd: ln -s {{target}} {{link}}
+    verify:
+      mode: exec
+      setup: mkdir -p projects/app && touch projects/app/main.c
+      bind:
+        target: projects/app
+        link: app
+      files_exist:
+        - app/main.c
+  - id: ln-verbose
+    desc: Print the link that was created
+    cmd: ln -sv {{target}} {{link}}
+    verify:
+      mode: exec
+      setup: touch notes.txt
+      bind:
+        target: notes.txt
+        link: shortcut
+      stdout_regex: '^shortcut -> notes\.txt\n$'
+  - id: ln-hard
+    desc: Create a hard link, a second name for the same file
+    cmd: ln {{target}} {{link}}
+    verify:
+      mode: exec
+      setup: echo data > a.txt
+      bind:
+        target: a.txt
+        link: b.txt
+      files_exist:
+        - a.txt
+        - b.txt
+  - id: ln-replace
+    desc: Point an existing link at something else
+    cmd: ln -sf {{target}} {{link}}
+    danger: replaces the existing link or file at the target name without asking
+    verify:
+      mode: exec
+      setup: touch old.txt new.txt && ln -s old.txt current
+      bind:
+        target: new.txt
+        link: current
+      files_exist:
+        - current
+  - id: ln-replace-folder
+    desc: Repoint a link that leads to a folder
+    cmd: ln -sfh {{target}} {{link}}
+    danger: replaces the existing link or file at the target name without asking
+    verify:
+      mode: exec
+      setup: mkdir v1 v2 && ln -s v1 current
+      bind:
+        target: v2
+        link: current
+      files_exist:
+        - current
+  - id: ln-into-folder
+    desc: Link a file into another folder keeping its name
+    cmd: ln -s {{target}} {{directory}}
+    verify:
+      mode: exec
+      setup: mkdir bin && touch tool
+      bind:
+        target: ../tool
+        directory: bin
+      files_exist:
+        - bin/tool
+related:
+  - cp
+  - mv
+  - ls
+  - readlink

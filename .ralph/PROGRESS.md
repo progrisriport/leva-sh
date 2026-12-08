@@ -351,3 +351,12 @@
 - For T-7.R (extractor gaps, no code change here): section extraction ignores the second name of `name | name` headings and sections other than COMMANDS/SUBCOMMANDS/VERBS (launchctl LEGACY SUBCOMMANDS); brew `search` and the developer commands get no summary.
 - `--stats`: examples 48, exec 12 (25.0%), static 36 (75.0%), skip 0 (0.0%). Batches 2–3 must bring exec back to >= 60% by T-7.7.
 - `make verify CMD=<each>` 8/8 pass; `make check` green; `make live` green.
+## 2026-12-08T23:04:51Z T-7.6 Curated batch 2: ls (extend), cd, pwd, mkdir, rmdir, rm, cp, mv, ln, touch, cat, less, head, tail, wc — DONE
+- 14 new YAML files plus `ls.yaml` (its 3 static examples now exec: `-lh` prints ` 2.0K` for 2048 bytes, `-lt`/`-lhS` order proved with `touch -t`/`head -c` fixtures). Examples exec/static/skip: ls 8/0/0, cd 7/0/0, pwd 4/1/0, mkdir 7/0/0, rmdir 5/0/0, rm 7/0/0, cp 7/0/0, mv 7/0/0, ln 7/0/0, touch 7/0/0, cat 7/0/0, less 2/6/0, head 7/0/0, tail 5/2/0, wc 7/0/0.
+- Static and why: `pwd-program` (machine path), less `-N`/`-S`/`-i`/`-p`/`-F -X`/`-R` (screen-only), `tail -f`/`-F` (never exit). No skip.
+- `--stats` (cumulative, before T-7.5 merges): 103 examples, exec 94 (91.3%), static 9 (8.7%), skip 0 (0.0%).
+- Target entries (D-055): `cd` without `section` lands on the zsh builtin; `pwd` without `section` lands on the `pwd(1)` executable (that is what `get_entry('pwd')` returns), so the card shows the curated text, but the examples run zsh's builtin.
+- BSD behaviour found through checks: `cp -n` onto an existing file exits 1; in `zsh -f -c` `cd -` prints nothing (so `cd-previous` keeps `&& pwd`); `rm -i` with stdin `/dev/null` exits 0 and prints nothing on stdout (the prompt goes to stderr, EOF is not a yes).
+- Reviewer fixes: cp explain (no "default permissions": cp uses the source mode minus umask) and `-c` note (no unsourced APFS space claim), ln explain (a `-s` source need not exist; relative link paths), cat note adds `-l`, pwd note (man page does not say `-L` needs an exported PWD), `pwd-program` reason, mv related `rename` -> `mkdir` (`rename` is not an entry on macOS).
+- For T-7.R: nothing validates that `related` names exist as entries (`rename` passed `make check`); consider a live or content check. Note kinds are loose for less (`bsd-gnu`/`macos` notes describe GNU less in general); CONTENT-GUIDE could define the kinds more strictly.
+- `make check` green (2067 passed), `make live` 123 passed, `make verify CMD=<name>` exit 0 for all 15.

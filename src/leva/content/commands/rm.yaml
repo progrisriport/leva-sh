@@ -1,0 +1,109 @@
+schema: 1
+kind: command
+name: rm
+section: "1"
+summary: Delete files, or whole folders with -r. There is no Trash and no undo.
+explain: >-
+  rm removes the files you name. It skips folders unless you add -r, which deletes a folder
+  and everything inside it. Deleted items do not go to the Trash: they are gone for good.
+  Add -v to see what was removed, -i to be asked about each item, and -f to stay quiet about
+  files that are missing or write-protected.
+intents:
+  - delete a file
+  - remove a folder and everything in it
+  - delete files matching a pattern
+  - force delete without asking
+  - ask before deleting
+  - delete a file whose name starts with a dash
+  - see which files were deleted
+tags:
+  - files
+  - folders
+  - delete
+notes:
+  - kind: safety
+    text: >-
+      rm does not use the Trash and there is no undo. Check what a pattern matches with ls
+      before you run rm on it, and think twice before rm -rf.
+  - kind: bsd-gnu
+    text: >-
+      macOS rm is the BSD one and its man page lists short options only, so GNU long forms
+      such as --recursive are not documented. -I asks once when you remove more than three
+      files or a whole folder, and -v is a non-standard extension.
+  - kind: macos
+    text: >-
+      -P is accepted but does nothing: it does not securely overwrite the file before
+      deleting it.
+examples:
+  - id: rm-file
+    desc: Delete a file
+    cmd: rm {{file}}
+    danger: deletes the file for good (no Trash, no undo)
+    verify:
+      mode: exec
+      setup: touch notes.txt
+      bind:
+        file: notes.txt
+      stdout_regex: '^$'
+  - id: rm-verbose
+    desc: Delete a file and print its name
+    cmd: rm -v {{file}}
+    danger: deletes the file for good (no Trash, no undo)
+    verify:
+      mode: exec
+      setup: touch notes.txt
+      bind:
+        file: notes.txt
+      stdout_regex: '^notes\.txt\n$'
+  - id: rm-recursive
+    desc: Delete a folder and everything inside it
+    cmd: rm -rv {{directory}}
+    danger: deletes the folder and all its contents for good (no Trash, no undo)
+    verify:
+      mode: exec
+      setup: mkdir -p old/sub && touch old/sub/a
+      bind:
+        directory: old
+      stdout_regex: '(?s)old/sub/a\n.*old\n$'
+  - id: rm-force
+    desc: Delete without errors or questions, even if the file is missing
+    cmd: rm -f {{file}}
+    danger: deletes the file for good if it exists (no Trash, no undo)
+    verify:
+      mode: exec
+      bind:
+        file: missing.txt
+      stdout_regex: '^$'
+  - id: rm-interactive
+    desc: Ask before deleting each file
+    cmd: rm -i {{file}}
+    danger: deletes the file for good when you answer y (no Trash, no undo)
+    verify:
+      mode: exec
+      setup: touch notes.txt
+      bind:
+        file: notes.txt
+      stdout_regex: '^$'
+  - id: rm-pattern
+    desc: Delete every file ending in .tmp
+    cmd: rm -v *.tmp
+    danger: deletes every match for good (no Trash, no undo)
+    verify:
+      mode: exec
+      setup: touch a.tmp b.tmp keep.txt
+      stdout_regex: '^a\.tmp\nb\.tmp\n$'
+  - id: rm-dash-name
+    desc: Delete a file whose name starts with a dash
+    cmd: rm -- {{file}}
+    danger: deletes the file for good (no Trash, no undo)
+    verify:
+      mode: exec
+      setup: touch ./-notes
+      bind:
+        file: -notes
+      stdout_regex: '^$'
+related:
+  - rmdir
+  - mv
+  - cp
+  - find

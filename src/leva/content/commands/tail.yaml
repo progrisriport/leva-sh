@@ -1,0 +1,95 @@
+schema: 1
+kind: command
+name: tail
+section: "1"
+summary: Show the last lines of a file, 10 by default, and keep watching it as it grows with -f.
+explain: >-
+  tail prints the end of a file, which is where logs and other growing files keep their
+  newest entries. It shows the last 10 lines unless you pass -n with another number, or -c for
+  bytes. Put a plus sign before the number to count from the start instead, so -n +2 skips the
+  first line. Add -f to keep the command running and print new lines as they are appended, and
+  press Control-C to stop.
+intents:
+  - show the last lines of a file
+  - follow a log file
+  - watch a file for new lines
+  - skip the first line of a file
+  - print a file in reverse order
+  - get the last bytes of a file
+tags:
+  - files
+  - text
+  - logs
+notes:
+  - kind: bsd-gnu
+    text: >-
+      -F is -f plus a check by name: tail reopens the file when it is renamed or rotated, and
+      waits for it to appear if it does not exist yet. The macOS man page documents no GNU
+      spelling such as --follow=name.
+  - kind: macos
+    text: >-
+      -r prints the lines in reverse order and changes what -n and -c count: they then give how
+      many lines or bytes to show, not where to start.
+examples:
+  - id: tail-default
+    desc: Show the last 10 lines
+    cmd: tail {{file}}
+    verify:
+      mode: exec
+      setup: seq 1 20 > numbers.txt
+      bind:
+        file: numbers.txt
+      stdout_regex: '(?s)^11\n.*\n20\n$'
+  - id: tail-lines
+    desc: Show the last 3 lines
+    cmd: tail -n 3 {{file}}
+    verify:
+      mode: exec
+      setup: seq 1 20 > numbers.txt
+      bind:
+        file: numbers.txt
+      stdout_regex: '^18\n19\n20\n$'
+  - id: tail-from-line
+    desc: Show everything from line 2 on, skipping a header
+    cmd: tail -n +2 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'name,age\nann,31\nbob,42\n' > people.csv
+      bind:
+        file: people.csv
+      stdout_regex: '^ann,31\nbob,42\n$'
+  - id: tail-bytes
+    desc: Show the last 5 bytes
+    cmd: tail -c 5 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello world' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^world$'
+  - id: tail-reverse
+    desc: Show the file with the last line first
+    cmd: tail -r {{file}}
+    verify:
+      mode: exec
+      setup: printf 'one\ntwo\nthree\n' > list.txt
+      bind:
+        file: list.txt
+      stdout_regex: '^three\ntwo\none\n$'
+  - id: tail-follow
+    desc: Keep printing new lines as they are added
+    cmd: tail -f {{file}}
+    verify:
+      mode: static
+      reason: It never exits on its own, it waits for new data until you press Control-C.
+  - id: tail-follow-rotate
+    desc: Follow a log that gets renamed or recreated
+    cmd: tail -F {{file}}
+    verify:
+      mode: static
+      reason: It never exits on its own, it waits for new data until you press Control-C.
+related:
+  - head
+  - cat
+  - less
+  - wc
