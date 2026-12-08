@@ -6,25 +6,14 @@ import logging
 import os
 import time
 from dataclasses import dataclass
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import Final
 
 import pytest
 
-import leva
-from leva.config import LevaConfig
-from leva.content import CuratedYamlProvider, TldrSnapshotProvider, default_root
 from leva.ingest import BuildReport, IndexBuilder, NullProgress
-from leva.manparse import MandocRenderer
-from leva.sources import (
-    DEFAULT_BIN_DIRS,
-    ExecutableScanner,
-    ManPageLocator,
-    SystemInfo,
-    discover_man_dirs,
-    run_manpath,
-)
+from leva.sources import SystemInfo, discover_man_dirs, run_manpath
+from tools.build_index import make_builder
 
 LISTED_SKIPS: Final = 20
 
@@ -49,22 +38,10 @@ class LiveIndex:
 @pytest.fixture(scope="session")
 def real_builder() -> IndexBuilder:
     """Return a builder over this Mac's man pages, executables and bundled content."""
+    builder = make_builder(dict(os.environ))
     man_dirs = discover_man_dirs(run_manpath(dict(os.environ)))
-    system = SystemInfo.detect()
-    _log.info("live system: %s; man dirs: %d", system, len(man_dirs))
-    config = LevaConfig()
-    root = default_root()
-    return IndexBuilder(
-        executables=ExecutableScanner(DEFAULT_BIN_DIRS),
-        man=ManPageLocator(man_dirs, config.sections),
-        renderer=MandocRenderer(),
-        providers=(CuratedYamlProvider(root), TldrSnapshotProvider(root)),
-        system=system,
-        config_digest=config.digest(),
-        clock=lambda: datetime.now(UTC),
-        leva_version=leva.__version__,
-        content_root=root,
-    )
+    _log.info("live system: %s; man dirs: %d", SystemInfo.detect(), len(man_dirs))
+    return builder
 
 
 @pytest.fixture(scope="session")

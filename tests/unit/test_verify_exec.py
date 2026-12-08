@@ -402,11 +402,6 @@ def test_min_macos_above_the_current_version_skips(
         assert result.detail == f"needs macOS {min_macos}"
 
 
-def test_static_mode_is_not_handled_by_the_exec_verifier(verifier: Verifier) -> None:
-    with pytest.raises(ValueError, match=r"^verify mode static is not supported yet$"):
-        run(verifier, spec("ls", mode="static"))
-
-
 def test_the_profile_denies_network_writes_and_signals() -> None:
     assert "(deny network*)" in SANDBOX_PROFILE
     assert "(deny file-write*)" in SANDBOX_PROFILE

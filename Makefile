@@ -41,8 +41,7 @@ live:
 
 verify:
 	@test -n "$(CMD)" || { echo "usage: make verify CMD=<name>" >&2; exit 2; }
-	mkdir -p "$(VERIFY_HOME)"
-	LEVA_HOME="$(VERIFY_HOME)" $(UV) run leva --rebuild </dev/null
+	$(UV) run python -m tools.build_index --out "$(VERIFY_HOME)/index.db"
 	$(UV) run python -m leva.verify --index "$(VERIFY_HOME)/index.db" --command "$(CMD)"
 
 py311:

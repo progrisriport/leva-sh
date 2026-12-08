@@ -6,8 +6,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from leva.content import EXEC_DENYLIST, is_destructive
-from leva.content._policy import simple_commands
+from leva.content import EXEC_DENYLIST, Argv, is_destructive, own_arguments, simple_commands
 
 D016_TEXT = """
 sudo su doas shutdown reboot halt diskutil hdiutil launchctl defaults pmset networksetup scutil
@@ -238,3 +237,31 @@ def test_simple_commands_total_up_to_value_error(cmd: str) -> None:
     except ValueError:
         return
     assert all(argv for argv in argvs)
+
+
+@pytest.mark.parametrize(
+    ("argv", "expected"),
+    [
+        (("ls", "-l", "d"), ("-l", "d")),
+        (("ls",), ()),
+        (("xargs", "-0", "rm", "-f"), ("-0",)),
+        (("xargs", "-n", "1", "rm"), ("-n", "1")),
+        (("sudo", "-u", "bob", "ls", "-l"), ("-u", "bob")),
+        (("env", "-u", "X", "A=1", "ls"), ("-u", "X")),
+        (("nohup", "ls"), ()),
+        (
+            ("find", ".", "-name", "x", "-exec", "rm", "{}", "+", "-print"),
+            (".", "-name", "x", "-exec", "-print"),
+        ),
+        (("find", ".", "-exec", "rm", "-f", "{}"), (".", "-exec")),
+        (("-exec", "rm", "{}"), ("-exec",)),
+        (("-print",), ("-print",)),
+    ],
+)
+def test_own_arguments(argv: Argv, expected: Argv) -> None:
+    assert own_arguments(argv) == expected
+
+
+def test_own_arguments_rejects_an_empty_argv() -> None:
+    with pytest.raises(ValueError, match="argv"):
+        own_arguments(())

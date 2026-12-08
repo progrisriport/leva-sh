@@ -1,4 +1,4 @@
-"""Verify one curated example: exec mode in the OS sandbox, and skip mode (D-016, D-059)."""
+"""Verify one example: exec in the OS sandbox, static against the index, or skip (D-016, D-059)."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from leva.content import ExampleSpec, VerifySpec
 from leva.placeholders import parse
 from leva.repo import Repository
 from leva.verify._sandbox import Outcome, Sandbox, prepare, run_script
+from leva.verify._static import StaticChecker
 
 VerifyStatus = Literal["pass", "fail", "skip"]
 
@@ -94,7 +95,8 @@ class Verifier:
 
     exec runs ``setup`` and then the command with ``zsh -f -c`` in a fresh
     ``workdir/<id>/`` under ``sandbox-exec`` (no network, no writes outside that directory,
-    no signals to other processes); skip returns the reason.
+    no signals to other processes); static checks the command text against the index; skip
+    returns the reason.
     """
 
     def __init__(
@@ -111,7 +113,7 @@ class Verifier:
         """Keep the settings; nothing runs and nothing is created yet.
 
         Args:
-            repo: Index for static mode (T-7.4); unused by exec and skip.
+            repo: Index for static mode; unused by exec and skip.
             workdir: Parent of the per-example sandboxes.
             timeout: Seconds allowed for ``setup`` and for the command, each.
             sandbox_exec: Path of the ``sandbox-exec`` binary.
@@ -125,6 +127,7 @@ class Verifier:
         if timeout <= 0:
             raise ValueError("timeout must be positive")
         self.repo = repo
+        self._static = None if repo is None else StaticChecker(repo)
         self._workdir = workdir
         self._timeout = timeout
         self._sandbox_exec = sandbox_exec
@@ -134,7 +137,7 @@ class Verifier:
 
     def verify(
         self,
-        command: str,  # noqa: ARG002 - DITS §16 signature; static mode (T-7.4) reads it
+        command: str,  # noqa: ARG002 - DITS §16 signature; static reads the command text, not the name
         spec: ExampleSpec,
     ) -> VerifyResult:
         """Verify one example of `command`.
@@ -144,7 +147,7 @@ class Verifier:
             unsandboxed runs are allowed.
 
         Raises:
-            ValueError: ``static`` mode (handled by T-7.4).
+            ValueError: ``static`` mode without an index.
             VerificationError: The sandbox directory cannot be prepared or a process cannot
                 start.
         """
@@ -158,13 +161,19 @@ class Verifier:
             return "skip", verify.reason or "skipped"
         if verify.min_macos is not None and _version(verify.min_macos) > self._macos:
             return "skip", f"needs macOS {verify.min_macos}"
-        if verify.mode != "exec":
-            raise ValueError(f"verify mode {verify.mode} is not supported yet")
+        if verify.mode == "static":
+            return self._static_outcome(spec)
         try:
             self._run(spec)
         except _CheckFailedError as failed:
             return "fail", failed.detail
         return "pass", "ok"
+
+    def _static_outcome(self, spec: ExampleSpec) -> tuple[VerifyStatus, str]:
+        if self._static is None:
+            raise ValueError("static mode needs an index")
+        detail = self._static.check(spec.cmd)
+        return ("pass", "ok") if detail is None else ("fail", detail)
 
     def _sandbox_binary(self) -> str | None:
         if Path(self._sandbox_exec).is_file():

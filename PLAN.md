@@ -697,8 +697,8 @@ Each review writes `docs/design/leva-sh/reviews/phase-N.md` (checked items, find
   - Tests: HOME isolation; a write outside the sandbox is denied and the outside file does not exist; TCP connect to a test-owned 127.0.0.1 listener is denied (`@pytest.mark.enable_socket`); timeout; bind missing.
 - Accept: `uv run pytest tests/unit/test_verify_exec.py -q`; `make check`.
 
-- [ ] T-7.4 `leva.verify` (B): static mode, CLI and live suite
-- Files: `src/leva/verify/{_static.py,_report.py,__main__.py}`, `tests/unit/test_verify_static.py`, `tests/unit/test_verify_cli.py`, `tests/live/test_curated_examples.py`, `tests/live/test_tldr_static_report.py`, `docs/CONTENT-GUIDE.md`, Makefile `verify`.
+- [x] T-7.4 `leva.verify` (B): static mode, CLI and live suite
+- Files: `src/leva/verify/{_static.py,_report.py,__main__.py}`, `tests/unit/test_verify_static.py`, `tests/unit/test_verify_cli.py`, `tests/live/test_curated_examples.py`, `tests/live/test_tldr_static_report.py`, `docs/CONTENT-GUIDE.md`, Makefile `verify`; also `src/leva/content/{_policy.py,__init__.py}` (`own_arguments`, exports), `src/leva/verify/{_exec.py,__init__.py}`, `tools/build_index.py`, `tests/unit/test_build_index.py`, `tests/unit/test_content_policy.py`, `tests/unit/test_verify_exec.py`, `tests/live/conftest.py` (D-060).
 - Refs: DITS §16; D-016, D-017.
 - Steps:
   - static mode (`leva.content` already owns `EXEC_DENYLIST` and the lexical tokenizer `simple_commands` in `_policy`, which is not exported: export it from the package root and reuse it instead of a second copy; it also handles wrappers and `find -exec`):

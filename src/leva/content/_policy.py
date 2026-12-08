@@ -105,21 +105,27 @@ def _strip_assignments(words: list[str]) -> list[str]:
     return words[start:]
 
 
+def _options_end(argv: Argv) -> int:
+    """Return the index in `argv` where the options of the wrapper `argv[0]` end."""
+    takes_argument = _WRAPPERS[argv[0]]
+    index = 1
+    while index < len(argv) and argv[index].startswith("-"):
+        index += 2 if argv[index] in takes_argument else 1
+    return min(index, len(argv))
+
+
 def _unwrap(argv: Argv) -> list[str]:
     """Return the words after the wrapper program `argv[0]`, its options and their arguments."""
-    takes_argument = _WRAPPERS[argv[0]]
-    rest = list(argv[1:])
-    index = 0
-    while index < len(rest) and rest[index].startswith("-"):
-        index += 2 if rest[index] in takes_argument else 1
-    rest = rest[index:]
+    rest = list(argv[_options_end(argv) :])
     return _strip_assignments(rest) if argv[0] == "env" else rest
 
 
-def _exec_clauses(argv: Argv) -> Iterator[list[str]]:
-    r"""Yield the command of every ``-exec`` style clause of a ``find`` argv.
+def _exec_spans(argv: Argv) -> Iterator[tuple[int, int]]:
+    r"""Yield ``(start, end)`` of every ``-exec`` style clause of a ``find`` argv.
 
-    A clause that was split off its ``find`` by an escaped ``\\;`` starts with the flag itself.
+    `start` is the index of the clause flag and `end` the index of the closing ``+`` (or the
+    length of `argv`). A clause that was split off its ``find`` by an escaped ``\\;`` starts with
+    the flag itself.
     """
     if argv[0] != "find" and argv[0] not in _EXEC_FLAGS:
         return
@@ -131,8 +137,14 @@ def _exec_clauses(argv: Argv) -> Iterator[list[str]]:
         end = index + 1
         while end < len(argv) and argv[end] != _EXEC_END:
             end += 1
-        yield list(argv[index + 1 : end])
+        yield index, end
         index = end
+
+
+def _exec_clauses(argv: Argv) -> Iterator[list[str]]:
+    """Yield the command of every ``-exec`` style clause of a ``find`` argv."""
+    for start, end in _exec_spans(argv):
+        yield list(argv[start + 1 : end])
 
 
 def _inner(argv: Argv) -> Iterator[Argv]:
@@ -178,6 +190,42 @@ def simple_commands(cmd: str) -> list[Argv]:
         if words:
             argvs.extend(_expand(_with_basename(words)))
     return argvs
+
+
+def _find_arguments(argv: Argv) -> Argv:
+    """Return the words of a ``find`` argv outside its ``-exec`` clauses, flags kept."""
+    own: list[str] = []
+    position = 0 if argv[0].startswith("-") else 1
+    for start, end in _exec_spans(argv):
+        own.extend(argv[position : start + 1])
+        position = end + 1
+    own.extend(argv[position:])
+    return tuple(own)
+
+
+def own_arguments(argv: Argv) -> Argv:
+    r"""Return the arguments of `argv` that belong to `argv[0]` itself.
+
+    For a wrapper (`sudo`, `xargs`, ...) that is its options and their arguments; for ``find``
+    (or the rest of a ``find`` after ``\\;``) every word outside the ``-exec`` clauses; for any
+    other program everything after its name.
+
+    Args:
+        argv: One element of `simple_commands`.
+
+    Returns:
+        The words that `argv[0]` itself interprets.
+
+    Raises:
+        ValueError: If `argv` is empty.
+    """
+    if not argv:
+        raise ValueError("argv must not be empty")
+    if argv[0] in _WRAPPERS:
+        return argv[1 : _options_end(argv)]
+    if argv[0] == "find" or argv[0].startswith("-"):
+        return _find_arguments(argv)
+    return argv[1:]
 
 
 def _first_argument(args: Argv) -> str | None:
