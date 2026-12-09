@@ -27,6 +27,7 @@ from leva.tui.widgets import (
     DEFAULT_DURATION,
     SUBCOMMAND_NOT_FOUND,
     CardView,
+    ManualView,
     RelatedList,
     ResultList,
     SubcommandList,
@@ -201,13 +202,15 @@ class SearchScreen(LevaScreen):
         action: str,
         parameters: tuple[object, ...],  # noqa: ARG002 - signature fixed by Textual
     ) -> bool | None:
-        """Disable movement and Enter of the screen while another list has the focus.
+        """Disable movement and Enter of the screen while another list or the manual has the focus.
 
-        That list is "Start here" or an example, subcommand or related list of the preview; each
-        uses the keys itself.
+        That list is "Start here" or an example, subcommand or related list of the preview; each,
+        like the preview's manual, uses the keys itself.
         """
         if action in _LIST_ACTIONS:
             focused = self.focused
+            if isinstance(focused, ManualView):
+                return False
             return not (isinstance(focused, OptionList) and not isinstance(focused, ResultList))
         return True
 

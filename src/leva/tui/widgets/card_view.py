@@ -21,6 +21,7 @@ from leva.model import Example, Note
 from leva.tui.messages import CopyRequested
 from leva.tui.theme import STYLE_SECONDARY
 from leva.tui.widgets.example_list import ExampleList
+from leva.tui.widgets.manual_view import NO_MANUAL, ManualView
 from leva.tui.widgets.related_list import RelatedList
 from leva.tui.widgets.subcommand_list import SubcommandList
 
@@ -55,6 +56,7 @@ _TAB_CONTENT: Final[Mapping[str, str]] = MappingProxyType(
         "examples": "#examples-list",
         "subcommands": "#subcommand-list",
         "related": "#related-list",
+        "manual": "#manual-view",
     }
 )
 _OVERVIEW_EXAMPLES: Final = 3
@@ -145,10 +147,11 @@ class Crumb(Static):
 class CardView(Vertical):
     """A card: box title, breadcrumb, lead line and the five tabs.
 
-    It only renders the `Card` it is given and never queries the index. The Manual pane is empty
-    here; a later task fills it. Enter on a subcommand or a related command posts
-    `SubcommandList.Opened` / `RelatedList.Opened`; the screen opens it. `c` asks the screen to
-    copy the selected example (`CopyRequested`); the view never touches the clipboard itself.
+    It only renders the `Card` it is given and never queries the index. The man page text of the
+    Manual tab is built only when that tab becomes active. Enter on a subcommand or a related
+    command posts `SubcommandList.Opened` / `RelatedList.Opened`; the screen opens it. `c` asks
+    the screen to copy the selected example (`CopyRequested`); the view never touches the
+    clipboard itself.
     """
 
     can_focus = True
@@ -200,6 +203,9 @@ class CardView(Vertical):
                     elif tab == "related":
                         yield RelatedList(id="related-list")
                         yield Static(NO_RELATED, id="no-related", classes=_MUTED, markup=False)
+                    elif tab == "manual":
+                        yield ManualView(id="manual-view")
+                        yield Static(NO_MANUAL, id="no-manual", classes=_MUTED, markup=False)
 
     def _compose_overview(self) -> ComposeResult:
         with VerticalScroll(id="overview-body"):
@@ -239,6 +245,7 @@ class CardView(Vertical):
         if tab not in TAB_IDS:
             raise ValueError(f"unknown tab {tab!r}, expected one of {TAB_IDS}")
         self.query_one(TabbedContent).active = tab
+        self._load_manual()
 
     def show(self, card: Card, trail: Sequence[Card] = ()) -> None:
         """Show `card` on the Overview tab; `trail` is the history up to and including it."""
@@ -252,6 +259,7 @@ class CardView(Vertical):
         self._show_examples(card)
         self._show_subcommands(card)
         self._show_related(card)
+        self._show_manual(card)
         owned = self._owns_focus()
         self.select_tab("overview")
         if owned:
@@ -265,9 +273,18 @@ class CardView(Vertical):
 
     @on(TabbedContent.TabActivated)
     def _tab_activated(self) -> None:
-        """Move the focus to the list of the new tab, unless it sits elsewhere (the search box)."""
+        """Build the manual text when its tab opens; move the focus to the new tab's content.
+
+        The focus stays where it is when it sits elsewhere (the search box).
+        """
+        self._load_manual()
         if self._owns_focus():
             self.call_after_refresh(self.focus_content)
+
+    def _load_manual(self) -> None:
+        """Build the manual lines when the Manual tab is active and the card has sections."""
+        if self.active_tab == "manual" and self._card is not None and self._card.sections:
+            self.query_one(ManualView).load()
 
     def _owns_focus(self) -> bool:
         """Whether the focus is in this view: only then may the view move it."""
@@ -351,3 +368,10 @@ class CardView(Vertical):
         shown.show(card.related)
         shown.display = bool(card.related)
         self.query_one("#no-related").display = not card.related
+
+    def _show_manual(self, card: Card) -> None:
+        """Hand the sections to the Manual tab without building them (lazy, see `_load_manual`)."""
+        shown = self.query_one(ManualView)
+        shown.show(card.sections)
+        shown.display = bool(card.sections)
+        self.query_one("#no-manual").display = not card.sections

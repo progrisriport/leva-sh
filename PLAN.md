@@ -799,7 +799,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
   - Library facts (D-051): `open_subcommand(card, sub)` matches `sub` exactly against `card.subcommands` and returns the page card (breadcrumb `(parent, sub)`) or a synthesized one (`entry` = parent, `sections` = `DESCRIPTION` with the subcommand body, examples starting with `parent sub`); related names open with `open(name)`.
 - Accept: `uv run pytest tests/tui/test_subcommands_related.py -q`; `make check`.
 
-- [ ] T-8.8 Manual tab
+- [x] T-8.8 Manual tab
 - Files: `src/leva/tui/widgets/manual_view.py`, `tests/tui/test_manual_view.py`.
 - Refs: FR-5; DITS §14 (`[`/`]`); D-012 (80-column text: no soft wrap, horizontal scroll).
 - Steps: sections loaded lazily; headings in accent; `[`/`]` jump between sections; scrolling with mouse wheel and keys.

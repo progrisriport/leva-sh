@@ -22,6 +22,7 @@ from leva.tui.widgets.card_view import (
 from leva.tui.widgets.example_list import TLDR_LABEL, ExampleList, example_prompt
 from leva.tui.widgets.footer import FooterBar, format_keys
 from leva.tui.widgets.header import TAGLINE, HeaderBox
+from leva.tui.widgets.manual_view import NO_MANUAL, ManualView, manual_lines
 from leva.tui.widgets.related_list import RelatedList, no_entry_message
 from leva.tui.widgets.result_list import ResultList, result_prompt, result_tag
 from leva.tui.widgets.status import DEFAULT_DURATION, StatusLine, Tone
@@ -38,6 +39,7 @@ __all__ = [
     "NOTE_ORDER",
     "NO_CURATED_CARD",
     "NO_EXAMPLES",
+    "NO_MANUAL",
     "NO_RELATED",
     "NO_SUBCOMMANDS",
     "NO_SUMMARY",
@@ -51,6 +53,7 @@ __all__ = [
     "ExampleList",
     "FooterBar",
     "HeaderBox",
+    "ManualView",
     "RelatedList",
     "ResultList",
     "StatusLine",
@@ -61,6 +64,7 @@ __all__ = [
     "facts_line",
     "format_keys",
     "is_own_card",
+    "manual_lines",
     "no_entry_message",
     "result_prompt",
     "result_tag",

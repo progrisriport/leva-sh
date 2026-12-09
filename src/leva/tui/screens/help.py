@@ -52,6 +52,15 @@ KEY_GROUPS: Final[tuple[KeyGroup, ...]] = (
             ("Esc", "back to search"),
         ),
     ),
+    (
+        "manual",
+        (
+            ("[ ]", "previous, next section"),
+            ("↑↓  pgup pgdn", "scroll"),
+            ("home end", "top, bottom"),
+            ("shift+← →", "scroll sideways"),
+        ),
+    ),
 )
 NO_MATCH: Final = "no matching keys"
 _KEY_GAP: Final = 2

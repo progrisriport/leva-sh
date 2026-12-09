@@ -443,3 +443,11 @@
 - For T-9.2: pass the real builder and `system_changed`; a busy lock (`leva.ingest.BUSY`) during the in-app build is shown as a failure line today; consider opening the existing index instead (TEST-STRATEGY §3).
 - UX note: a rebuild resets Recent and the trail (fresh history); revisit after real use.
 - `make check` green (2290 passed, 258 deselected; tui coverage 99.0%).
+
+## 2026-12-09T03:01:16Z T-8.8 Manual tab — DONE
+- `leva.tui.widgets` `ManualView` (line-API `ScrollView`, `inherit_bindings=False`), `manual_lines`, `NO_MANUAL`; `CardView` `_show_manual`/`_load_manual`, `_TAB_CONTENT["manual"] = "#manual-view"`; help group `manual`. D-069 (also refines UX.md §3.2/§5: no find-in-page in v1).
+- Lazy: the lines are built only on Manual tab activation (`TabActivated` or `select_tab`); `show()` resets to unloaded/top. Each line is one cached `Strip` coloured with the widget's `rich_style` at load time (the tcss gives `ManualView` no focus/hover colour change; revisit if one is added).
+- Reviewer fix: in the WIDE search preview the screen's priority `↑↓ pgup pgdn Enter` stole the keys from a focused preview `ManualView` (↓ moved the result and reset the preview to Overview); `SearchScreen.check_action` now disables them while the manual has the focus. New test `test_preview_manual_keeps_the_scroll_keys_from_the_result_list` (red before the fix). Also reflowed the `CardView` docstring.
+- Test 12 resets through `CardView.show(tar)` directly rather than through the history; the mouse-wheel test posts `events.MouseScrollDown` (Pilot 8.2.8 has no wheel helper).
+- For T-8.10: snapshot of the Manual tab = open a card, press `5`; long lines are cut at the pane width by design (scroll with `shift+→`).
+- `make check` green (2334 passed, 258 deselected; tui coverage ~99%).
