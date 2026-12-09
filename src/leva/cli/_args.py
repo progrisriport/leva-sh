@@ -10,10 +10,12 @@ from typing import TYPE_CHECKING, Literal, NoReturn, TextIO, TypeAlias
 if TYPE_CHECKING:
     from _typeshed import SupportsWrite
 
-Action: TypeAlias = Literal["tui", "about", "version", "rebuild"]
+Action: TypeAlias = Literal["tui", "about", "version", "rebuild", "doctor"]
 _FLAG_ACTIONS: tuple[Literal["about", "version", "rebuild"], ...] = ("about", "version", "rebuild")
 
 _DESCRIPTION = "A terminal encyclopedia of shell commands."
+_DOCTOR_DESCRIPTION = "check the installation"
+_EPILOG = f"commands:\n  leva doctor [--offline]  {_DOCTOR_DESCRIPTION}"
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,10 +25,12 @@ class Invocation:
     Attributes:
         action: What to run.
         query: For "tui", the query words joined by one space ("" when none).
+        offline: For "doctor", run only the checks that need no man pages and no index.
     """
 
     action: Action
     query: str = ""
+    offline: bool = False
 
 
 class _ParserExitError(Exception):
@@ -40,8 +44,21 @@ class _ParserExitError(Exception):
 class _Parser(argparse.ArgumentParser):
     """`ArgumentParser` that writes only to the streams it was given and never exits."""
 
-    def __init__(self, stdout: TextIO, stderr: TextIO) -> None:
-        super().__init__(prog="leva", description=_DESCRIPTION)
+    def __init__(
+        self,
+        stdout: TextIO,
+        stderr: TextIO,
+        *,
+        prog: str = "leva",
+        description: str = _DESCRIPTION,
+        epilog: str | None = None,
+    ) -> None:
+        super().__init__(
+            prog=prog,
+            description=description,
+            epilog=epilog,
+            formatter_class=argparse.RawDescriptionHelpFormatter,
+        )
         self._stdout = stdout
         self._stderr = stderr
 
@@ -62,7 +79,7 @@ class _Parser(argparse.ArgumentParser):
 
 
 def _build_parser(stdout: TextIO, stderr: TextIO) -> _Parser:
-    parser = _Parser(stdout, stderr)
+    parser = _Parser(stdout, stderr, epilog=_EPILOG)
     parser.add_argument("query", nargs=argparse.REMAINDER, help="words to search for or open")
     group = parser.add_mutually_exclusive_group()
     group.add_argument(
@@ -73,6 +90,16 @@ def _build_parser(stdout: TextIO, stderr: TextIO) -> _Parser:
     group.add_argument("--version", action="store_true", help="show the leva and content versions")
     group.add_argument(
         "--rebuild", action="store_true", help="build the index again, without the TUI"
+    )
+    return parser
+
+
+def _build_doctor_parser(stdout: TextIO, stderr: TextIO) -> _Parser:
+    parser = _Parser(stdout, stderr, prog="leva doctor", description=_DOCTOR_DESCRIPTION)
+    parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="only the checks that need no man pages and no index",
     )
     return parser
 
@@ -107,8 +134,11 @@ def parse_args(argv: Sequence[str], *, stdout: TextIO, stderr: TextIO) -> Invoca
         The invocation, or the exit status argparse asked for: 0 after `--help`, 2 after a
         usage error.
     """
-    parser = _build_parser(stdout, stderr)
     try:
+        if argv and argv[0] == "doctor":
+            doctor = _build_doctor_parser(stdout, stderr)
+            return Invocation("doctor", offline=doctor.parse_args(list(argv[1:])).offline)
+        parser = _build_parser(stdout, stderr)
         return _invocation(parser, parser.parse_args(list(argv)))
     except _ParserExitError as exc:
         return exc.status

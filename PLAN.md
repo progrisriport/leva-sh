@@ -869,7 +869,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
   - Smoke: `leva ls` opens the card (Pilot with the wired app on a fixture tree).
 - Accept: `uv run pytest -m integration tests/integration/test_cli_wiring.py -q`; `uv run pytest tests/tui/test_cli_smoke.py -q`; `LEVA_HOME=$(mktemp -d) uv run leva --rebuild < /dev/null` exits 0; `make check`.
 
-- [ ] T-9.3 `leva doctor`
+- [x] T-9.3 `leva doctor`
 - Files: `src/leva/cli/_doctor.py`, `tests/integration/test_doctor.py`.
 - Refs: FR-20; DITS §15; D-015.
 - Steps:

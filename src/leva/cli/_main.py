@@ -9,6 +9,7 @@ from typing import Final
 
 import leva
 from leva.cli._args import Invocation, parse_args
+from leva.cli._doctor import run_doctor
 from leva.cli._logging import log_to_file
 from leva.cli._rebuild import rebuild
 from leva.cli._runtime import Runtime
@@ -66,6 +67,8 @@ def _dispatch(inv: Invocation, runtime: Runtime) -> int:
                 return _about(paths, runtime)
             if inv.action == "rebuild":
                 return rebuild(paths, runtime)
+            if inv.action == "doctor":
+                return run_doctor(paths, runtime, offline=inv.offline)
             return _tui(inv, paths, runtime)
         except LevaError as exc:
             hint = f" (hint: {exc.hint})" if exc.hint else ""

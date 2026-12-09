@@ -105,6 +105,50 @@ def test_parse_args_never_writes_to_the_process_streams(capsys: pytest.CaptureFi
     assert (captured.out, captured.err) == ("", "")
 
 
+def test_parse_args_recognises_doctor_and_its_offline_flag() -> None:
+    plain, out, err = _parse(["doctor"])
+    offline, _, _ = _parse(["doctor", "--offline"])
+
+    assert plain == Invocation("doctor", offline=False)
+    assert offline == Invocation("doctor", offline=True)
+    assert (out, err) == ("", "")
+
+
+@pytest.mark.parametrize("argv", [["doctor", "x"], ["doctor", "--bogus"]])
+def test_parse_args_rejects_extra_doctor_arguments(argv: list[str]) -> None:
+    result, out, err = _parse(argv)
+
+    assert result == 2
+    assert err.startswith("usage: leva doctor")
+    assert out == ""
+
+
+def test_parse_args_prints_the_doctor_help() -> None:
+    result, out, err = _parse(["doctor", "--help"])
+
+    assert result == 0
+    assert "usage: leva doctor" in out
+    assert "--offline" in out
+    assert "only the checks that need no man pages and no index" in out
+    assert err == ""
+
+
+@pytest.mark.parametrize(
+    ("argv", "query"), [(["--", "doctor"], "doctor"), (["ls", "doctor"], "ls doctor")]
+)
+def test_parse_args_keeps_doctor_a_query_unless_it_comes_first(argv: list[str], query: str) -> None:
+    result, _, _ = _parse(argv)
+
+    assert result == Invocation("tui", query)
+
+
+def test_parse_args_lists_doctor_in_the_help() -> None:
+    _, out, _ = _parse(["--help"])
+
+    assert "leva doctor [--offline]" in out
+    assert "check the installation" in out
+
+
 @pytest.mark.parametrize("query", ["", "   "])
 def test_start_target_of_a_blank_query_is_the_search_home(query: str) -> None:
     assert start_target(query) == StartTarget("search", "")
