@@ -10,11 +10,12 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from leva.library import HISTORY_LIMIT, Card, Library
+from leva.library import HISTORY_LIMIT, Card, Library, SearchResult
 from leva.library._card import example_key, merge_examples, subcommand_examples
 from leva.model import Example, ExampleSource, IndexUnavailableError, Section, Subcommand
 from leva.repo import Repository
 from leva.search import Searcher
+from leva.search import SearchResult as SearcherResult
 from leva.store import open_readonly
 from tests.support.index_factory import FixtureData, build_fixture_index, load_fixture
 
@@ -489,3 +490,7 @@ def test_subcommand_examples_match_on_a_word_boundary(cmd: str, kept: bool) -> N
     result = subcommand_examples((item,), "git", "status")
 
     assert (result == (item,)) is kept
+
+
+def test_search_result_is_reexported_from_library() -> None:
+    assert SearchResult is SearcherResult

@@ -5,5 +5,6 @@ from __future__ import annotations
 from leva.library._card import Card
 from leva.library._history import HISTORY_LIMIT
 from leva.library._library import Library
+from leva.search import SearchResult
 
-__all__ = ["HISTORY_LIMIT", "Card", "Library"]
+__all__ = ["HISTORY_LIMIT", "Card", "Library", "SearchResult"]

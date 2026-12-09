@@ -56,3 +56,18 @@ StatusLine { height: 1; padding: 0 1; background: ansi_default; color: #7A7A7A;
 }
 
 FooterBar { height: 2; background: ansi_default; color: #7A7A7A; }
+
+/* Search screen: one column below 100 columns, two (`-wide`) from 100. `-home` is set while the
+   home state (Recent + Start here) is shown, so the stacked panes sit at the top. */
+SearchScreen #columns { height: 1fr; layout: vertical; background: ansi_default; }
+SearchScreen #left { height: 1fr; background: ansi_default; }
+SearchScreen #right { height: auto; background: ansi_default; }
+SearchScreen.-home #left { height: auto; }
+SearchScreen.-wide #columns { layout: horizontal; }
+SearchScreen.-wide #left, SearchScreen.-wide #right { width: 1fr; height: 1fr; }
+SearchScreen #results { height: 1fr; }
+SearchScreen #nomatch { height: auto; padding: 0 1; }
+SearchScreen #recent { height: auto; max-height: 12; }
+SearchScreen #start { height: auto; padding: 0 1; background: ansi_default; }
+SearchScreen #try { height: auto; }
+SearchScreen #legend { height: auto; margin-top: 1; }

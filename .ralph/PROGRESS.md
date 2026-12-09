@@ -393,3 +393,11 @@
 - Widgets use `markup=False`: commands with `[...]` render literally. Footer de-dup is by action name only, so a screen binding and a focused-widget binding with the same action name show once (first wins): give distinct actions distinct names.
 - Reviewer tidy: clear-timer test now proves a stopped stale callback cannot clear a newer message; `LevaScreen.__init__` docstring.
 - `make check` green (2113 passed, 258 deselected; tui coverage 100%).
+
+## 2026-12-09T01:40:00Z T-8.4 SearchScreen and ResultList — DONE
+- `leva.tui.screens.SearchScreen` (home: Recent + Start here; results; no match with nearest names), `leva.tui.widgets.ResultList` (`result_tag`, `result_prompt`, `Opened`/`Moved` with `control`), `leva.tui.messages.OpenCard`, `leva.tui.layout` (`MIN_COLS`, `MIN_ROWS`, `WIDE_COLS`, `is_wide`). `SearchResult` re-exported from `leva.library`. D-063.
+- Rename: the current text is `SearchScreen.query_text` (a `query` property would shadow `DOMNode.query()`); the constructor keyword stays `query=`.
+- Keys: down/up/pgdn/pgup/enter are screen `priority` bindings (the Input binds them itself and would hide them from the footer); `check_action` disables them while `#try` has the focus. Enter in the box goes to `action_open_highlighted`, not `Input.Submitted`; `ResultList.Opened` comes from clicks. T-8.5/T-8.6: a new focusable widget on this screen that needs Enter or arrows must be handled in `check_action`.
+- For T-8.5: the preview goes into `#right` (hidden when no child shows; extend `_show_view`), listen to `ResultList.Moved`; `-wide` class on mount and resize, `-home` while the home state shows. For T-8.3: route `OpenCard`; use `focus_query`, `set_query`, `DEFAULT_DEBOUNCE`, `layout.MIN_COLS/MIN_ROWS`.
+- Untracked scratch `tests/tui/test_dbg_tmp.py` (docstring only) left by the executor is not committed; `rm` was denied to both sessions, delete it by hand.
+- `make check` green (2159 passed, 258 deselected; tui coverage 99.3%).

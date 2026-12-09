@@ -758,7 +758,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
   - Help screen lists the bindings.
 - Accept: `uv run pytest tests/tui/test_app_shell.py -q`; `make check`.
 
-- [ ] T-8.4 SearchScreen and ResultList
+- [x] T-8.4 SearchScreen and ResultList
 - Files: `src/leva/tui/screens/search.py`, `src/leva/tui/widgets/result_list.py`, `tests/tui/test_search_screen.py`.
 - Refs: ARCHITECTURE §3.2; DITS §14; FR-9–11; D-012; UX.md §3.1; D-028, D-029, D-031
 - Steps:
