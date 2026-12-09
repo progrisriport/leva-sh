@@ -747,7 +747,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
   - Pilot tests with a minimal host app.
 - Accept: `uv run pytest tests/tui/test_widgets_chrome.py -q`; `make check`.
 
-- [ ] T-8.3 LevaApp shell, routing, narrow screen, help
+- [x] T-8.3 LevaApp shell, routing, narrow screen, help
 - Files: `src/leva/tui/{app.py,screens/__init__.py,screens/narrow.py,screens/help.py}`, `tests/tui/test_app_shell.py`.
 - Refs: DITS §14; FR-10, FR-19; D-012, D-013, D-014.
 - Steps:
@@ -795,6 +795,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
 - Files: `src/leva/tui/widgets/{subcommand_list.py,related_list.py}`, `tests/tui/test_subcommands_related.py`.
 - Refs: FR-8, FR-15; D-011.
 - Steps: Enter/click opens a subcommand (synthesized card when it has no page) or a related entry; breadcrumb updates; back works.
+  - Add your keys to `screens.help.KEY_GROUPS` (D-066).
   - Library facts (D-051): `open_subcommand(card, sub)` matches `sub` exactly against `card.subcommands` and returns the page card (breadcrumb `(parent, sub)`) or a synthesized one (`entry` = parent, `sections` = `DESCRIPTION` with the subcommand body, examples starting with `parent sub`); related names open with `open(name)`.
 - Accept: `uv run pytest tests/tui/test_subcommands_related.py -q`; `make check`.
 
@@ -802,6 +803,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
 - Files: `src/leva/tui/widgets/manual_view.py`, `tests/tui/test_manual_view.py`.
 - Refs: FR-5; DITS §14 (`[`/`]`); D-012 (80-column text: no soft wrap, horizontal scroll).
 - Steps: sections loaded lazily; headings in accent; `[`/`]` jump between sections; scrolling with mouse wheel and keys.
+  - Add your keys to `screens.help.KEY_GROUPS` (D-066).
 - Accept: `uv run pytest tests/tui/test_manual_view.py -q`; `make check`.
 
 - [ ] T-8.9 IngestScreen and rebuild flow
@@ -811,6 +813,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
   - The build runs in `run_worker(thread=True)`.
   - A ProgressSink adapter uses `call_from_thread` and updates at most every 50 ms; shows phases and a warnings count.
   - On success: open the library and route to the StartTarget. On error: red line + hint, and the footer stays.
+  - `LevaApp._start_build` and the `needs_build` branch (T-8.3) show the error screen `index missing` / `rebuild unavailable`; replace them with the IngestScreen route when `builder` is not None (D-066).
   - SYSTEM_CHANGED shows a hint "system changed: press r twice to rebuild".
   - Quitting cancels the build cooperatively.
     - Cancel by passing a `threading.Event` as `cancel` (any object with `is_set()`); a cancelled build raises `IngestError("build cancelled")` and leaves the old index; phases are `scan`, `render`, `enrich`, `write`, `finalize` (`total` None for scan and finalize) (D-056).
@@ -820,6 +823,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
 - Files: `src/leva/tui/screens/about.py`, `tests/tui/test_snapshots.py`, `tests/tui/__snapshots__/`.
 - Refs: FR-17; TEST-STRATEGY (tui snapshots).
 - Steps:
+  - Add the global `a` binding to `LevaApp` and its row to `screens.help.KEY_GROUPS` (D-066).
   - About shows attribution, licences, versions and content_version.
   - Snapshots at 120x40 and 70x30: Search, Card (each tab), Ingest progress, About, error state, narrow screen.
   - Fixed clock, fixture index, zero debounce.

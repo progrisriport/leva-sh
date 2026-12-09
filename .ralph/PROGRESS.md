@@ -418,3 +418,12 @@
 - Warning (UX, check by hand in T-8.3/T-8.10): `Tab` from `#results` lands on the preview `CardView` itself; the next `↓` is still the screen's priority binding, so it moves the result and the refreshed preview then pulls the focus into its Overview list; the second `↓` moves examples. Brief-conformant but slightly surprising; revisit after real use.
 - Reviewer tidy: `NO_EXAMPLES` re-exported from `leva.tui.widgets` and used in the test; `SearchScreen.check_action` docstring now names the preview example lists.
 - `make check` green (2220 passed, 258 deselected; tui coverage 99.4%).
+
+## 2026-12-09T02:04:45Z T-8.3 LevaApp shell, routing, narrow screen, help — DONE
+- `leva.tui.LevaApp`, `StartTarget` (exported from `leva.tui`); `leva.tui._confirm.DoublePress`/`REBUILD_WINDOW`; `leva.tui.screens` `NarrowScreen` (`too_small`, `size_message`, `NARROW_TEXT`, `SHORT_TEXT`), `HelpScreen` (`KEY_GROUPS`, `filter_groups`, `NO_MATCH`), `ErrorScreen` (`from_error`). D-066; R10 hand-over lines added to T-8.7, T-8.8, T-8.9, T-8.10.
+- Rounds 1–2 had an empty tree (the executor produced nothing); round 3 delivered the full brief.
+- The app keeps the clipboard as `_copier` (`App._clipboard` is Textual's buffer). Kinds `query` and `card` route alike. Resizes are ignored until `on_mount` has pushed the start screens; `on_mount` runs the first size check.
+- For T-8.9: the size guard pops `NarrowScreen` only when it is on top; if `_start_build` pushes an IngestScreen while the guard shows (`r r` works there), the guard stays orphaned below it. Push the ingest screen under the guard or re-sync the guard after the push.
+- For T-8.7/T-8.8/T-8.10: `test_every_shown_binding_is_documented_in_the_help` requires every footer `key_display` of the search and card screens literally in a `KEY_GROUPS` key text.
+- UX note: in `HelpScreen` the filter box always has the focus, so `?` types into it; only `Esc` closes help from the keyboard (the `?` toggle works only when nothing is focused). Revisit after real use.
+- Reviewer tidy: `ErrorScreen.from_error` and the app pass `status_duration`; the `size_message` comment moved into its docstring; tests use `Pilot[int]` and `isinstance(binding, Binding)` instead of unexplained `type: ignore`; new test that `r r ? /` typed in the search box are text.
