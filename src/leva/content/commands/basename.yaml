@@ -1,0 +1,102 @@
+schema: 1
+kind: command
+name: basename
+section: "1"
+summary: Strip the folders from a path (basename) or keep only the folders (dirname).
+explain: >-
+  basename removes everything up to the last slash of a path, so /usr/local/bin/tool.sh
+  becomes tool.sh, and it can drop a trailing suffix such as .sh as well. dirname, which shares
+  this manual page, does the opposite and prints only the folder part, or a dot when the name
+  has no slash. Both work on the text of the path alone and never look at the file system, so
+  the path does not need to exist. They are the usual tools for picking apart paths in shell
+  scripts.
+intents:
+  - get the file name from a path
+  - remove the extension from a file name
+  - get the folder of a file path
+  - strip directories from a path
+  - get the parent directory of a path
+  - find the directory a program lives in
+  - process several paths at once
+tags:
+  - files
+  - paths
+  - scripting
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The man page documents only the short options -a and -s for basename, and no long ones
+      such as --suffix, and none for dirname. With -s or -a every argument is a path, so several
+      paths can be handled in one call.
+examples:
+  - id: basename-file
+    desc: Keep only the file name of a path
+    cmd: basename {{path}}
+    verify:
+      mode: exec
+      bind:
+        path: /usr/local/bin/tool.sh
+      stdout_regex: '^tool\.sh\n$'
+  - id: basename-suffix
+    desc: Drop the extension as well
+    cmd: basename {{path}} .txt
+    verify:
+      mode: exec
+      bind:
+        path: docs/report.txt
+      stdout_regex: '^report\n$'
+  - id: basename-folder
+    desc: Get the last folder name, ignoring a trailing slash
+    cmd: basename {{path}}
+    verify:
+      mode: exec
+      bind:
+        path: /usr/local/
+      stdout_regex: '^local\n$'
+  - id: basename-suffix-many
+    desc: Drop an extension from several paths
+    cmd: basename -s .jpg {{first}} {{second}}
+    verify:
+      mode: exec
+      bind:
+        first: a/one.jpg
+        second: b/two.jpg
+      stdout_regex: '\Aone\ntwo\n\Z'
+  - id: basename-many
+    desc: Get the name of every path in a list
+    cmd: basename -a {{first}} {{second}}
+    verify:
+      mode: exec
+      bind:
+        first: x/one.txt
+        second: y/two.txt
+      stdout_regex: '\Aone\.txt\ntwo\.txt\n\Z'
+  - id: basename-dirname
+    desc: Keep only the folder part of a path (dirname)
+    cmd: dirname {{path}}
+    verify:
+      mode: exec
+      bind:
+        path: /usr/local/bin/tool.sh
+      stdout_regex: '^/usr/local/bin\n$'
+  - id: basename-dirname-bare
+    desc: A name without a slash has the current folder as its dirname
+    cmd: dirname {{name}}
+    verify:
+      mode: exec
+      bind:
+        name: tool.sh
+      stdout_regex: '^\.\n$'
+  - id: basename-dirname-program
+    desc: Find the folder that holds a program (dirname)
+    cmd: dirname "$(command -v {{program}})"
+    verify:
+      mode: exec
+      bind:
+        program: ls
+      stdout_regex: '^/bin\n$'
+related:
+  - realpath
+  - ls
+  - find
+  - cd

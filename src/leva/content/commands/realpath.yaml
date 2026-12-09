@@ -1,0 +1,92 @@
+schema: 1
+kind: command
+name: realpath
+section: "1"
+summary: Turn a relative path into the full absolute path, resolving symlinks and dot-dot.
+explain: >-
+  realpath takes a path and prints the absolute, physical location it points to. It follows
+  every symbolic link, collapses repeated slashes and resolves . and .. components. Without an
+  argument it prints the current folder. A path that does not exist is an error, with a
+  warning on stderr and a non-zero exit status, which -q keeps quiet.
+intents:
+  - get the absolute path of a file
+  - resolve a symbolic link to its real location
+  - convert a relative path to a full path
+  - clean up a path with dot-dot components
+  - print the current directory as a physical path
+  - check that a path exists
+tags:
+  - files
+  - paths
+  - symlinks
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The synopsis has only -q and the paths. GNU options such as -e, -m, -s and --relative-to
+      are not documented, and a path that does not exist is an error, not something that is
+      tolerated.
+examples:
+  - id: realpath-dot-dot
+    desc: Resolve a path that goes up and down again
+    cmd: realpath {{path}}
+    verify:
+      mode: exec
+      setup: mkdir -p d/sub
+      bind:
+        path: d/../d/sub
+      stdout_regex: '^/.*/home/d/sub\n$'
+  - id: realpath-symlink
+    desc: Find the real file behind a symbolic link
+    cmd: realpath {{link}}
+    verify:
+      mode: exec
+      setup: printf 'x' > target.txt && ln -s target.txt link
+      bind:
+        link: link
+      stdout_regex: '^/.*/home/target\.txt\n$'
+  - id: realpath-cwd
+    desc: Print the current folder as a physical path
+    cmd: realpath
+    verify:
+      mode: exec
+      stdout_regex: '^/.*/home\n$'
+  - id: realpath-clean
+    desc: Collapse extra slashes and dots
+    cmd: realpath {{path}}
+    verify:
+      mode: exec
+      setup: mkdir -p d/sub
+      bind:
+        path: d//./sub/
+      stdout_regex: '^/.*/home/d/sub\n$'
+  - id: realpath-several
+    desc: Resolve several paths at once
+    cmd: realpath {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: mkdir a b
+      bind:
+        first: a
+        second: b
+      stdout_regex: '\A/.*/home/a\n/.*/home/b\n\Z'
+  - id: realpath-missing
+    desc: A path that does not exist makes the command fail
+    cmd: realpath {{path}}
+    verify:
+      mode: exec
+      bind:
+        path: no/such/file
+      expect_exit: 1
+  - id: realpath-quiet
+    desc: Fail without printing a warning
+    cmd: realpath -q {{path}}
+    verify:
+      mode: exec
+      bind:
+        path: no/such/file
+      expect_exit: 1
+related:
+  - basename
+  - stat
+  - ln
+  - pwd

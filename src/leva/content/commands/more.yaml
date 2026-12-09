@@ -1,0 +1,77 @@
+schema: 1
+kind: command
+name: more
+section: "1"
+summary: Page through a file or command output one screen at a time; on macOS it shares the less manual.
+explain: >-
+  more shows a file, or whatever you pipe into it, one screen at a time. On macOS its manual
+  page is the one of less, so the keys and options listed there apply: space for the next
+  page, b for the previous one, /word to search and q to quit. When the output is not a
+  terminal, for example in a pipe or a redirect, it just copies the text through unchanged.
+  Reach for less when you want the same viewer under its usual name.
+intents:
+  - read a file one page at a time
+  - scroll through long command output
+  - page the output of a command
+  - show a file screen by screen
+  - squeeze blank lines while reading a file
+  - open a file at a search match
+tags:
+  - files
+  - text
+  - pager
+notes:
+  - kind: macos
+    text: >-
+      The manual page you get for more is the page of less, which is what runs under this name.
+      Its section on compatibility with more lists what changes then: -n acts like -z, -e and
+      -m change meaning, and -p takes a less command such as /word instead of a bare pattern.
+examples:
+  - id: more-file
+    desc: Open a file in the pager
+    cmd: more {{file}}
+    verify:
+      mode: exec
+      setup: printf 'one\ntwo\n' > notes.txt
+      bind:
+        file: notes.txt
+      stdout_regex: '^one\ntwo\n$'
+  - id: more-pipe
+    desc: Page through the output of another command
+    cmd: grep -n {{pattern}} {{file}} | more
+    verify:
+      mode: exec
+      setup: printf 'one\ntwo\nthree\n' > notes.txt
+      bind:
+        pattern: two
+        file: notes.txt
+      stdout_regex: '^2:two\n$'
+  - id: more-squeeze
+    desc: Collapse runs of blank lines into one
+    cmd: more -s {{file}}
+    verify:
+      mode: static
+      reason: The squeezing only matters on a terminal screen, so there is no output to check.
+  - id: more-line-numbers
+    desc: Show a line number in front of each line
+    cmd: more -N {{file}}
+    verify:
+      mode: static
+      reason: The numbers are drawn on a terminal screen, so there is no output to check.
+  - id: more-start-at-match
+    desc: Open the file at the first line that matches a pattern
+    cmd: more -p /{{pattern}} {{file}}
+    verify:
+      mode: static
+      reason: The viewer scrolls on a terminal screen, so there is no output to check.
+  - id: more-no-wrap
+    desc: Cut long lines at the screen edge instead of wrapping them
+    cmd: more -S {{file}}
+    verify:
+      mode: static
+      reason: Only the screen layout changes, so there is no output to check.
+related:
+  - less
+  - cat
+  - head
+  - tail

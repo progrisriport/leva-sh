@@ -1,0 +1,100 @@
+schema: 1
+kind: command
+name: mktemp
+section: "1"
+summary: Create a temporary file or folder with a unique name and print its path.
+explain: >-
+  mktemp creates an empty file, or with -d a folder, whose name is unique, and prints that
+  name so a script can use it. Give a template that ends in X characters, such as notes.XXXXXX,
+  and they are replaced with random letters and digits. With no argument it makes a file in
+  the per-user temporary folder. The name is hard to guess and the file is created with mode
+  0600, readable only by its owner, which is what makes it safe for scripts.
+intents:
+  - create a temporary file
+  - make a temporary directory
+  - get a unique file name for a script
+  - create a temp file in the current folder
+  - generate a random file name without creating it
+  - avoid clashing temp file names
+tags:
+  - files
+  - scripting
+  - temporary
+notes:
+  - kind: bsd-gnu
+    text: >-
+      -t takes a prefix here, not a template: mktemp -t name builds a name inside the per-user
+      temporary folder, then TMPDIR, as the man page lays out. The man page documents the
+      templates with the X characters at the end only, with no --suffix option.
+  - kind: safety
+    text: >-
+      -u only prints a name: the file is removed again before mktemp exits, so another process
+      can take the name before you use it. The man page discourages it.
+examples:
+  - id: mktemp-file
+    desc: Create a temporary file and print its path
+    cmd: mktemp
+    verify:
+      mode: static
+      reason: The file goes into the per-user temporary folder, which the sandbox does not allow writing to.
+  - id: mktemp-template
+    desc: Choose the name pattern with a template
+    cmd: mktemp {{template}}
+    verify:
+      mode: exec
+      bind:
+        template: notes.XXXXXX
+      stdout_regex: '^notes\.[A-Za-z0-9]{6}\n$'
+  - id: mktemp-directory
+    desc: Create a temporary folder
+    cmd: mktemp -d {{template}}
+    verify:
+      mode: exec
+      bind:
+        template: work.XXXXXX
+      stdout_regex: '^work\.[A-Za-z0-9]{6}\n$'
+  - id: mktemp-use
+    desc: Keep the name in a variable and write to the file
+    cmd: tmp=$(mktemp {{template}}) && echo data > "$tmp" && cat "$tmp"
+    verify:
+      mode: exec
+      bind:
+        template: out.XXXXXX
+      stdout_regex: '^data\n$'
+  - id: mktemp-listing
+    desc: The file really is created in the current folder
+    cmd: mktemp {{template}} > /dev/null && ls
+    verify:
+      mode: exec
+      bind:
+        template: report.XXXXXX
+      stdout_regex: '^report\.[A-Za-z0-9]{6}\n$'
+  - id: mktemp-dry-run
+    desc: Print a name without leaving a file behind
+    cmd: mktemp -u {{template}} && ls | wc -l
+    verify:
+      mode: exec
+      bind:
+        template: x.XXXXXX
+      stdout_regex: '^x\.[A-Za-z0-9]{6}\n *0\n$'
+  - id: mktemp-prefix
+    desc: Make a file in the temporary folder with a name prefix
+    cmd: mktemp -t {{prefix}}
+    verify:
+      mode: static
+      reason: The file goes into the per-user temporary folder, which the sandbox does not allow writing to.
+  - id: mktemp-in-folder
+    desc: Put the file in a given folder
+    cmd: mktemp -p {{directory}} {{template}}
+    verify:
+      mode: exec
+      setup: mkdir d
+      bind:
+        directory: d
+        template: x.XXXXXX
+      stdout_regex: '^d/x\.[A-Za-z0-9]{6}\n$'
+related:
+  - mkdir
+  - touch
+  - rm
+  - rmdir

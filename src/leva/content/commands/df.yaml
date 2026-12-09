@@ -1,0 +1,98 @@
+schema: 1
+kind: command
+name: df
+section: "1"
+summary: Show free and used space on mounted disks, or on the disk that holds a given path.
+explain: >-
+  df reports, for each mounted file system, how big it is, how much is used and how much is
+  still available. Give it a path and it shows only the volume that holds that path. Use -h
+  for sizes such as 466Gi, or -k and -m to count in fixed units. By default the block counts
+  are in 512-byte blocks, and the inode counts are included unless you add -I.
+intents:
+  - how much free disk space do I have
+  - show disk usage of the whole disk
+  - check space left on a volume
+  - see which disk a folder is on
+  - show disk size in human readable units
+  - list mounted file systems with their type
+tags:
+  - disk
+  - filesystem
+  - size
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The default unit is 512-byte blocks, not 1K as in GNU df, so use -k for the usual
+      kibibyte figures. -T selects file system types here, while -Y prints the type column.
+  - kind: macos
+    text: >-
+      On a Mac with APFS the volumes of one disk share the same space, so Size and Avail repeat
+      on several lines while Used differs. Capacity is the used share of used plus available.
+examples:
+  - id: df-human
+    desc: Show the volume that holds a folder, in human readable units
+    cmd: df -h {{path}}
+    verify:
+      mode: exec
+      bind:
+        path: .
+      stdout_regex: '\AFilesystem +Size +Used +Avail Capacity +iused +ifree +%iused +Mounted on\n.+\n\Z'
+  - id: df-kilobytes
+    desc: Count in 1024-byte blocks
+    cmd: df -k {{path}}
+    verify:
+      mode: exec
+      bind:
+        path: .
+      stdout_regex: '\AFilesystem +1024-blocks +Used +Available Capacity'
+  - id: df-megabytes
+    desc: Count in megabyte blocks
+    cmd: df -m {{path}}
+    verify:
+      mode: exec
+      bind:
+        path: .
+      stdout_regex: '\AFilesystem +1M-blocks'
+  - id: df-posix
+    desc: Use the 512-byte blocks of the POSIX format
+    cmd: df -P {{path}}
+    verify:
+      mode: exec
+      bind:
+        path: .
+      stdout_regex: '\AFilesystem +512-blocks'
+  - id: df-no-inodes
+    desc: Leave out the inode columns
+    cmd: df -h -I {{path}}
+    verify:
+      mode: exec
+      bind:
+        path: .
+      stdout_regex: '\AFilesystem +Size +Used +Avail Capacity +Mounted on\n'
+  - id: df-type
+    desc: Add a column with the file system type
+    cmd: df -h -Y {{path}}
+    verify:
+      mode: exec
+      bind:
+        path: .
+      stdout_regex: '\AFilesystem +Type +Size'
+  - id: df-si
+    desc: Use powers of 1000 for the sizes, as disk makers do
+    cmd: df -H {{path}}
+    verify:
+      mode: exec
+      bind:
+        path: .
+      stdout_regex: '\AFilesystem +Size +Used +Avail'
+  - id: df-local
+    desc: List only the disks that are attached locally
+    cmd: df -h -l
+    verify:
+      mode: exec
+      stdout_regex: '\AFilesystem +Size'
+related:
+  - du
+  - mount
+  - ls
+  - stat

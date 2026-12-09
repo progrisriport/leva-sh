@@ -1,0 +1,116 @@
+schema: 1
+kind: command
+name: du
+section: "1"
+summary: Show how much disk space files and folders use, folder by folder.
+explain: >-
+  du walks a folder tree and prints the disk space used by each folder below it, followed by
+  the folder itself. Use -s to get a single total, -h for sizes such as 4.0K or 1.2M, -d to
+  limit how many levels are listed and -c to add a grand total line. The figures are disk
+  blocks, so they are rounded up and can differ from the byte size of a file. Pipe the result
+  into sort to find what takes the most space.
+intents:
+  - how much space does a folder use
+  - find the biggest folders
+  - show folder sizes in human readable form
+  - get the total size of a directory
+  - list disk usage one level deep
+  - find files larger than a size
+  - show the apparent size of a file
+tags:
+  - files
+  - disk
+  - size
+notes:
+  - kind: bsd-gnu
+    text: >-
+      Without -h, -k, -m, -g or --si the sizes are counted in 512-byte blocks, not in kibibytes
+      as in GNU du. Add -k when you want the familiar 1024-byte unit. The BLOCKSIZE environment
+      variable changes the unit when none of those flags is given.
+  - kind: bsd-gnu
+    text: >-
+      The depth limit is -d N, where GNU du uses --max-depth=N, and the apparent size is -A
+      instead of --apparent-size. The man page documents no long options except --libxo and
+      --si, and no -b.
+examples:
+  - id: du-summary
+    desc: Get one total for a folder
+    cmd: du -s {{directory}}
+    verify:
+      mode: exec
+      setup: mkdir d && printf 'x' > d/f
+      bind:
+        directory: d
+      stdout_regex: '^[0-9]+\td\n$'
+  - id: du-human
+    desc: Show the total in human readable units
+    cmd: du -sh {{directory}}
+    verify:
+      mode: exec
+      setup: mkdir d && printf 'x' > d/f
+      bind:
+        directory: d
+      stdout_regex: '^[0-9.]+[BKMGTP]?\td\n$'
+  - id: du-depth
+    desc: List the folders one level below, with sizes
+    cmd: du -h -d 1 {{directory}}
+    verify:
+      mode: exec
+      setup: mkdir -p d/sub1 d/sub2 && printf 'x' > d/sub1/f
+      bind:
+        directory: d
+      stdout_contains:
+        - d/sub1
+        - d/sub2
+      stdout_regex: '^[0-9.]+[BKMGTP]?\td\n$'
+  - id: du-total
+    desc: Add a grand total after several files
+    cmd: du -ch {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: printf 'x' > a.txt && printf 'y' > b.txt
+      bind:
+        first: a.txt
+        second: b.txt
+      stdout_regex: '^[0-9.]+[BKMGTP]?\ttotal\n$'
+  - id: du-all-files
+    desc: List every file, not only the folders
+    cmd: du -a {{directory}}
+    verify:
+      mode: exec
+      setup: mkdir d && printf 'x' > d/one.txt && printf 'y' > d/two.txt
+      bind:
+        directory: d
+      stdout_contains:
+        - d/one.txt
+        - d/two.txt
+  - id: du-apparent
+    desc: Show the real data size instead of the blocks used
+    cmd: du -A -h {{file}}
+    verify:
+      mode: exec
+      setup: head -c 1048576 /dev/zero > big.bin
+      bind:
+        file: big.bin
+      stdout_regex: '^1\.0M\tbig\.bin\n$'
+  - id: du-biggest-first
+    desc: Rank the folders here with the biggest first
+    cmd: du -sk * | sort -rn
+    verify:
+      mode: exec
+      setup: mkdir small big && head -c 204800 /dev/zero > big/f && printf 'x' > small/f
+      stdout_regex: '\A[0-9]+\tbig\n[0-9]+\tsmall\n\Z'
+  - id: du-threshold
+    desc: Show only entries bigger than a threshold
+    cmd: du -a -t 100k {{directory}}
+    verify:
+      mode: exec
+      setup: mkdir d && head -c 204800 /dev/zero > d/big && touch d/small
+      bind:
+        directory: d
+      stdout_regex: '\A[0-9]+\td/big\n[0-9]+\td\n\Z'
+related:
+  - df
+  - ls
+  - find
+  - sort

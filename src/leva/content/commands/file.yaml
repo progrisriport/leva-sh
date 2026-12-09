@@ -1,0 +1,110 @@
+schema: 1
+kind: command
+name: file
+section: "1"
+summary: Tell what kind of file something is by looking at its contents, not its name.
+explain: >-
+  file inspects a file and prints a short description of what it holds, such as ASCII text, a
+  directory, a symbolic link, a script or a compressed archive. It decides from the file type
+  on disk, then from magic numbers at the start of the data, and finally from the look of the
+  text, so a wrong extension does not fool it. Use -b to drop the file name from the output
+  and -I or --mime-type to get a MIME type instead of a sentence.
+intents:
+  - find out what type a file is
+  - check if a file is text or binary
+  - get the mime type of a file
+  - identify a file with no extension
+  - see where a symbolic link points
+  - tell a script from a binary
+tags:
+  - files
+  - inspection
+notes:
+  - kind: bsd-gnu
+    text: >-
+      On macOS -i does not print a MIME type: it means do not classify the contents of a
+      regular file. The MIME output is -I (or --mime), and --mime-type prints the type alone.
+  - kind: bsd-gnu
+    text: >-
+      By default file follows symbolic links and describes the target, which is -L here. Add
+      -h to describe the link itself. The file command on Linux usually does the opposite by
+      default.
+examples:
+  - id: file-type
+    desc: Show the type of a file
+    cmd: file {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello\n' > note.txt
+      bind:
+        file: note.txt
+      stdout_regex: '^note\.txt: ASCII text\n$'
+  - id: file-brief
+    desc: Print only the description, without the file name
+    cmd: file -b {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello\n' > note.txt
+      bind:
+        file: note.txt
+      stdout_regex: '^ASCII text\n$'
+  - id: file-mime
+    desc: Show the MIME type and character set
+    cmd: file -I {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello\n' > note.txt
+      bind:
+        file: note.txt
+      stdout_regex: '^note\.txt: text/plain; charset=us-ascii\n$'
+  - id: file-mime-type
+    desc: Show only the MIME type
+    cmd: file --mime-type {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello\n' > note.txt
+      bind:
+        file: note.txt
+      stdout_regex: '^note\.txt: text/plain\n$'
+  - id: file-several
+    desc: Check a file and a folder in one go
+    cmd: file {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: mkdir d && printf 'hello\n' > a.txt
+      bind:
+        first: a.txt
+        second: d
+      stdout_regex: '^a\.txt: +ASCII text\nd: +directory\n$'
+  - id: file-no-follow
+    desc: Describe a symbolic link itself instead of its target
+    cmd: file -h {{link}}
+    verify:
+      mode: exec
+      setup: printf 'hello\n' > target.txt && ln -s target.txt link
+      bind:
+        link: link
+      stdout_regex: '^link: symbolic link to target\.txt\n$'
+  - id: file-follow
+    desc: Describe the target of a symbolic link
+    cmd: file -L {{link}}
+    verify:
+      mode: exec
+      setup: printf 'hello\n' > target.txt && ln -s target.txt link
+      bind:
+        link: link
+      stdout_regex: '^link: ASCII text\n$'
+  - id: file-script
+    desc: Recognise a shell script by its first line
+    cmd: file {{script}}
+    verify:
+      mode: exec
+      setup: printf '#!/bin/sh\necho hi\n' > run.sh
+      bind:
+        script: run.sh
+      stdout_regex: '^run\.sh: .*shell script'
+related:
+  - stat
+  - ls
+  - strings
+  - hexdump

@@ -1,0 +1,114 @@
+schema: 1
+kind: command
+name: stat
+section: "1"
+summary: Show the size, permissions, owner and timestamps of a file; readlink prints where a symlink points.
+explain: >-
+  stat prints what the file system knows about a file: size, mode, owner, link count and the
+  access, modification, change and birth times. The default line is dense, so most people pick
+  fields with -f and a format such as %z for the size or %Sp for the permissions, or ask for
+  the readable multi-line form with -x. The same page documents readlink, which prints the
+  target of a symbolic link and, with -f, the full resolved path of any file.
+intents:
+  - get the size of a file in bytes
+  - show the permissions of a file
+  - see when a file was last modified
+  - show detailed information about a file
+  - find where a symbolic link points
+  - resolve a symlink to its real path
+  - print the modification time in a custom format
+tags:
+  - files
+  - inspection
+  - metadata
+notes:
+  - kind: bsd-gnu
+    text: >-
+      Custom output uses -f with a % format, so the GNU form stat -c '%s' is stat -f '%z'
+      here. The man page documents no --format option. Timestamps are formatted with -t, which
+      takes strftime codes.
+  - kind: bsd-gnu
+    text: >-
+      readlink takes only -f and -n here; the GNU -e and -m options are not documented. Without
+      -f it prints nothing and fails when the argument is not a link. With -f it resolves every
+      link in the path and prints the absolute result, and the argument need not be a link.
+examples:
+  - id: stat-size
+    desc: Print the size of a file in bytes
+    cmd: stat -f '%z' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^5\n$'
+  - id: stat-permissions
+    desc: Print the permissions in the ls style
+    cmd: stat -f '%Sp' {{file}}
+    verify:
+      mode: exec
+      setup: touch text.txt && chmod 640 text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^-rw-r-----\n$'
+  - id: stat-mtime
+    desc: Print the modification time in a chosen format
+    cmd: stat -f '%Sm' -t '%Y-%m-%d %H:%M' {{file}}
+    verify:
+      mode: exec
+      setup: touch -t 202401021530 text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^2024-01-02 15:30\n$'
+  - id: stat-verbose
+    desc: Show the details on several labelled lines
+    cmd: stat -x {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^ *File: "text\.txt"\n'
+      stdout_contains:
+        - Regular File
+  - id: stat-follow-link
+    desc: Report on the target of a symbolic link, not on the link
+    cmd: stat -L -f '%z' {{link}}
+    verify:
+      mode: exec
+      setup: printf 'hello world\n' > target.txt && ln -s target.txt link
+      bind:
+        link: link
+      stdout_regex: '^12\n$'
+  - id: stat-ls-format
+    desc: Show the file in the long ls format
+    cmd: stat -l {{file}}
+    verify:
+      mode: exec
+      setup: touch text.txt && chmod 644 text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^-rw-r--r-- +1 .* text\.txt\n$'
+  - id: stat-readlink
+    desc: Print the target of a symbolic link (readlink)
+    cmd: readlink {{link}}
+    verify:
+      mode: exec
+      setup: printf 'hello\n' > target.txt && ln -s target.txt link
+      bind:
+        link: link
+      stdout_regex: '^target\.txt\n$'
+  - id: stat-readlink-canonical
+    desc: Print the full resolved path of a link (readlink -f)
+    cmd: readlink -f {{link}}
+    verify:
+      mode: exec
+      setup: printf 'hello\n' > target.txt && ln -s target.txt link
+      bind:
+        link: link
+      stdout_regex: '^/.*/home/target\.txt\n$'
+related:
+  - ls
+  - file
+  - du
+  - touch
