@@ -1,0 +1,95 @@
+schema: 1
+kind: command
+name: hdiutil
+section: "1"
+summary: Mount, create, convert and check .dmg disk images from the terminal.
+explain: >-
+  hdiutil is the command-line side of disk images, the .dmg files you double-click in the
+  Finder. Each job is a verb: attach mounts an image and prints its device and mount point,
+  detach unmounts it again, create builds a new image (often from a folder), and convert
+  rewrites an image into another format such as a compressed read-only one. verify checks
+  an image against its stored checksum, and info lists every image that is attached right now.
+  Verbs take their options in any order.
+intents:
+  - mount a dmg
+  - open a disk image from the terminal
+  - eject a disk image
+  - unmount a dmg
+  - create a dmg from a folder
+  - convert a disk image to another format
+  - check a dmg for corruption
+  - list mounted disk images
+tags:
+  - disk
+  - images
+  - macos
+notes:
+  - kind: macos
+    text: >-
+      mount is another name for attach, and eject is another name for detach. The output of
+      attach has one line per device node, with the content type and mount point, and detach
+      accepts that device name (such as disk4) or the mount point.
+  - kind: macos
+    text: >-
+      Image creation refuses to replace a file that already exists unless -ov is given. Without
+      a format, create -srcfolder writes a compressed read-only UDZO image, and convert needs
+      -format to pick the new kind.
+  - kind: safety
+    text: >-
+      detach -force ignores open files on the mounted volumes, so a program that is still
+      writing there can lose data. Close the files and try a plain detach first.
+examples:
+  - id: hdiutil-attach
+    desc: Mount a disk image and print its device and mount point
+    cmd: hdiutil attach {{image}}
+    verify:
+      mode: static
+      reason: hdiutil is on the exec denylist, so its examples are only checked against the man page.
+  - id: hdiutil-attach-readonly
+    desc: Mount an image read-only and hide the volume from the Finder
+    cmd: hdiutil attach -readonly -nobrowse {{image}}
+    verify:
+      mode: static
+      reason: hdiutil is on the exec denylist, so its examples are only checked against the man page.
+  - id: hdiutil-detach
+    desc: Unmount and eject an attached image by its mount point or device name
+    cmd: hdiutil detach {{mountpoint}}
+    verify:
+      mode: static
+      reason: hdiutil is on the exec denylist, so its examples are only checked against the man page.
+  - id: hdiutil-detach-force
+    desc: Eject an image even though files on it are still open
+    cmd: hdiutil detach -force {{mountpoint}}
+    danger: ignores open files on the volume, so a program still writing there can lose its data
+    verify:
+      mode: static
+      reason: hdiutil is on the exec denylist, so its examples are only checked against the man page.
+  - id: hdiutil-create-folder
+    desc: Pack a folder into a compressed read-only .dmg
+    cmd: hdiutil create -srcfolder {{folder}} -volname {{name}} -format UDZO {{image}}
+    verify:
+      mode: static
+      reason: hdiutil is on the exec denylist, so its examples are only checked against the man page.
+  - id: hdiutil-convert
+    desc: Rewrite an image as a compressed read-only copy under a new name
+    cmd: hdiutil convert {{image}} -format UDZO -o {{output}}
+    verify:
+      mode: static
+      reason: hdiutil is on the exec denylist, so its examples are only checked against the man page.
+  - id: hdiutil-verify
+    desc: Check an image against the checksum stored inside it
+    cmd: hdiutil verify {{image}}
+    verify:
+      mode: static
+      reason: hdiutil is on the exec denylist, so its examples are only checked against the man page.
+  - id: hdiutil-info
+    desc: List every disk image that is attached right now
+    cmd: hdiutil info
+    verify:
+      mode: static
+      reason: hdiutil is on the exec denylist, and the list depends on what is mounted on this Mac.
+related:
+  - diskutil
+  - open
+  - mount
+  - ditto

@@ -1,0 +1,130 @@
+schema: 1
+kind: command
+name: bzip2
+section: "1"
+summary: Compress a file to .bz2, which is smaller than gzip's result, or unpack one with bunzip2.
+explain: >-
+  bzip2 squeezes each file you name into a copy ending in .bz2 and, by default, deletes the
+  original, so add -k to keep it. It usually beats gzip on size but takes longer, and like
+  gzip it handles single files, so bundle a folder with tar first. The companion commands
+  bunzip2 and bzcat are the same program set to decompress, and bzcat prints the result
+  instead of writing a file. It refuses to overwrite an existing output file unless you add -f.
+intents:
+  - compress a file with bzip2
+  - make a bz2 file
+  - decompress a bz2 file
+  - extract a .bz2
+  - keep the original when compressing
+  - read a bz2 file without extracting
+  - check a bz2 file for errors
+  - compress better than gzip
+tags:
+  - compression
+  - files
+notes:
+  - kind: safety
+    text: >-
+      Both compressing and decompressing delete the input file unless you give -k. bzip2 will
+      not overwrite an existing output file, and -f is what forces it to, so check what you
+      are about to replace before adding -f.
+  - kind: macos
+    text: >-
+      The options are deliberately close to GNU gzip but not identical. bzip2 has no -l
+      listing, and -1 to -9 set the block size in units of 100 kB, not a speed against size
+      trade-off.
+  - kind: macos
+    text: >-
+      Given a name that does not end in .bz2, .bz, .tbz2 or .tbz, decompression cannot guess
+      the original name and writes the result with .out added.
+examples:
+  - id: bzip2-compress
+    desc: Compress a file, which turns notes.txt into notes.txt.bz2
+    cmd: bzip2 {{file}}
+    danger: replaces the original file with the compressed copy, so the plain file is gone
+    verify:
+      mode: exec
+      setup: seq 1 100 > notes.txt
+      bind:
+        file: notes.txt
+      files_exist:
+        - notes.txt.bz2
+  - id: bzip2-keep
+    desc: Compress a file and keep the original
+    cmd: bzip2 -k {{file}}
+    verify:
+      mode: exec
+      setup: seq 1 100 > notes.txt
+      bind:
+        file: notes.txt
+      files_exist:
+        - notes.txt
+        - notes.txt.bz2
+  - id: bzip2-decompress
+    desc: Decompress a .bz2 file back into the original
+    cmd: bunzip2 {{file}}
+    danger: removes the .bz2 file once it has been decompressed
+    verify:
+      mode: exec
+      setup: seq 1 100 > notes.txt && bzip2 notes.txt
+      bind:
+        file: notes.txt.bz2
+      files_exist:
+        - notes.txt
+  - id: bzip2-decompress-keep
+    desc: Decompress a .bz2 file and keep the compressed copy
+    cmd: bzip2 -dk {{file}}
+    verify:
+      mode: exec
+      setup: seq 1 100 > notes.txt && bzip2 notes.txt
+      bind:
+        file: notes.txt.bz2
+      files_exist:
+        - notes.txt
+        - notes.txt.bz2
+  - id: bzip2-read
+    desc: Print the contents of a .bz2 file without extracting it
+    cmd: bzcat {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello\nworld\n' > notes.txt && bzip2 notes.txt
+      bind:
+        file: notes.txt.bz2
+      stdout_regex: '^hello\nworld\n$'
+  - id: bzip2-to-stdout
+    desc: Write the compressed data to a new file and leave the original alone
+    cmd: bzip2 -c {{file}} > {{output}}
+    danger: truncates the output file if it already exists
+    verify:
+      mode: exec
+      setup: seq 1 100 > notes.txt
+      bind:
+        file: notes.txt
+        output: notes.txt.bz2
+      files_exist:
+        - notes.txt
+        - notes.txt.bz2
+  - id: bzip2-test
+    desc: Check that a .bz2 file is intact without extracting it
+    cmd: bzip2 -t {{file}}
+    verify:
+      mode: exec
+      setup: seq 1 100 > notes.txt && bzip2 notes.txt
+      bind:
+        file: notes.txt.bz2
+  - id: bzip2-overwrite
+    desc: Compress a file even though a .bz2 with that name already exists, keeping the original
+    cmd: bzip2 -fk {{file}}
+    danger: overwrites the existing .bz2 file with the new compressed copy
+    verify:
+      mode: exec
+      setup: seq 1 100 > notes.txt && touch notes.txt.bz2
+      bind:
+        file: notes.txt
+      files_exist:
+        - notes.txt
+        - notes.txt.bz2
+related:
+  - gzip
+  - gunzip
+  - tar
+  - zip

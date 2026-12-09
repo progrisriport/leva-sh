@@ -1,0 +1,116 @@
+schema: 1
+kind: command
+name: gunzip
+section: "1"
+summary: Open a .gz file, either restoring the original file or just printing its contents.
+explain: >-
+  gunzip is what you reach for when you already have a file ending in .gz and want the plain
+  file back. It is gzip with decompression switched on, so it works on one or more files and,
+  unless you say otherwise, deletes each .gz once the plain file is written. Add -k to keep the
+  .gz, or -c to send the contents to the terminal or a pipe and change nothing on disk. The
+  companion commands zcat and gzcat do the -c form straight away.
+intents:
+  - open a gz file
+  - decompress a gz file
+  - extract a .gz
+  - uncompress a file
+  - keep the gz file when decompressing
+  - read a gz file without extracting
+  - check a gz file for errors
+  - decompress all gz files in a folder
+tags:
+  - compression
+  - files
+notes:
+  - kind: safety
+    text: >-
+      Without -k, gunzip removes each .gz file after the plain file has been written. Use -k, or
+      -c with a redirect, when you want to keep the compressed copy.
+  - kind: macos
+    text: >-
+      On macOS gunzip is the same program as gzip with the decompress option already on. The
+      page says it also reads files made by compress, bzip2, lzip and xz, not only gzip.
+  - kind: macos
+    text: >-
+      Listing with -l shows sizes, ratio and name, and -v adds the method, CRC and date. The
+      size stored inside a .gz is 32 bits wide, so the listing is wrong for files over 4 GB.
+examples:
+  - id: gunzip-extract
+    desc: Decompress a .gz file, which turns notes.txt.gz back into notes.txt
+    cmd: gunzip {{file}}
+    danger: removes the .gz file once it has been decompressed
+    verify:
+      mode: exec
+      setup: printf 'hello\n' > notes.txt && gzip notes.txt
+      bind:
+        file: notes.txt.gz
+      files_exist:
+        - notes.txt
+  - id: gunzip-keep
+    desc: Decompress a .gz file and keep the compressed copy
+    cmd: gunzip -k {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello\n' > notes.txt && gzip notes.txt
+      bind:
+        file: notes.txt.gz
+      files_exist:
+        - notes.txt
+        - notes.txt.gz
+  - id: gunzip-stdout
+    desc: Print the contents of a .gz file and leave it as it is
+    cmd: gunzip -c {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello\n' > notes.txt && gzip notes.txt
+      bind:
+        file: notes.txt.gz
+      stdout_regex: '^hello\n$'
+  - id: gunzip-several
+    desc: Decompress several .gz files in one go
+    cmd: gunzip {{files}}
+    danger: removes every .gz file once it has been decompressed
+    verify:
+      mode: exec
+      setup: printf 'one\n' > a.txt && printf 'two\n' > b.txt && gzip a.txt b.txt
+      bind:
+        files: a.txt.gz b.txt.gz
+      files_exist:
+        - a.txt
+        - b.txt
+  - id: gunzip-folder
+    desc: Decompress every .gz file in a folder and the folders below it
+    cmd: gunzip -r {{directory}}
+    danger: removes every .gz file in the tree once it has been decompressed
+    verify:
+      mode: exec
+      setup: mkdir -p logs/old && printf 'one\n' > logs/a.txt && printf 'two\n' > logs/old/b.txt && gzip logs/a.txt logs/old/b.txt
+      bind:
+        directory: logs
+      files_exist:
+        - logs/a.txt
+        - logs/old/b.txt
+  - id: gunzip-test
+    desc: Check that a .gz file is intact without extracting it
+    cmd: gunzip -t {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello\n' > notes.txt && gzip notes.txt
+      bind:
+        file: notes.txt.gz
+  - id: gunzip-list
+    desc: Show the compressed and original size of a .gz file
+    cmd: gunzip -l {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello\n' > notes.txt && gzip notes.txt
+      bind:
+        file: notes.txt.gz
+      stdout_contains:
+        - compressed
+        - uncompressed
+related:
+  - gzip
+  - zcat
+  - tar
+  - bzip2

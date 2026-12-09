@@ -1,0 +1,122 @@
+schema: 1
+kind: command
+name: md5
+section: "1"
+summary: Print the MD5 fingerprint of a file or a string, to see whether a file changed or matches a given value.
+explain: >-
+  md5 reads each file you name, or standard input when you give none, and prints a short
+  fingerprint that changes whenever the content does. By default it writes a line like
+  MD5 (name) = digest, -q prints the digest alone, and -r puts the digest first so lines are easy
+  to compare or diff. With -s it fingerprints a piece of text instead of a file, and with -c it
+  compares the result with a digest you pass. The same page documents sha1, sha256, sha512 and
+  the other family members, which take the same options.
+intents:
+  - get the md5 of a file
+  - md5 hash of a string
+  - compare a file with an md5 checksum
+  - check a download against its md5
+  - compute a checksum from the terminal
+  - print only the hash
+  - md5sum on mac
+  - find out if two files are identical
+tags:
+  - checksum
+  - hash
+notes:
+  - kind: bsd-gnu
+    text: >-
+      md5 is the BSD tool and md5sum is the GNU-style one, and both are installed. Their options
+      differ: md5 -c compares against a digest string you type, while md5sum -c expects a file
+      listing digests and file names, as Linux users know it. The GNU-style output has two
+      spaces between digest and name, md5 -r has one.
+  - kind: macos
+    text: >-
+      When the digest given to -c does not match, md5 prints the usual line followed by
+      [ Failed ] and exits with status 2. The sha256, sha512 and other names from the family work
+      the same way and print their own name, as in SHA256 (name) = digest.
+  - kind: safety
+    text: >-
+      The man page says MD5 and SHA-1 have practical collision attacks and should not be relied
+      on for unique outputs or signatures. Use sha256 or sha512 when the point is to detect
+      tampering and not only accidental damage.
+examples:
+  - id: md5-file
+    desc: Print the MD5 fingerprint of a file
+    cmd: md5 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello' > hello.txt
+      bind:
+        file: hello.txt
+      stdout_regex: '^MD5 \(hello\.txt\) = 5d41402abc4b2a76b9719d911017c592$'
+  - id: md5-quiet
+    desc: Print only the digest, with no name around it
+    cmd: md5 -q {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello' > hello.txt
+      bind:
+        file: hello.txt
+      stdout_regex: '^5d41402abc4b2a76b9719d911017c592$'
+  - id: md5-reverse
+    desc: Put the digest first on each line, which helps with comparing and diffs
+    cmd: md5 -r {{files}}
+    verify:
+      mode: exec
+      setup: printf 'hello' > hello.txt && printf 'hello' > copy.txt
+      bind:
+        files: hello.txt copy.txt
+      stdout_regex: '^5d41402abc4b2a76b9719d911017c592 copy\.txt$'
+  - id: md5-string
+    desc: Print the MD5 fingerprint of a piece of text, not a file
+    cmd: md5 -s {{text}}
+    verify:
+      mode: exec
+      bind:
+        text: hello
+      stdout_contains:
+        - 5d41402abc4b2a76b9719d911017c592
+  - id: md5-stdin
+    desc: Print the digest of text coming through a pipe
+    cmd: printf %s {{text}} | md5
+    verify:
+      mode: exec
+      bind:
+        text: hello
+      stdout_regex: '^5d41402abc4b2a76b9719d911017c592$'
+  - id: md5-compare
+    desc: Compare a file with a digest you were given
+    cmd: md5 -c {{digest}} {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello' > hello.txt
+      bind:
+        digest: 5d41402abc4b2a76b9719d911017c592
+        file: hello.txt
+      stdout_regex: '^MD5 \(hello\.txt\) = 5d41402abc4b2a76b9719d911017c592$'
+  - id: md5-compare-wrong
+    desc: A digest that does not match is reported as failed and makes the exit status 2
+    cmd: md5 -c {{digest}} {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello' > hello.txt
+      bind:
+        digest: "00000000000000000000000000000000"
+        file: hello.txt
+      expect_exit: 2
+      stdout_contains:
+        - '[ Failed ]'
+  - id: md5-sha256
+    desc: Print the SHA-256 fingerprint of a file with the sha256 command
+    cmd: sha256 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello' > hello.txt
+      bind:
+        file: hello.txt
+      stdout_regex: '^SHA256 \(hello\.txt\) = 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824$'
+related:
+  - shasum
+  - cksum
+  - openssl
+  - xxd

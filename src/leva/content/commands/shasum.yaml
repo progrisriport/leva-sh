@@ -1,0 +1,122 @@
+schema: 1
+kind: command
+name: shasum
+section: "1"
+summary: Print or check SHA checksums of files, to confirm a download or a copy is not damaged.
+explain: >-
+  shasum reads files, or standard input when you give none, and prints a fingerprint for each
+  one. The fingerprint changes if even one byte of the file changes, so you can compare it with
+  a value a website publishes. The default algorithm is SHA-1, and -a picks a stronger one such as
+  256 or 512. With -c you give it a file of earlier results and it reports OK or FAILED for each
+  file named in it.
+intents:
+  - check the sha256 of a file
+  - verify a downloaded file
+  - compute a sha1 hash
+  - sha256 checksum of a file
+  - compare a file with a published checksum
+  - hash a string
+  - check files against a checksum list
+  - find out if a file changed
+tags:
+  - checksum
+  - hash
+  - security
+notes:
+  - kind: bsd-gnu
+    text: >-
+      shasum mimics GNU sha1sum, sha256sum and the rest in one program, with the same output
+      layout of digest, two spaces and file name. The algorithm comes from -a, and the default
+      is 1, so add -a 256 where you would have typed sha256sum.
+  - kind: macos
+    text: >-
+      A check with -c exits with a non-zero status when any listed file fails, and -q hides the
+      OK lines so that only failures are printed. A digest on its own, such as the one on a
+      download page, is not a valid input for -c: it needs the digest, spaces and file name.
+  - kind: safety
+    text: >-
+      The md5 page on this Mac warns that MD5 and SHA-1 have practical collision attacks, so do
+      not rely on the default for security. Use -a 256 or higher when the point is to detect
+      tampering rather than accidents.
+examples:
+  - id: shasum-sha256
+    desc: Print the SHA-256 checksum of a file
+    cmd: shasum -a 256 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello' > hello.txt
+      bind:
+        file: hello.txt
+      stdout_regex: '^2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824  hello\.txt$'
+  - id: shasum-default
+    desc: Print the SHA-1 checksum, which is what shasum gives when you pass no -a
+    cmd: shasum {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello' > hello.txt
+      bind:
+        file: hello.txt
+      stdout_regex: '^aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d  hello\.txt$'
+  - id: shasum-sha512
+    desc: Print the SHA-512 checksum of a file
+    cmd: shasum -a 512 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello' > hello.txt
+      bind:
+        file: hello.txt
+      stdout_regex: '^[0-9a-f]{128}  hello\.txt$'
+  - id: shasum-stdin
+    desc: Print the SHA-256 checksum of text coming through a pipe
+    cmd: printf %s {{text}} | shasum -a 256
+    verify:
+      mode: exec
+      bind:
+        text: hello
+      stdout_regex: '^2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824  -$'
+  - id: shasum-save
+    desc: Save the checksums of some files to a list you can check later
+    cmd: shasum -a 256 {{files}} > {{output}}
+    danger: truncates the output file if it already exists
+    verify:
+      mode: exec
+      setup: printf 'one' > a.txt && printf 'two' > b.txt
+      bind:
+        files: a.txt b.txt
+        output: sums.txt
+      files_exist:
+        - sums.txt
+  - id: shasum-check
+    desc: Check files against a saved list of checksums
+    cmd: shasum -a 256 -c {{sums}}
+    verify:
+      mode: exec
+      setup: printf 'hello' > hello.txt && shasum -a 256 hello.txt > sums.txt
+      bind:
+        sums: sums.txt
+      stdout_regex: '^hello\.txt: OK$'
+  - id: shasum-check-changed
+    desc: Spot a file that no longer matches its saved checksum, which makes the command exit with 1
+    cmd: shasum -a 256 -c {{sums}}
+    verify:
+      mode: exec
+      setup: printf 'hello' > hello.txt && shasum -a 256 hello.txt > sums.txt && printf 'changed' > hello.txt
+      bind:
+        sums: sums.txt
+      expect_exit: 1
+      stdout_regex: '^hello\.txt: FAILED$'
+  - id: shasum-published
+    desc: Compare a file with a checksum copied from a download page
+    cmd: printf '%s  %s\n' {{digest}} {{file}} | shasum -a 256 -c -
+    verify:
+      mode: exec
+      setup: printf 'hello' > hello.txt
+      bind:
+        digest: 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824
+        file: hello.txt
+      stdout_regex: '^hello\.txt: OK$'
+related:
+  - md5
+  - cksum
+  - openssl
+  - xxd

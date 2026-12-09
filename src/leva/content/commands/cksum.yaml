@@ -1,0 +1,114 @@
+schema: 1
+kind: command
+name: cksum
+section: "1"
+summary: Print a quick CRC checksum and the size of each file (also sum), to see if two copies are the same.
+explain: >-
+  cksum writes three fields for every file you name: a checksum number, the size in bytes and
+  the file name. Run it on two copies of a file and equal numbers show they match, or that a
+  transfer did not damage the data. Without file names it reads standard input and prints no
+  name. The -o option switches to the old checksum methods, and the companion command sum is the
+  same program set to the oldest of those.
+intents:
+  - get the crc of a file
+  - checksum a file
+  - compare two files by checksum
+  - get the size and checksum of a file
+  - checksum from stdin
+  - sum command on mac
+  - check a file after copying it
+tags:
+  - checksum
+  - files
+notes:
+  - kind: macos
+    text: >-
+      The old methods chosen with -o 1 and -o 2 do not print the size in bytes. They print it in
+      blocks, of 1024 bytes for method 1 and 512 for method 2, rounded up, so a short file
+      shows 1.
+  - kind: macos
+    text: >-
+      sum behaves like cksum but uses method 1 unless told otherwise, and the man page says it
+      is only there for compatibility. Method 3 is what is commonly called the 32-bit CRC.
+  - kind: macos
+    text: >-
+      When the input is standard input the name field is left out, so a pipe gives two numbers
+      only.
+examples:
+  - id: cksum-file
+    desc: Print the checksum, size in bytes and name of a file
+    cmd: cksum {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello' > hello.txt
+      bind:
+        file: hello.txt
+      stdout_regex: '^3287646509 5 hello\.txt$'
+  - id: cksum-several
+    desc: Print one line for each of several files
+    cmd: cksum {{files}}
+    verify:
+      mode: exec
+      setup: printf 'one' > a.txt && printf 'three' > b.txt
+      bind:
+        files: a.txt b.txt
+      stdout_regex: '^[0-9]+ 3 a\.txt\n[0-9]+ 5 b\.txt$'
+  - id: cksum-stdin
+    desc: Print the checksum and size of text coming through a pipe
+    cmd: printf %s {{text}} | cksum
+    verify:
+      mode: exec
+      bind:
+        text: hello
+      stdout_regex: '^[0-9]+ 5$'
+  - id: cksum-compare
+    desc: Print the checksums of an original and its copy to compare them by eye
+    cmd: cksum {{original}} {{copy}}
+    verify:
+      mode: exec
+      setup: seq 1 100 > a.txt && cp a.txt b.txt
+      bind:
+        original: a.txt
+        copy: b.txt
+      stdout_regex: '^([0-9]+) 292 a\.txt\n\1 292 b\.txt$'
+  - id: cksum-crc32
+    desc: Use method 3, the common 32-bit CRC, which gives a different number from the default
+    cmd: cksum -o 3 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello' > hello.txt
+      bind:
+        file: hello.txt
+      stdout_regex: '^907060870 5 hello\.txt$'
+  - id: cksum-sysv
+    desc: Use the old System V method, which counts the size in 512-byte blocks
+    cmd: cksum -o 2 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello' > hello.txt
+      bind:
+        file: hello.txt
+      stdout_regex: '^[0-9]+ 1 hello\.txt$'
+  - id: cksum-bsd
+    desc: Use the old BSD method, which counts the size in 1024-byte blocks
+    cmd: cksum -o 1 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello' > hello.txt
+      bind:
+        file: hello.txt
+      stdout_regex: '^[0-9]+ 1 hello\.txt$'
+  - id: cksum-sum
+    desc: Run the sum command, which is cksum with the old BSD method as its default
+    cmd: sum {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello' > hello.txt
+      bind:
+        file: hello.txt
+      stdout_regex: '^[0-9]+ 1 hello\.txt$'
+related:
+  - md5
+  - shasum
+  - wc
+  - cmp

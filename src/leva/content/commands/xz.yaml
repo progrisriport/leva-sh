@@ -1,0 +1,90 @@
+schema: 1
+kind: command
+name: xz
+section: "1"
+summary: Compress a file to .xz, which is smaller than gzip or bzip2 produce, or unpack one with unxz.
+explain: >-
+  xz turns each file you name into a copy ending in .xz and, by default, deletes the original, so
+  add -k to keep it. Its compression is usually the smallest of the common tools, at the price
+  of more time and memory on the highest levels. The default level is -6, and the page advises
+  against -9 for everything, because a file packed that way also needs much more memory to
+  unpack. The companion commands unxz and xzcat do the
+  decompress and decompress-to-terminal jobs. It skips a file whose target name already exists
+  unless you pass -f, and a folder has to be bundled with tar before xz can compress it.
+intents:
+  - compress a file with xz
+  - make an xz file
+  - decompress an xz file
+  - extract a .xz
+  - keep the original when compressing
+  - read an xz file without extracting
+  - compress as small as possible
+  - check an xz file for errors
+tags:
+  - compression
+  - files
+notes:
+  - kind: macos
+    text: >-
+      xz is not part of macOS. It comes from Homebrew, so this card only appears on a Mac where
+      it is installed, and the examples are checked against its man page but not run.
+  - kind: safety
+    text: >-
+      Compressing and decompressing both delete the input file unless you give -k or -c. With
+      -f xz also deletes an output file that already exists before writing the new one.
+examples:
+  - id: xz-compress
+    desc: Compress a file, which turns notes.txt into notes.txt.xz
+    cmd: xz {{file}}
+    danger: replaces the original file with the compressed copy, so the plain file is gone
+    verify:
+      mode: static
+      reason: xz is a Homebrew command and is not on the verify sandbox PATH.
+  - id: xz-keep
+    desc: Compress a file and keep the original
+    cmd: xz -k {{file}}
+    verify:
+      mode: static
+      reason: xz is a Homebrew command and is not on the verify sandbox PATH.
+  - id: xz-decompress
+    desc: Decompress an .xz file back into the original
+    cmd: unxz {{file}}
+    danger: removes the .xz file once it has been decompressed
+    verify:
+      mode: static
+      reason: xz is a Homebrew command and is not on the verify sandbox PATH.
+  - id: xz-decompress-keep
+    desc: Decompress an .xz file and keep the compressed copy
+    cmd: xz -dk {{file}}
+    verify:
+      mode: static
+      reason: xz is a Homebrew command and is not on the verify sandbox PATH.
+  - id: xz-read
+    desc: Print the contents of an .xz file without extracting it
+    cmd: xzcat {{file}}
+    verify:
+      mode: static
+      reason: xz is a Homebrew command and is not on the verify sandbox PATH.
+  - id: xz-best
+    desc: Compress as small as possible with all processor cores and keep the original
+    cmd: xz -9 -e -T 0 -k {{file}}
+    verify:
+      mode: static
+      reason: xz is a Homebrew command and is not on the verify sandbox PATH.
+  - id: xz-test
+    desc: Check that an .xz file is intact without extracting it
+    cmd: xz -t {{file}}
+    verify:
+      mode: static
+      reason: xz is a Homebrew command and is not on the verify sandbox PATH.
+  - id: xz-list
+    desc: Show the compressed and original size of an .xz file
+    cmd: xz -l {{file}}
+    verify:
+      mode: static
+      reason: xz is a Homebrew command and is not on the verify sandbox PATH.
+related:
+  - gzip
+  - bzip2
+  - tar
+  - zip

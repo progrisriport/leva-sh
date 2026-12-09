@@ -1,0 +1,122 @@
+schema: 1
+kind: command
+name: bintrans
+section: "1"
+summary: Encode or decode base64 with base64, and uuencode or quoted-printable, from a file or a pipe.
+explain: >-
+  This card covers base64, which shares one manual page with bintrans, uuencode, uudecode,
+  b64encode and b64decode, so it is reached when you type any of those names. base64 turns
+  binary data into plain printable text and, with -d, turns it back; it reads a file given with
+  -i or standard input and writes to the terminal unless you give -o. The output is one long
+  line unless you ask for line breaks with -b. For the older uuencode format, uuencode needs a
+  name to store in the encoded text and uudecode recreates the file from it.
+intents:
+  - base64 encode a file
+  - decode base64
+  - base64 encode a string
+  - decode a base64 string
+  - wrap base64 output at 76 characters
+  - uuencode a file
+  - turn a binary file into text
+  - save base64 output to a file
+tags:
+  - encoding
+  - text
+notes:
+  - kind: bsd-gnu
+    text: >-
+      GNU base64 breaks its output into lines of 76 characters. This one writes a single
+      unbroken line by default, because the default for -b is 0, so add -b 76 to get wrapped
+      output.
+  - kind: bsd-gnu
+    text: >-
+      The page lists -d, -D and --decode as the same decode switch, so the flag you know from
+      Linux and the older BSD capital D both work. The input comes from -i or standard input.
+  - kind: macos
+    text: >-
+      As a decoder base64 accepts only raw base64 text, without the begin and end framing lines
+      that uudecode understands. uuencode -m writes base64 with those framing lines.
+examples:
+  - id: bintrans-encode-file
+    desc: Print the base64 text of a file
+    cmd: base64 -i {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello' > notes.txt
+      bind:
+        file: notes.txt
+      stdout_regex: '^aGVsbG8=$'
+  - id: bintrans-encode-string
+    desc: Encode a piece of text that you pass through a pipe
+    cmd: printf %s {{text}} | base64
+    verify:
+      mode: exec
+      bind:
+        text: hello
+      stdout_regex: '^aGVsbG8=$'
+  - id: bintrans-decode-string
+    desc: Decode base64 text that you pass through a pipe
+    cmd: printf %s {{text}} | base64 -d
+    verify:
+      mode: exec
+      bind:
+        text: aGVsbG8=
+      stdout_regex: '^hello$'
+  - id: bintrans-decode-file
+    desc: Decode a file of base64 text and print the original data
+    cmd: base64 -d -i {{file}}
+    verify:
+      mode: exec
+      setup: printf 'aGVsbG8=' > notes.b64
+      bind:
+        file: notes.b64
+      stdout_regex: '^hello$'
+  - id: bintrans-wrap
+    desc: Break the encoded output into lines of 76 characters
+    cmd: base64 -b 76 -i {{file}}
+    verify:
+      mode: exec
+      setup: seq 1 100 > notes.txt
+      bind:
+        file: notes.txt
+      stdout_regex: '^[A-Za-z0-9+/]{76}$'
+  - id: bintrans-to-file
+    desc: Write the encoded text to a file instead of the terminal
+    cmd: base64 -i {{file}} -o {{output}}
+    danger: overwrites the output file if it already exists
+    verify:
+      mode: exec
+      setup: printf 'hello' > notes.txt
+      bind:
+        file: notes.txt
+        output: notes.b64
+      files_exist:
+        - notes.b64
+  - id: bintrans-decode-to-file
+    desc: Decode a base64 file into a new file
+    cmd: base64 -d -i {{file}} -o {{output}}
+    danger: overwrites the output file if it already exists
+    verify:
+      mode: exec
+      setup: printf 'aGVsbG8=' > notes.b64
+      bind:
+        file: notes.b64
+        output: notes.txt
+      files_exist:
+        - notes.txt
+  - id: bintrans-uuencode
+    desc: Encode a file with uuencode in base64 mode, storing a name for the decoder
+    cmd: uuencode -m {{file}} {{name}}
+    verify:
+      mode: exec
+      setup: printf 'hello' > notes.txt
+      bind:
+        file: notes.txt
+        name: notes.txt
+      stdout_contains:
+        - begin-base64
+related:
+  - xxd
+  - openssl
+  - shasum
+  - cat
