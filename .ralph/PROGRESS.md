@@ -486,3 +486,11 @@
 - Manual run through a scratch script calling `main` with `LEVA_HOME` set to a temp dir (the `LEVA_HOME=$(mktemp -d) uv run leva ...` form is denied in Bash): offline 4 ok lines, exit 0; online 8 ok + `warn index: index missing ...`, exit 0 (`7 man dirs, 7 present`, 32 curated, 5140 tldr pages).
 - Flakes: two reviewer `make check` runs failed in unrelated TUI tests (`test_manual_view.py::test_keys_scroll_the_page`, one `test_snapshots.py` case); both files green alone and the third full run green. Third task with TUI-under-load flakes (T-8.7, T-9.2): quarantine candidates for T-8.R/T-11.x.
 - `make check` green (2476 passed, 258 deselected; `_doctor.py` 99% branch).
+
+## 2026-12-09T07:25:05Z T-9.R Phase 9 review — DONE
+- `docs/design/leva-sh/reviews/phase-9.md`: RC 1–10 ok; F-1 `_logging._QuietFileHandler` drops a record the log file cannot take (stdlib `handleError` printed a traceback on stderr over the TUI; D-071 amended); F-2 `tests/live/test_cli_live.py` (8 `macos_live` tests: `main` over the real builder in a temp `LEVA_HOME`).
+- Numbers: rebuild 3431 entries, 32 curated, 1 skipped, ~8 s; index 56 MB; doctor ten `ok`; TUI-launch preparation (config, `manpath`, `sw_vers`, staleness) 0.050 s, so SYSTEM_CHANGED can stay before the first frame (input for T-11.1).
+- Rework: the first approval (`2627f89`) failed the loop gate on `main` with an unchanged base; the reviewer's first `make check` here also failed in a TUI snapshot and pytest-textual-snapshot then crashed (`datetime.utcnow()` DeprecationWarning under `filterwarnings = error`), hiding the test name. F-3: `pyproject.toml` ignores that one warning, so the next flake names its snapshot and writes the diff report.
+- Warning (T-8.R/T-11.x): TUI-under-load flakes now seen in T-8.7, T-9.2, T-9.3, T-9.R; quarantine the named test with a reason and an expiry when it recurs.
+- Open: N-1 (`manpath`/`sw_vers` failure makes a fresh-index launch exit 1) for T-11.1; Phase 8 notes stay with T-8.R. The `LEVA_HOME=$(mktemp -d) uv run leva ...` shell forms stay unrun as processes (denied in Bash); covered through `main` by the live tests.
+- `make check` green twice (2477 passed, 266 deselected; coverage gate passed); `make live` green (266 passed).

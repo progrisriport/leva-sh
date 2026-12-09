@@ -15,13 +15,20 @@ LOG_BACKUPS: Final = 3
 LOG_FORMAT: Final = "%(asctime)s %(levelname)s %(name)s: %(message)s"
 
 
+class _QuietFileHandler(RotatingFileHandler):
+    """`RotatingFileHandler` that drops a record it cannot write instead of printing the error."""
+
+    def handleError(self, record: logging.LogRecord) -> None:  # noqa: N802 - stdlib hook name
+        """Ignore the failure: the stdlib would print a traceback on stderr, over the TUI."""
+
+
 def _open_handler(log_dir: Path) -> RotatingFileHandler | None:
     """Create `log_dir` and the handler for its log file; None when the directory is unusable."""
     try:
         log_dir.mkdir(parents=True, exist_ok=True)
     except OSError:
         return None
-    handler = RotatingFileHandler(
+    handler = _QuietFileHandler(
         log_dir / LOG_FILE_NAME,
         maxBytes=MAX_LOG_BYTES,
         backupCount=LOG_BACKUPS,

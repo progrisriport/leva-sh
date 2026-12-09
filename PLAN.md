@@ -879,7 +879,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
   - `--offline` per D-015.
 - Accept: `uv run pytest -m integration tests/integration/test_doctor.py -q`; `LEVA_HOME=$(mktemp -d) uv run leva doctor --offline` exits 0; `make check`.
 
-- [ ] T-9.R Phase 9 review (RC; end-to-end: build into a tmp LEVA_HOME, `leva --about`, `leva doctor`)
+- [x] T-9.R Phase 9 review (RC; end-to-end: build into a tmp LEVA_HOME, `leva --about`, `leva doctor`)
 - Accept: review note; `make check`; `make live`.
 
 ### Phase 10 — Curated content expansion (CB for each; `make check` + `make verify` for each command)

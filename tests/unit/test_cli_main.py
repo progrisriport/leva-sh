@@ -251,6 +251,20 @@ def test_log_to_file_without_a_writable_directory_yields_none(tmp_path: Path) ->
         assert logger.handlers == before
 
 
+def test_log_to_file_never_writes_to_stderr_when_the_log_file_cannot_be_opened(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    log_dir = tmp_path / "logs"
+    (log_dir / LOG_FILE_NAME).mkdir(parents=True)
+
+    with log_to_file(log_dir) as path:
+        logging.getLogger("leva.tui").warning("lost")
+
+    assert path == log_dir / LOG_FILE_NAME
+    captured = capsys.readouterr()
+    assert (captured.out, captured.err) == ("", "")
+
+
 def test_about_still_works_when_the_log_directory_is_unusable(tmp_path: Path) -> None:
     (tmp_path / "logs").write_text("a file, not a directory", encoding="utf-8")
     h = cli_harness()

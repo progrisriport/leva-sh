@@ -135,6 +135,9 @@ filterwarnings = [
     "error",
     # pytest-socket warns right before raising SocketBlockedError; the error is what fails the test.
     "ignore:A test tried to use socket:UserWarning:pytest_socket",
+    # pytest-textual-snapshot calls datetime.utcnow() while writing its diff report; as an error it
+    # crashes the session at the end and hides which snapshot failed.
+    "ignore:datetime.datetime.utcnow:DeprecationWarning:pytest_textual_snapshot",
 ]
 
 [tool.coverage.run]
