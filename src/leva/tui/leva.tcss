@@ -41,3 +41,18 @@ Toast { background: ansi_default; border: solid #3A3A3A; color: #D4D4D4;
     border-title-color: #E8B84B;
     &.-information { border-left: solid #3A3A3A; }
 }
+
+/* Chrome shared by every screen (LevaScreen): header box, body, status line, footer. */
+HeaderBox { height: 3; padding: 0 1; border: solid #3A3A3A; background: ansi_default;
+    border-title-color: #E8B84B; border-title-style: bold; color: #7A7A7A; }
+
+LevaScreen > #body { height: 1fr; background: ansi_default; }
+
+StatusLine { height: 1; padding: 0 1; background: ansi_default; color: #7A7A7A;
+    &.-success { color: #4BE87A; }
+    &.-error { color: #E85B4B; }
+    &.-caution { color: #E8B84B; }
+    &.-hint { color: #7A7A7A; }
+}
+
+FooterBar { height: 2; background: ansi_default; color: #7A7A7A; }

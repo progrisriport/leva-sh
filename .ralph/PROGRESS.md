@@ -386,3 +386,10 @@
 - `test_theme.py` (17 tests): tcss parser checks; Pilot smoke test asserts Input border grey -> accent on focus, `.box` solid border, OptionList highlighted bold accent.
 - Reviewer tidy: the smoke test queries the search input by id (the app has three Inputs).
 - `make check` green (2084 passed, 258 deselected; tui coverage 100%).
+
+## 2026-12-09T00:30:00Z T-8.2 Shared widgets: HeaderBox, FooterBar, StatusLine — DONE
+- `leva.tui.widgets`: `HeaderBox` (border title `Leva`, `tagline` property), `FooterBar` (`─` rule + `format_keys` of `screen.active_bindings` with `show=True`, de-dup by action, cropped; refreshes on `bindings_updated_signal`), `StatusLine` (tones success/error/caution/hint as CSS classes, `report(exc)`, one-line normalisation, generation-guarded timer, `duration=0` = no auto-clear). `leva.tui.screens.LevaScreen` composes header, `#body`, status, footer (3 / 1fr / 1 / 2 rows). D-062.
+- For later tasks: subclass `LevaScreen`, override `compose_body` only; use `self.status.report(exc)` for every caught `LevaError`; Pilot tests use `HostApp(lambda: Screen(...))` from `tests/support/tui.py` and `app.messages_of(Kind)` for posted messages; pass `status_duration=0` in tests that read the status line.
+- Widgets use `markup=False`: commands with `[...]` render literally. Footer de-dup is by action name only, so a screen binding and a focused-widget binding with the same action name show once (first wins): give distinct actions distinct names.
+- Reviewer tidy: clear-timer test now proves a stopped stale callback cannot clear a newer message; `LevaScreen.__init__` docstring.
+- `make check` green (2113 passed, 258 deselected; tui coverage 100%).

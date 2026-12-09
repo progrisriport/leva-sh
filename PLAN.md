@@ -737,7 +737,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
   - Palette test: every colour in tcss/theme ∈ palette ∪ {`ansi_default`, `transparent`}; the only `background:` value is `ansi_default` (S-1 found no widget that needs the `#1A1A1A`/`#202020` fallback); no `tall`/`wide`/`outer`/`round`/`heavy`/`double` border.
 - Accept: `uv run pytest tests/tui/test_theme.py -q`; `make check`.
 
-- [ ] T-8.2 Shared widgets: HeaderBox, FooterBar, StatusLine
+- [x] T-8.2 Shared widgets: HeaderBox, FooterBar, StatusLine
 - Files: `src/leva/tui/widgets/{__init__.py,header.py,footer.py,status.py}`, `tests/tui/test_widgets_chrome.py`.
 - Refs: design system (layout); DITS §14 (footer, StatusLine).
 - Steps:
