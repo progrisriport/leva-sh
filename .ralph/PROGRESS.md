@@ -401,3 +401,12 @@
 - For T-8.5: the preview goes into `#right` (hidden when no child shows; extend `_show_view`), listen to `ResultList.Moved`; `-wide` class on mount and resize, `-home` while the home state shows. For T-8.3: route `OpenCard`; use `focus_query`, `set_query`, `DEFAULT_DEBOUNCE`, `layout.MIN_COLS/MIN_ROWS`.
 - Untracked scratch `tests/tui/test_dbg_tmp.py` (docstring only) left by the executor is not committed; `rm` was denied to both sessions, delete it by hand.
 - `make check` green (2159 passed, 258 deselected; tui coverage 99.3%).
+
+## 2026-12-09T01:31:00Z T-8.5 CardView, CardScreen, Overview tab, history — DONE
+- `leva.tui.widgets.CardView` (`Crumb`, `is_own_card`, `crumb_labels`, `facts_line`, `TAB_IDS`/`TAB_TITLES`, `NOTE_ORDER`/`NOTE_LABELS`, `NO_CURATED_CARD`, `NO_SUMMARY`, `CRUMB_SEPARATOR`), `leva.tui.screens.CardScreen(library, card)`, `CardView#preview` in `SearchScreen`'s `#right`. D-064 (tab order per D-028, fallbacks, facts line, history and crumb semantics, preview loaded only when wide).
+- Box titles/subtitles are set as `Content` (Textual parses plain strings as markup: `[curated]`, `[`). Tests read the subtitle back with `Content.from_markup(...).plain`.
+- Preview: `_refresh_preview` runs on `ResultList.Moved`, on layout change and in `_show_view`; it caches the previewed entry id, never calls `Library.card` below 100 cols or outside the results state, and reports `LevaError` on the status line. `test_search_screen.py` unchanged.
+- For T-8.6: mount the top-3 `ExampleList` right after `#explain` inside `#overview-body`; fill `TabPane#examples`; `CardScreen` and `SearchScreen` need the clipboard. With the preview focused, the screen's priority `down/up/enter` still drive `#results` (`check_action` only exempts `#try`); keep that in mind if example rows need arrows/Enter in the preview.
+- For T-8.3: route `OpenCard(card)` to `CardScreen(library, card)`; the card must be the current card of `Library.trail()` (an empty trail would make `search` the current, unclickable crumb).
+- Reviewer tidy: dropped `Text(no_wrap=True, overflow="ellipsis")` from note lines (Textual ignores it, but it suggested notes are cropped; every curated note is >70 chars) and added a regression test that a long note wraps fully; the preview error test now asserts the status message.
+- `make check` green (2192 passed, 258 deselected; tui coverage 99.4%).

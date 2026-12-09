@@ -769,7 +769,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
   - Search facts (D-050): results come from `Library.search` as `SearchResult(entry_id, name, section, kind, origin, summary, score, why, via)`; show `via: <intent>` when `via` is not None; several results can share a name (echo zsh/bash/macos), so open a result by `entry_id`, never by name.
 - Accept: `uv run pytest tests/tui/test_search_screen.py -q` (type a query, see results, arrows, Enter opens the card, click on a row); `make check`.
 
-- [ ] T-8.5 CardView, CardScreen, Overview tab, history
+- [x] T-8.5 CardView, CardScreen, Overview tab, history
 - Files: `src/leva/tui/widgets/card_view.py`, `src/leva/tui/screens/card.py`, `tests/tui/test_card_screen.py`.
 - Refs: DITS §12, §14; FR-4, FR-15; D-012; UX.md §3.2; D-028
 - Steps:

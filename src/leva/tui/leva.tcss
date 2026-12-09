@@ -66,8 +66,23 @@ SearchScreen.-home #left { height: auto; }
 SearchScreen.-wide #columns { layout: horizontal; }
 SearchScreen.-wide #left, SearchScreen.-wide #right { width: 1fr; height: 1fr; }
 SearchScreen #results { height: 1fr; }
+SearchScreen #preview { height: 1fr; }
 SearchScreen #nomatch { height: auto; padding: 0 1; }
 SearchScreen #recent { height: auto; max-height: 12; }
 SearchScreen #start { height: auto; padding: 0 1; background: ansi_default; }
 SearchScreen #try { height: auto; }
 SearchScreen #legend { height: auto; margin-top: 1; }
+
+/* Card (CardView): breadcrumb, lead line, tabs and the Overview parts. */
+CardView { height: 1fr; padding: 0 1; background: ansi_default; }
+CardView #crumbs { height: 1; background: ansi_default; }
+CardView .crumb, CardView .crumb-sep { width: auto; height: 1; color: #7A7A7A;
+    background: ansi_default; }
+CardView .crumb.-current { color: #D4D4D4; }
+CardView #lead { height: auto; }
+CardView .muted { color: #7A7A7A; }
+CardView TabbedContent { height: 1fr; }
+CardView TabPane { height: 1fr; padding: 0; }
+CardView #overview-body { height: 1fr; }
+CardView #explain, CardView #notes, CardView #facts, CardView #related-line {
+    height: auto; margin-top: 1; }

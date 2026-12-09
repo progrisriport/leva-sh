@@ -19,7 +19,7 @@ from leva.tui.layout import is_wide
 from leva.tui.messages import OpenCard
 from leva.tui.screens.base import LevaScreen
 from leva.tui.theme import STYLE_SECONDARY
-from leva.tui.widgets import DEFAULT_DURATION, ResultList
+from leva.tui.widgets import DEFAULT_DURATION, CardView, ResultList
 
 DEFAULT_DEBOUNCE: Final = 0.03
 RECENT_LIMIT: Final = 10
@@ -130,6 +130,8 @@ class SearchScreen(LevaScreen):
         self._timer: Timer | None = None
         self._searched = ""
         self._recent: tuple[SearchResult, ...] = ()
+        self._current_view: _View = "home"
+        self._previewed: int | None = None
 
     def compose_body(self) -> ComposeResult:
         with Container(id="columns"):
@@ -140,9 +142,13 @@ class SearchScreen(LevaScreen):
                 yield _boxed(ResultList(id="results"), "Results")
                 yield _boxed(Static(id="nomatch", markup=False), "Results  0")
                 yield _boxed(ResultList(show_via=False, id="recent"), "Recent")
-            with Vertical(id="right"), _boxed(Vertical(id="start"), "Start here"):
-                yield OptionList(*TRY_QUERIES, id="try")
-                yield Static(_legend_text(), id="legend", markup=False)
+            with Vertical(id="right"):
+                preview = CardView(breadcrumb=False, id="preview")
+                preview.display = False
+                yield preview
+                with _boxed(Vertical(id="start"), "Start here"):
+                    yield OptionList(*TRY_QUERIES, id="try")
+                    yield Static(_legend_text(), id="legend", markup=False)
 
     def on_mount(self) -> None:
         self._apply_layout()
@@ -222,6 +228,10 @@ class SearchScreen(LevaScreen):
         event.stop()
         self._open(event.result)
 
+    @on(ResultList.Moved, "#results")
+    def _result_moved(self, _event: ResultList.Moved) -> None:
+        self._refresh_preview()
+
     @on(OptionList.OptionSelected, "#try")
     def _try_selected(self, event: OptionList.OptionSelected) -> None:
         event.stop()
@@ -239,6 +249,7 @@ class SearchScreen(LevaScreen):
 
     def _apply_layout(self) -> None:
         self.set_class(is_wide(self.size.width), "-wide")
+        self._refresh_preview()
 
     def _stop_timer(self) -> None:
         if self._timer is not None:
@@ -273,13 +284,52 @@ class SearchScreen(LevaScreen):
 
     def _show_view(self, view: _View) -> None:
         """Show the widgets of `view` and hide the others; hide `#right` when it is empty."""
+        self._current_view = view
         self._results_list.display = view == "results"
         self.query_one("#nomatch").display = view == "nomatch"
         self.query_one("#recent").display = view == "home" and bool(self._recent)
         self.query_one("#start").display = view == "home"
+        self.set_class(view == "home", "-home")
+        self._refresh_preview()
+
+    def _refresh_preview(self) -> None:
+        """Show the card of the highlighted result in `#preview`, only when it has room (D-028).
+
+        The preview needs the wide layout, the results view and a highlighted result; it never
+        queries the index otherwise and never records history. `#right` hides when empty.
+        """
+        preview = self.query_one("#preview", CardView)
+        result = self._previewable_result()
+        if result is None:
+            self._hide_preview(preview)
+        elif result.entry_id != self._previewed:
+            self._load_preview(preview, result)
         right = self.query_one("#right")
         right.display = any(child.display for child in right.children)
-        self.set_class(view == "home", "-home")
+
+    def _previewable_result(self) -> SearchResult | None:
+        """The highlighted result when the preview may show, else None."""
+        if not self.has_class("-wide") or self._current_view != "results":
+            return None
+        return self._results_list.highlighted_result
+
+    def _load_preview(self, preview: CardView, result: SearchResult) -> None:
+        """Fill the preview with the card of `result`; a library failure hides it."""
+        try:
+            card = self._library.card(result.entry_id)
+        except LevaError as exc:
+            self.status.report(exc)
+            card = None
+        if card is None:
+            self._hide_preview(preview)
+            return
+        preview.show(card)
+        preview.display = True
+        self._previewed = result.entry_id
+
+    def _hide_preview(self, preview: CardView) -> None:
+        preview.display = False
+        self._previewed = None
 
     def _open(self, result: SearchResult) -> None:
         """Ask the app to show the card of `result`; remember the result in Recent."""
