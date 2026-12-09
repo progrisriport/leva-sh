@@ -57,6 +57,11 @@ StatusLine { height: 1; padding: 0 1; background: ansi_default; color: #7A7A7A;
 
 FooterBar { height: 2; background: ansi_default; color: #7A7A7A; }
 
+/* Ingest screen (T-8.9): progress box with the phase lines, the error and the note. */
+IngestScreen #ingest-box { height: auto; padding: 0 1; }
+IngestScreen #ingest-progress, IngestScreen #ingest-error { height: auto; }
+IngestScreen #ingest-note { height: auto; margin-top: 1; }
+
 /* Search screen: one column below 100 columns, two (`-wide`) from 100. `-home` is set while the
    home state (Recent + Start here) is shown, so the stacked panes sit at the top. */
 SearchScreen #columns { height: 1fr; layout: vertical; background: ansi_default; }

@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
-from typing import ClassVar, Literal, NamedTuple
+from typing import ClassVar, Final, Literal, NamedTuple
 
 from textual import events
 from textual.app import App
 from textual.binding import Binding, BindingType
 
 from leva.clipboard import Clipboard
-from leva.ingest import IndexBuilder
+from leva.ingest import BuildReport
 from leva.library import Card, Library
 from leva.model import LevaError
 from leva.paths import LevaPaths
@@ -21,10 +21,12 @@ from leva.tui.screens import (
     CardScreen,
     ErrorScreen,
     HelpScreen,
+    IngestScreen,
     LevaScreen,
     NarrowScreen,
     SearchScreen,
 )
+from leva.tui.screens.ingest import PROGRESS_INTERVAL, Builder
 from leva.tui.screens.narrow import too_small
 from leva.tui.screens.search import DEFAULT_DEBOUNCE
 from leva.tui.theme import STYLESHEET, THEME, THEME_NAME
@@ -32,6 +34,14 @@ from leva.tui.widgets import DEFAULT_DURATION, StatusLine
 
 INDEX_MISSING = "index missing"
 REBUILD_HINT = "run leva --rebuild"
+SYSTEM_CHANGED_HINT: Final = "system changed: press r twice to rebuild"
+
+_DISABLED_WHILE_BUILDING: Final = frozenset({"focus_search", "help", "rebuild"})
+
+
+def built_message(report: BuildReport) -> str:
+    """The status line shown once a build finished."""
+    return f"index built: {report.entries} entries"
 
 
 class StartTarget(NamedTuple):
@@ -67,7 +77,7 @@ class LevaApp(App[int]):
         self,
         open_library: Callable[[], Library],
         clipboard: Clipboard,
-        builder: IndexBuilder | None,
+        builder: Builder | None,
         start: StartTarget,
         paths: LevaPaths,
         needs_build: bool,
@@ -75,19 +85,25 @@ class LevaApp(App[int]):
         debounce: float = DEFAULT_DEBOUNCE,
         status_duration: float = DEFAULT_DURATION,
         clock: Callable[[], float] = time.monotonic,
+        system_changed: bool = False,
+        progress_interval: float = PROGRESS_INTERVAL,
     ) -> None:
         """Create the app.
 
         Args:
             open_library: Opens the library; called on mount, never when `needs_build` is set.
             clipboard: Where examples are copied.
-            builder: Builds the index; unused until the in-app build exists (T-8.9).
+            builder: Builds the index in the app (first run, `r r`); None when the app cannot
+                build and only reports it.
             start: Where to start.
             paths: Locations of data, config and logs.
             needs_build: The index is missing or outdated and cannot be used.
             debounce: Seconds the search waits after the last keystroke; 0 searches at once.
             status_duration: Seconds a status message stays; 0 disables the auto-clear.
             clock: Source of the current time in seconds, for the rebuild double press.
+            system_changed: The system changed since the index was built (the CLI computes it);
+                the home then hints at `r r`. The app never computes staleness itself.
+            progress_interval: Seconds between two progress refreshes of the ingest screen.
         """
         super().__init__()
         self.register_theme(THEME)
@@ -100,6 +116,8 @@ class LevaApp(App[int]):
         self._needs_build = needs_build
         self._debounce = debounce
         self._status_duration = status_duration
+        self._system_changed = system_changed
+        self._progress_interval = progress_interval
         self._rebuild_press = DoublePress(clock=clock)
         self._library: Library | None = None
         self._home: SearchScreen | None = None
@@ -113,11 +131,10 @@ class LevaApp(App[int]):
 
     async def on_mount(self) -> None:
         if self._needs_build:
-            await self.push_screen(
-                ErrorScreen(INDEX_MISSING, REBUILD_HINT, status_duration=self._status_duration)
-            )
+            await self._show_missing_index()
         else:
             await self._open_and_route()
+            self._hint_system_changed()
         self._routed = True
         await self._sync_narrow(self.size.width, self.size.height)
 
@@ -155,20 +172,93 @@ class LevaApp(App[int]):
             await self.push_screen(HelpScreen(status_duration=self._status_duration))
 
     def action_quit_app(self) -> None:
+        for screen in self.screen_stack:
+            if isinstance(screen, IngestScreen):
+                screen.cancel()
         self.exit(0)
 
-    def action_rebuild(self) -> None:
-        """Ask for a second press to rebuild (D-013); the build itself comes with T-8.9."""
+    async def action_rebuild(self) -> None:
+        """Ask for a second press to rebuild (D-013), then run the build in the ingest screen."""
+        if self._narrow_on_top():
+            return
         status = self._current_status()
         if self._rebuild_press.press():
-            self._start_build(status)
+            await self._start_build(status)
         elif status is not None:
             status.hint("press r again to rebuild")
 
-    def _start_build(self, status: StatusLine | None) -> None:
-        """Report that the TUI cannot build yet; T-8.9 replaces this with the ingest screen."""
-        if status is not None:
-            status.error(f"rebuild unavailable: {REBUILD_HINT}")
+    def check_action(
+        self,
+        action: str,
+        parameters: tuple[object, ...],  # noqa: ARG002 - signature fixed by Textual
+    ) -> bool | None:
+        """Disable the keys that would leave a running build (`/`, `?`, `r`)."""
+        return not (action in _DISABLED_WHILE_BUILDING and self._ingest_running())
+
+    async def on_ingest_screen_finished(self, message: IngestScreen.Finished) -> None:
+        message.stop()
+        await self._reroute(message.report)
+
+    async def _show_missing_index(self) -> None:
+        """Build the index in the app, or say that it cannot be built here."""
+        if self._builder is not None:
+            await self._push_ingest(self._builder, first_run=True)
+        else:
+            await self.push_screen(
+                ErrorScreen(INDEX_MISSING, REBUILD_HINT, status_duration=self._status_duration)
+            )
+
+    def _hint_system_changed(self) -> None:
+        if self._system_changed and self._builder is not None and self._home is not None:
+            self._home.status.hint(SYSTEM_CHANGED_HINT)
+
+    async def _start_build(self, status: StatusLine | None) -> None:
+        """Push the ingest screen; a failed one on top is replaced (retry)."""
+        if self._builder is None:
+            if status is not None:
+                status.error(f"rebuild unavailable: {REBUILD_HINT}")
+            return
+        if isinstance(self.screen, IngestScreen):
+            await self.pop_screen()
+        await self._push_ingest(self._builder, first_run=self._library is None)
+
+    async def _push_ingest(self, builder: Builder, *, first_run: bool) -> None:
+        # The screen keeps its own monotonic clock: `self._clock` drives the `r r` press and is a
+        # frozen fake in tests.
+        await self.push_screen(
+            IngestScreen(
+                builder,
+                self.paths.index_db,
+                first_run=first_run,
+                interval=self._progress_interval,
+                status_duration=self._status_duration,
+            )
+        )
+
+    async def _reroute(self, report: BuildReport) -> None:
+        """Open the new index and start again from the start target with a fresh history."""
+        self._routed = False
+        self._forget_routes()
+        while len(self.screen_stack) > 1:
+            await self.pop_screen()
+        self._needs_build = False
+        await self._open_and_route()
+        if self._home is not None:
+            self._home.status.success(built_message(report))
+        self._routed = True
+        await self._sync_narrow(self.size.width, self.size.height)
+
+    def _forget_routes(self) -> None:
+        """Drop the size guard, the home and the old library before the screens are rebuilt."""
+        self._narrow = None
+        self._home = None
+        if self._library is not None:
+            self._library.close()
+            self._library = None
+
+    def _ingest_running(self) -> bool:
+        screen = self.screen
+        return isinstance(screen, IngestScreen) and screen.running
 
     async def _open_and_route(self) -> None:
         """Open the library and show the screens for the start target."""

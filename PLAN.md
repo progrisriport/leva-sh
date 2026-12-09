@@ -806,7 +806,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
   - Add your keys to `screens.help.KEY_GROUPS` (D-066).
 - Accept: `uv run pytest tests/tui/test_manual_view.py -q`; `make check`.
 
-- [ ] T-8.9 IngestScreen and rebuild flow
+- [x] T-8.9 IngestScreen and rebuild flow
 - Files: `src/leva/tui/screens/ingest.py`, `tests/tui/test_ingest_screen.py`.
 - Refs: FR-1, FR-16, US-8; DITS §13–14; D-013, D-020.
 - Steps:
@@ -862,6 +862,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
   - Wire paths, config, sources, renderer, extractors, providers, probes and IndexBuilder.
     - Builder facts (D-056): `IndexBuilder(executables=ExecutableScanner(bin dirs), man=ManPageLocator(man dirs, config.sections), renderer=MandocRenderer(), providers=(CuratedYamlProvider(default_root()), TldrSnapshotProvider(default_root())), system=SystemInfo.detect(), config_digest=config.digest(), clock=<aware now>, leva_version=leva.__version__, content_root=default_root())`; `build(target, progress, *, cancel=None)` raises `IngestError` (lock busy, cannot write, too many unreadable pages, `build cancelled`) or `ContentError`; `KeyboardInterrupt` propagates after clean-up. A busy lock has `message == leva.ingest.BUSY` (D-056 amendment): with an existing index, use it instead of failing (TEST-STRATEGY §3).
   - Staleness: MISSING/VERSION_CHANGED → `needs_build`.
+    - LevaApp facts (D-068): pass the real builder and `system_changed=(staleness is Staleness.SYSTEM_CHANGED)`; `needs_build` with a builder runs the in-app IngestScreen, so the TUI launch does not build before the app starts.
   - `open_library` factory.
   - Headless `--rebuild` with line progress on stderr; Ctrl-C → 130.
   - Smoke: `leva ls` opens the card (Pilot with the wired app on a fixture tree).
