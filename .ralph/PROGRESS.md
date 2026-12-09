@@ -460,3 +460,11 @@
 - For T-9.x: `about_text(version, meta, stats).plain` is ready for `leva --about`; the attribution collapses whitespace into one paragraph.
 - Reviewer tidy: snapshot test `size` parameters typed `tuple[int, int]`; ticked PLAN and wrote this entry (the executor left both undone).
 - `make check` green (2375 passed, 258 deselected; tui coverage 98.8%); `pytest tests/tui` green on a second run (304 passed, 22 snapshots).
+
+## 2026-12-09T03:51:22Z T-9.1 `leva.cli`: arguments, exit codes, logging — DONE
+- `leva.cli` exports `main(argv=None, *, runtime=None)` and `Runtime(env, home, stdout, stderr, interactive, run_app, clipboard)`; private `_args` (`Invocation`, `Action`, `parse_args`), `_logging` (`log_to_file`, `LOG_FILE_NAME`, `MAX_LOG_BYTES`, `LOG_BACKUPS`), `_runtime` (`run_app`, `AppRunner`), `_wiring` (`open_library`, `start_target`, `create_app`), `_main` (`NOT_INTERACTIVE`, `EXIT_*`). `about_text` re-exported from `leva.tui`; `[project.scripts] leva = "leva.cli:main"`. D-071; R10 lines under T-9.2 and T-9.3.
+- Grammar is staged: only `[query...]`, `--about`, `--version`, `--help`; `REMAINDER` query, so options count only before the first query word; a leading `--` is dropped.
+- For T-9.2: add `"rebuild"` to `Action` and `--rebuild` to the mutually exclusive group (`_invocation` currently derives the flag name from `about`/`version`: generalise it); `create_app` gains the builder and staleness; append `make_builder` to `Runtime` after `clipboard`. `_wiring` imports `Runtime` only under `TYPE_CHECKING`.
+- For T-9.3: `doctor` runs inside `log_to_file` like `about`; `_dispatch` resolves paths for every non-version action, so keep the TTY check limited to `tui`.
+- Reviewer fix: the `leva.cli` error log line now carries the traceback with the chained cause (`exc_info=True`, DITS §0 "details") and omits the hint when unset (was `(hint: None)`); tests assert both. Reviewer also ticked PLAN and wrote this entry (the executor left both undone).
+- Manual: `uv run leva --help` (exit 0) and `uv run leva --version` checked; the `LEVA_HOME=$(mktemp -d)` `--about`/TTY runs were denied in Bash, covered by unit tests 12 and 15.

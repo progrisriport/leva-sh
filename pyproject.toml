@@ -39,6 +39,9 @@ dependencies = [
 [project.urls]
 Repository = "https://github.com/progrisriport/leva-sh"
 
+[project.scripts]
+leva = "leva.cli:main"
+
 [dependency-groups]
 dev = [
     # Capped below 9: pytest-textual-snapshot pins syrupy==4.8.0, which requires pytest<9.

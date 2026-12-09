@@ -845,7 +845,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
 
 ### Phase 9 — CLI and doctor
 
-- [ ] T-9.1 `leva.cli`: arguments, exit codes, logging
+- [x] T-9.1 `leva.cli`: arguments, exit codes, logging
 - Files: `src/leva/cli/{__init__.py,_args.py,_logging.py}`, `pyproject.toml` (`[project.scripts] leva = "leva.cli:main"`), `tests/unit/test_cli_args.py`.
 - Refs: DITS §0 (exit codes), §15; D-014.
 - Steps:
@@ -861,6 +861,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
 - Steps:
   - Wire paths, config, sources, renderer, extractors, providers, probes and IndexBuilder.
     - Builder facts (D-056): `IndexBuilder(executables=ExecutableScanner(bin dirs), man=ManPageLocator(man dirs, config.sections), renderer=MandocRenderer(), providers=(CuratedYamlProvider(default_root()), TldrSnapshotProvider(default_root())), system=SystemInfo.detect(), config_digest=config.digest(), clock=<aware now>, leva_version=leva.__version__, content_root=default_root())`; `build(target, progress, *, cancel=None)` raises `IngestError` (lock busy, cannot write, too many unreadable pages, `build cancelled`) or `ContentError`; `KeyboardInterrupt` propagates after clean-up. A busy lock has `message == leva.ingest.BUSY` (D-056 amendment): with an existing index, use it instead of failing (TEST-STRATEGY §3).
+  - CLI facts (D-071): `_args.py` gains `--rebuild` (in the `--about`/`--version` group, no query); `create_app(start, paths, runtime)` in `_wiring.py` gains the builder and the staleness; `Runtime` gains a `make_builder` field with a default.
   - Staleness: MISSING/VERSION_CHANGED → `needs_build`.
     - LevaApp facts (D-068): pass the real builder and `system_changed=(staleness is Staleness.SYSTEM_CHANGED)`; `needs_build` with a builder runs the in-app IngestScreen, so the TUI launch does not build before the app starts.
   - `open_library` factory.
@@ -873,6 +874,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
 - Refs: FR-20; DITS §15; D-015.
 - Steps:
   - Checks: Python, SQLite/FTS5, mandoc, manpath, pbcopy, content loads (both `CuratedYamlProvider(default_root()).load()` and `TldrSnapshotProvider(default_root()).load()` drain without `ContentError`), index present/fresh/counts, versions. Counts come from `Repository.stats()` (`IndexStats(entries, man_pages, builtins, curated, examples, subcommands)`) and the versions from `Repository.meta()`; `open_readonly` raises `IndexUnavailableError` (hint `run leva --rebuild`) for a missing, unreadable or other-schema index.
+  - CLI facts (D-071): `_args.py` gains `doctor [--offline]` (first word `doctor`); `leva -- doctor` stays a query; the doctor runs inside `log_to_file` and needs no TTY.
   - Plain text, one check per line `ok|warn|fail name: detail`; exit 0 if no fail.
   - `--offline` per D-015.
 - Accept: `uv run pytest -m integration tests/integration/test_doctor.py -q`; `LEVA_HOME=$(mktemp -d) uv run leva doctor --offline` exits 0; `make check`.

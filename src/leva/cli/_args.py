@@ -1,0 +1,109 @@
+"""Parse the command line into an `Invocation` without touching the process streams."""
+
+from __future__ import annotations
+
+import argparse
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Literal, NoReturn, TextIO, TypeAlias
+
+if TYPE_CHECKING:
+    from _typeshed import SupportsWrite
+
+Action: TypeAlias = Literal["tui", "about", "version"]
+
+_DESCRIPTION = "A terminal encyclopedia of shell commands."
+
+
+@dataclass(frozen=True, slots=True)
+class Invocation:
+    """What the command line asks for.
+
+    Attributes:
+        action: What to run.
+        query: For "tui", the query words joined by one space ("" when none).
+    """
+
+    action: Action
+    query: str = ""
+
+
+class _ParserExitError(Exception):
+    """Raised by the parser instead of `SystemExit`; carries the exit status."""
+
+    def __init__(self, status: int) -> None:
+        super().__init__(status)
+        self.status = status
+
+
+class _Parser(argparse.ArgumentParser):
+    """`ArgumentParser` that writes only to the streams it was given and never exits."""
+
+    def __init__(self, stdout: TextIO, stderr: TextIO) -> None:
+        super().__init__(prog="leva", description=_DESCRIPTION)
+        self._stdout = stdout
+        self._stderr = stderr
+
+    def print_help(self, file: SupportsWrite[str] | None = None) -> None:
+        super().print_help(self._stdout if file is None else file)
+
+    def print_usage(self, file: SupportsWrite[str] | None = None) -> None:
+        super().print_usage(self._stdout if file is None else file)
+
+    def error(self, message: str) -> NoReturn:
+        self.print_usage(self._stderr)
+        self.exit(2, f"{self.prog}: error: {message}\n")
+
+    def exit(self, status: int = 0, message: str | None = None) -> NoReturn:
+        if message:
+            self._stderr.write(message)
+        raise _ParserExitError(status)
+
+
+def _build_parser(stdout: TextIO, stderr: TextIO) -> _Parser:
+    parser = _Parser(stdout, stderr)
+    parser.add_argument("query", nargs=argparse.REMAINDER, help="words to search for or open")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
+        "--about",
+        action="store_true",
+        help="show version, index facts, licences and attribution",
+    )
+    group.add_argument("--version", action="store_true", help="show the leva and content versions")
+    return parser
+
+
+def _query_words(words: list[str]) -> list[str]:
+    """Drop a leading `--` that some Python versions leave in the remainder."""
+    return words[1:] if words[:1] == ["--"] else words
+
+
+def _invocation(parser: _Parser, namespace: argparse.Namespace) -> Invocation:
+    words = _query_words(namespace.query)
+    if not (namespace.about or namespace.version):
+        return Invocation("tui", " ".join(words))
+    if words:
+        parser.error(f"--{'about' if namespace.about else 'version'} takes no query")
+    return Invocation("about" if namespace.about else "version")
+
+
+def parse_args(argv: Sequence[str], *, stdout: TextIO, stderr: TextIO) -> Invocation | int:
+    """Parse `argv` (without the program name).
+
+    Options are recognised only before the first query word, so `leva ls -la` is the query
+    `ls -la`. Never raises `SystemExit` and never writes to `sys.stdout` or `sys.stderr`.
+
+    Args:
+        argv: The arguments after the program name.
+        stdout: Where `--help` is printed.
+        stderr: Where the usage and the error of a usage error are printed.
+
+    Returns:
+        The invocation, or the exit status argparse asked for: 0 after `--help`, 2 after a
+        usage error.
+    """
+    parser = _build_parser(stdout, stderr)
+    try:
+        return _invocation(parser, parser.parse_args(list(argv)))
+    except _ParserExitError as exc:
+        return exc.status
