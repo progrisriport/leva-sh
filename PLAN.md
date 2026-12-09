@@ -780,7 +780,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
   - Library facts (D-051): `Library.card(entry_id)` builds the preview without touching history; `open_result(entry_id)` opens from Results and resets history (D-028); `open(name)`/`open_subcommand(card, sub)` grow it; `back()`/`forward()` return `None` at the ends; the breadcrumb is `search` + `' '.join(c.breadcrumb)` of each card in `trail()`; the lead line is `Card.summary`.
 - Accept: `uv run pytest tests/tui/test_card_screen.py -q`; `make check`.
 
-- [ ] T-8.6 Examples tab and copy
+- [x] T-8.6 Examples tab and copy
 - Files: `src/leva/tui/widgets/example_list.py`, `tests/tui/test_examples_copy.py`.
 - Refs: ARCHITECTURE §3.3; FR-12, FR-7; DITS §14; UX.md §3.2–3.3; D-030
 - Steps:

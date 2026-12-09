@@ -5,6 +5,7 @@ from __future__ import annotations
 from textual.message import Message
 
 from leva.library import Card
+from leva.model import Example
 
 
 class OpenCard(Message):
@@ -13,3 +14,11 @@ class OpenCard(Message):
     def __init__(self, card: Card) -> None:
         super().__init__()
         self.card = card
+
+
+class CopyRequested(Message):
+    """Ask the screen to copy `example` (None: nothing is selected)."""
+
+    def __init__(self, example: Example | None) -> None:
+        super().__init__()
+        self.example = example

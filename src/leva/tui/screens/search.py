@@ -13,10 +13,12 @@ from textual.timer import Timer
 from textual.widget import Widget
 from textual.widgets import Input, OptionList, Static
 
+from leva.clipboard import Clipboard
 from leva.library import Library, SearchResult
 from leva.model import LevaError
+from leva.tui._copy import copy_example
 from leva.tui.layout import is_wide
-from leva.tui.messages import OpenCard
+from leva.tui.messages import CopyRequested, OpenCard
 from leva.tui.screens.base import LevaScreen
 from leva.tui.theme import STYLE_SECONDARY
 from leva.tui.widgets import DEFAULT_DURATION, CardView, ResultList
@@ -100,6 +102,7 @@ class SearchScreen(LevaScreen):
     def __init__(
         self,
         library: Library,
+        clipboard: Clipboard,
         *,
         query: str = "",
         debounce: float = DEFAULT_DEBOUNCE,
@@ -110,6 +113,7 @@ class SearchScreen(LevaScreen):
 
         Args:
             library: Source of results and cards.
+            clipboard: Where `c` in the preview copies the selected example.
             query: Text to search on mount (without debounce); empty shows the home state.
             debounce: Seconds to wait after the last keystroke before searching; 0 searches at once.
             limit: Maximum number of results.
@@ -124,6 +128,7 @@ class SearchScreen(LevaScreen):
             raise ValueError(f"limit must be >= 1, got {limit}")
         super().__init__(status_duration=status_duration)
         self._library = library
+        self._clipboard = clipboard
         self._initial_query = query
         self._debounce = debounce
         self._limit = limit
@@ -185,7 +190,10 @@ class SearchScreen(LevaScreen):
         action: str,
         parameters: tuple[object, ...],  # noqa: ARG002 - signature fixed by Textual
     ) -> bool | None:
-        """Disable movement and Enter of the screen while the "Start here" list has the focus."""
+        """Disable movement and Enter of the screen while another list has the focus.
+
+        That list is "Start here" or an example list of the preview; both use the keys themselves.
+        """
         if action in _LIST_ACTIONS:
             focused = self.focused
             return not (isinstance(focused, OptionList) and not isinstance(focused, ResultList))
@@ -222,6 +230,10 @@ class SearchScreen(LevaScreen):
             self._search_current()
         else:
             self._timer = self.set_timer(self._debounce, self._search_current)
+
+    def on_copy_requested(self, message: CopyRequested) -> None:
+        message.stop()
+        copy_example(self._clipboard, self.status, message.example)
 
     @on(ResultList.Opened)
     def _result_opened(self, event: ResultList.Opened) -> None:

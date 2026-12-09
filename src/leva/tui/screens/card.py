@@ -8,7 +8,10 @@ from textual import on
 from textual.app import ComposeResult
 from textual.binding import Binding, BindingType
 
+from leva.clipboard import Clipboard
 from leva.library import Card, Library
+from leva.tui._copy import copy_example
+from leva.tui.messages import CopyRequested
 from leva.tui.screens.base import LevaScreen
 from leva.tui.widgets import DEFAULT_DURATION, CardView, Crumb
 
@@ -26,18 +29,25 @@ class CardScreen(LevaScreen):
     ]
 
     def __init__(
-        self, library: Library, card: Card, *, status_duration: float = DEFAULT_DURATION
+        self,
+        library: Library,
+        card: Card,
+        clipboard: Clipboard,
+        *,
+        status_duration: float = DEFAULT_DURATION,
     ) -> None:
         """Create the screen.
 
         Args:
             library: Source of the history; the screen never queries the index itself.
             card: The card to show first; it should be the current card of the history.
+            clipboard: Where `c`, Enter or a click on an example copies it.
             status_duration: Seconds a status message stays; 0 disables the auto-clear.
         """
         super().__init__(status_duration=status_duration)
         self._library = library
         self._card = card
+        self._clipboard = clipboard
 
     def compose_body(self) -> ComposeResult:
         yield CardView(id="card")
@@ -45,7 +55,11 @@ class CardScreen(LevaScreen):
     def on_mount(self) -> None:
         view = self._view
         view.show(self._card, self._library.trail())
-        view.focus()
+        view.focus_content()
+
+    def on_copy_requested(self, message: CopyRequested) -> None:
+        message.stop()
+        copy_example(self._clipboard, self.status, message.example)
 
     @property
     def card(self) -> Card:

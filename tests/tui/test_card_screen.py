@@ -10,6 +10,7 @@ from textual.app import ComposeResult
 from textual.content import Content
 from textual.widgets import Static, Tab, TabbedContent, Tabs
 
+from leva.clipboard import FakeClipboard
 from leva.library import Card, Library
 from leva.model import Entry, Kind, Note, Origin
 from leva.tui.screens import CardScreen, LevaScreen, SearchScreen
@@ -37,7 +38,7 @@ def opened(library: Library, name: str) -> Card:
 
 
 def card_app(library: Library, card: Card) -> HostApp:
-    return HostApp(lambda: CardScreen(library, card, status_duration=0))
+    return HostApp(lambda: CardScreen(library, card, FakeClipboard(), status_duration=0))
 
 
 def view_of(app: HostApp) -> CardView:
@@ -441,21 +442,23 @@ async def test_footer_lists_back_tabs_and_manual(library: Library) -> None:
         assert "m manual" in keys
 
 
-async def test_card_screen_exposes_its_current_card_and_focuses_the_view(library: Library) -> None:
+async def test_card_screen_exposes_its_current_card_and_focuses_the_example_list(
+    library: Library,
+) -> None:
     card = opened(library, "tar")
     app = card_app(library, card)
     async with app.run_test(size=MEDIUM) as pilot:
         await pilot.pause()
 
         assert cast(CardScreen, app.screen).card is card
-        assert app.focused is view_of(app)
+        assert app.focused is app.screen.query_one("#overview-examples")
 
 
 # --- preview in the search screen -------------------------------------------------------------
 
 
 def search_app(library: Library) -> HostApp:
-    return HostApp(lambda: SearchScreen(library, debounce=0, status_duration=0))
+    return HostApp(lambda: SearchScreen(library, FakeClipboard(), debounce=0, status_duration=0))
 
 
 def preview_of(app: HostApp) -> CardView:

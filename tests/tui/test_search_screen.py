@@ -10,6 +10,7 @@ from rich.text import Text
 from textual.app import ComposeResult
 from textual.widgets import Input, OptionList, Static
 
+from leva.clipboard import FakeClipboard
 from leva.library import Library, SearchResult
 from leva.model import Kind, Origin
 from leva.tui import layout, theme
@@ -62,7 +63,7 @@ class StubTimer:
 def make_app(library: Library, **options: Any) -> HostApp:
     options.setdefault("debounce", 0)
     options.setdefault("status_duration", 0)
-    return HostApp(lambda: SearchScreen(library, **options))
+    return HostApp(lambda: SearchScreen(library, FakeClipboard(), **options))
 
 
 def screen_of(app: HostApp) -> SearchScreen:
@@ -465,7 +466,7 @@ async def test_a_library_error_is_reported_and_never_crashes(library: Library) -
 async def test_debounce_waits_for_the_timer_and_stops_the_previous_one(
     library: Library, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    screen = SearchScreen(library, debounce=0.03, status_duration=0)
+    screen = SearchScreen(library, FakeClipboard(), debounce=0.03, status_duration=0)
     original = screen.set_timer
     recorded: list[tuple[float, Callable[[], None]]] = []
     stubs: list[StubTimer] = []
@@ -511,7 +512,7 @@ def test_default_debounce_is_thirty_milliseconds() -> None:
 @pytest.mark.parametrize("options", [{"debounce": -1}, {"limit": 0}])
 def test_constructor_rejects_invalid_numbers(library: Library, options: dict[str, Any]) -> None:
     with pytest.raises(ValueError, match="must be"):
-        SearchScreen(library, **options)
+        SearchScreen(library, FakeClipboard(), **options)
 
 
 class ListScreen(LevaScreen):

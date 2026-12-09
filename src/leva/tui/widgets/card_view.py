@@ -7,7 +7,7 @@ from types import MappingProxyType
 from typing import ClassVar, Final
 
 from rich.text import Text
-from textual import events
+from textual import events, on
 from textual.app import ComposeResult
 from textual.binding import Binding, BindingType
 from textual.containers import Horizontal, Vertical, VerticalScroll
@@ -16,8 +16,10 @@ from textual.message import Message
 from textual.widgets import Static, TabbedContent, TabPane
 
 from leva.library import Card
-from leva.model import Note
+from leva.model import Example, Note
+from leva.tui.messages import CopyRequested
 from leva.tui.theme import STYLE_SECONDARY
+from leva.tui.widgets.example_list import ExampleList
 
 TAB_IDS: Final = ("overview", "examples", "subcommands", "related", "manual")
 TAB_TITLES: Final = ("1 Overview", "2 Examples", "3 Subcommands", "4 Related", "5 Manual")
@@ -32,12 +34,17 @@ NOTE_LABELS: Final[Mapping[str, str]] = MappingProxyType(
 )
 NO_CURATED_CARD: Final = "No curated card yet. See Manual (5)."
 NO_SUMMARY: Final = "no summary"
+NO_EXAMPLES: Final = "No examples for this command."
 CRUMB_SEPARATOR: Final = " › "  # noqa: RUF001 - the breadcrumb glyph of UX.md §3.2
 
 _ROOT_LABEL: Final = "search"
 _CURATED_BADGE: Final = "[curated]"
 _SEPARATOR: Final = " · "
 _MUTED: Final = "muted"
+_TAB_LISTS: Final[Mapping[str, str]] = MappingProxyType(
+    {"overview": "#overview-examples", "examples": "#examples-list"}
+)
+_OVERVIEW_EXAMPLES: Final = 3
 
 
 def is_own_card(card: Card) -> bool:
@@ -125,8 +132,9 @@ class Crumb(Static):
 class CardView(Vertical):
     """A card: box title, breadcrumb, lead line and the five tabs.
 
-    It only renders the `Card` it is given and never queries the index. The Examples,
-    Subcommands, Related and Manual panes are empty here; later tasks fill them.
+    It only renders the `Card` it is given and never queries the index. The Subcommands,
+    Related and Manual panes are empty here; later tasks fill them. `c` asks the screen to copy
+    the selected example (`CopyRequested`); the view never touches the clipboard itself.
     """
 
     can_focus = True
@@ -140,6 +148,7 @@ class CardView(Vertical):
         Binding("h,left", "previous_tab", "Previous tab", show=False),
         Binding("l,right", "next_tab", "Next tab", show=False),
         Binding("m", "show_tab('manual')", "manual"),
+        Binding("c", "copy_example", "copy"),
     ]
 
     def __init__(
@@ -166,10 +175,14 @@ class CardView(Vertical):
                 with TabPane(title, id=tab):
                     if tab == "overview":
                         yield from self._compose_overview()
+                    elif tab == "examples":
+                        yield ExampleList(id="examples-list")
+                        yield Static(NO_EXAMPLES, id="no-examples", classes=_MUTED, markup=False)
 
     def _compose_overview(self) -> ComposeResult:
         with VerticalScroll(id="overview-body"):
             yield Static(id="explain", markup=False)
+            yield ExampleList(limit=_OVERVIEW_EXAMPLES, id="overview-examples")
             yield Static(id="notes", markup=False)
             yield Static(id="facts", classes=_MUTED, markup=False)
             yield Static(id="related-line", classes=_MUTED, markup=False)
@@ -183,6 +196,17 @@ class CardView(Vertical):
     def active_tab(self) -> str:
         """The id of the active tab, one of `TAB_IDS`."""
         return self.query_one(TabbedContent).active
+
+    @property
+    def selected_example(self) -> Example | None:
+        """The selected example of the active tab's list; None on other tabs or without examples."""
+        shown = self._active_list()
+        return None if shown is None else shown.selected
+
+    def focus_content(self) -> None:
+        """Focus the example list of the active tab, or the view itself when it has none."""
+        shown = self._active_list()
+        (shown if shown is not None and shown.examples else self).focus()
 
     def select_tab(self, tab: str) -> None:
         """Make `tab` the active tab.
@@ -203,10 +227,32 @@ class CardView(Vertical):
         self._show_crumbs(trail)
         self._show_lead(card)
         self._show_overview(card)
+        self._show_examples(card)
+        owned = self._owns_focus()
         self.select_tab("overview")
+        if owned:
+            self.call_after_refresh(self.focus_content)
 
     def action_show_tab(self, tab: str) -> None:
         self.select_tab(tab)
+
+    def action_copy_example(self) -> None:
+        self.post_message(CopyRequested(self.selected_example))
+
+    @on(TabbedContent.TabActivated)
+    def _tab_activated(self) -> None:
+        """Move the focus to the list of the new tab, unless it sits elsewhere (the search box)."""
+        if self._owns_focus():
+            self.call_after_refresh(self.focus_content)
+
+    def _owns_focus(self) -> bool:
+        """Whether the focus is in this view: only then may the view move it."""
+        focused = self.screen.focused
+        return focused is not None and (focused is self or self in focused.ancestors)
+
+    def _active_list(self) -> ExampleList | None:
+        selector = _TAB_LISTS.get(self.active_tab)
+        return None if selector is None else self.query_one(selector, ExampleList)
 
     def action_next_tab(self) -> None:
         self._move_tab(1)
@@ -250,3 +296,12 @@ class CardView(Vertical):
         related = self.query_one("#related-line", Static)
         related.update("Related: " + _SEPARATOR.join(card.related))
         related.display = bool(card.related)
+
+    def _show_examples(self, card: Card) -> None:
+        """Fill the top-3 block and the Examples tab; show the empty text when there are none."""
+        has_examples = bool(card.examples)
+        for selector in _TAB_LISTS.values():
+            shown = self.query_one(selector, ExampleList)
+            shown.show(card.examples)
+            shown.display = has_examples
+        self.query_one("#no-examples").display = not has_examples

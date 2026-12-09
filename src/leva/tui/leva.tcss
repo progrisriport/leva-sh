@@ -86,3 +86,6 @@ CardView TabPane { height: 1fr; padding: 0; }
 CardView #overview-body { height: 1fr; }
 CardView #explain, CardView #notes, CardView #facts, CardView #related-line {
     height: auto; margin-top: 1; }
+CardView #overview-examples { height: auto; margin-top: 1; }
+CardView #examples-list { height: auto; max-height: 100%; }
+CardView #no-examples { height: auto; margin-top: 1; }

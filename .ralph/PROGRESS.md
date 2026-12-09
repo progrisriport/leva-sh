@@ -410,3 +410,11 @@
 - For T-8.3: route `OpenCard(card)` to `CardScreen(library, card)`; the card must be the current card of `Library.trail()` (an empty trail would make `search` the current, unclickable crumb).
 - Reviewer tidy: dropped `Text(no_wrap=True, overflow="ellipsis")` from note lines (Textual ignores it, but it suggested notes are cropped; every curated note is >70 chars) and added a regression test that a long note wraps fully; the preview error test now asserts the status message.
 - `make check` green (2192 passed, 258 deselected; tui coverage 99.4%).
+
+## 2026-12-09T01:46:07Z T-8.6 Examples tab and copy — DONE
+- `leva.tui.widgets.ExampleList` (`example_prompt`, `TLDR_LABEL`, disabled label option skipped by the cursor, index → example table), `leva.tui.messages.CopyRequested`, `leva.tui._copy` (`copy_example`, `NO_SELECTION`), `CardView.selected_example`/`focus_content`, `c` binding on `CardView`, `NO_EXAMPLES`. D-065.
+- For T-8.3: `CardScreen(library, card, clipboard, *, status_duration=...)` and `SearchScreen(library, clipboard, *, query="", ...)`; pass the clipboard from the composition root. Both screens handle `CopyRequested`.
+- Focus: `CardScreen` mount calls `focus_content()` (Overview list); the T-8.5 test `test_card_screen_exposes_its_current_card_and_focuses_the_view` became `..._focuses_the_example_list` (only the focus assertion changed). `show()` and tab changes move the focus to the tab's list only when the focus is already inside the view.
+- Warning (UX, check by hand in T-8.3/T-8.10): `Tab` from `#results` lands on the preview `CardView` itself; the next `↓` is still the screen's priority binding, so it moves the result and the refreshed preview then pulls the focus into its Overview list; the second `↓` moves examples. Brief-conformant but slightly surprising; revisit after real use.
+- Reviewer tidy: `NO_EXAMPLES` re-exported from `leva.tui.widgets` and used in the test; `SearchScreen.check_action` docstring now names the preview example lists.
+- `make check` green (2220 passed, 258 deselected; tui coverage 99.4%).
