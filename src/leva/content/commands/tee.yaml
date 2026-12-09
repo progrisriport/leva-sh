@@ -1,0 +1,91 @@
+schema: 1
+kind: command
+name: tee
+section: "1"
+summary: Copy standard input to the screen and to one or more files at the same time.
+explain: >-
+  tee sits in the middle of a pipe: whatever arrives on its input is written both to its
+  standard output and to every file you name. That lets you save the output of a command and
+  keep processing it. Without -a each file is overwritten from the start; with -a the text is
+  added at the end. With no file names it simply passes the data along.
+intents:
+  - save command output and still see it
+  - write output to a file and the screen
+  - append output to a file
+  - save a pipeline step to a file
+  - write to two files at once
+  - log output while it is piped on
+tags:
+  - files
+  - pipes
+  - output
+notes:
+  - kind: safety
+    text: >-
+      Without -a, tee empties each named file before it writes, so an existing file is lost.
+      Use -a to add to a log instead of replacing it.
+  - kind: macos
+    text: >-
+      The macOS tee takes only two options, -a to append and -i to ignore the interrupt signal
+      (Ctrl-C), and its output is unbuffered, so lines appear as soon as they arrive.
+examples:
+  - id: tee-basic
+    desc: Print a line and save it to a file
+    cmd: printf 'hello\n' | tee {{file}}
+    danger: overwrites the file if it already exists, the old content is lost
+    verify:
+      mode: exec
+      bind:
+        file: out.txt
+      stdout_regex: '^hello\n$'
+      files_exist:
+        - out.txt
+  - id: tee-append
+    desc: Add a line at the end of a file instead of replacing it
+    cmd: printf 'two\n' | tee -a {{file}} && cat {{file}}
+    verify:
+      mode: exec
+      setup: printf 'one\n' > log.txt
+      bind:
+        file: log.txt
+      stdout_regex: '^two\none\ntwo\n$'
+  - id: tee-two-files
+    desc: Write the same text to two files
+    cmd: printf 'x\n' | tee {{first}} {{second}}
+    danger: overwrites both files if they already exist, the old content is lost
+    verify:
+      mode: exec
+      bind:
+        first: a.txt
+        second: b.txt
+      stdout_regex: '^x\n$'
+      files_exist:
+        - a.txt
+        - b.txt
+  - id: tee-pipeline
+    desc: Save the middle of a pipeline to a file and keep processing it
+    cmd: printf 'b\na\nb\n' | sort | tee {{file}} | uniq
+    danger: overwrites the file if it already exists, the old content is lost
+    verify:
+      mode: exec
+      bind:
+        file: sorted.txt
+      stdout_regex: '^a\nb\n$'
+      files_exist:
+        - sorted.txt
+  - id: tee-count
+    desc: Save a list to a file and count its lines at the same time
+    cmd: printf 'a\nb\n' | tee {{file}} | wc -l
+    danger: overwrites the file if it already exists, the old content is lost
+    verify:
+      mode: exec
+      bind:
+        file: list.txt
+      stdout_regex: '^ *2\n$'
+      files_exist:
+        - list.txt
+related:
+  - cat
+  - xargs
+  - sort
+  - grep

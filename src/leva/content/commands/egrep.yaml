@@ -1,0 +1,111 @@
+schema: 1
+kind: command
+name: egrep
+section: "1"
+summary: Search text with extended regular expressions, with alternation and groups needing no backslashes.
+explain: >-
+  egrep prints the lines of files or piped text that match an extended regular expression. In
+  that syntax the characters | + ? ( ) and { } work as operators on their own, so a pattern such
+  as 'cat|dog' or '^(ab)+$' needs no backslashes. It takes the same options as grep and is
+  documented in the same manual page, where it is listed next to grep, fgrep and rgrep.
+intents:
+  - match one word or another
+  - search with extended regex
+  - grep with alternation
+  - match a repeated pattern
+  - match an optional character
+  - match a number of digits
+  - print only the matching part of a line
+  - grep -E
+tags:
+  - text
+  - search
+  - regex
+notes:
+  - kind: macos
+    text: >-
+      The manual page of egrep is the grep page: its NAME line lists grep, egrep, fgrep and
+      rgrep together, and it says egrep handles extended regular expressions while grep uses
+      basic ones. grep -E selects the same syntax from the grep command.
+  - kind: zsh-bash
+    text: >-
+      Put the pattern in single quotes. The characters | ( ) { } and * are special to the shell,
+      and unquoted they never reach egrep as written.
+examples:
+  - id: egrep-alternation
+    desc: Print the lines that contain either of two words
+    cmd: egrep 'cat|dog' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'cat\nbird\ndog\n' > pets.txt
+      bind:
+        file: pets.txt
+      stdout_regex: '^cat\ndog\n$'
+  - id: egrep-one-or-more
+    desc: Match a letter repeated one or more times
+    cmd: egrep 'ab+c' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'abc\nac\nabbbc\nxyz\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^abc\nabbbc\n$'
+  - id: egrep-optional
+    desc: Match a character that may or may not be there
+    cmd: egrep 'colou?r' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'color\ncolour\ncolr\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^color\ncolour\n$'
+  - id: egrep-repeat-count
+    desc: Match lines made of exactly three digits, a dash and four digits
+    cmd: egrep '^[0-9]{3}-[0-9]{4}$' {{file}}
+    verify:
+      mode: exec
+      setup: printf '555-1234\n55-12345\nabc\n' > numbers.txt
+      bind:
+        file: numbers.txt
+      stdout_regex: '^555-1234\n$'
+  - id: egrep-group
+    desc: Match lines that are one group repeated from start to end
+    cmd: egrep '^(ab)+$' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'abab\naba\nab\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^abab\nab\n$'
+  - id: egrep-ignore-case
+    desc: Match either word regardless of upper or lower case
+    cmd: egrep -i 'error|fail' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'ERROR one\nall ok\nFailed two\n' > app.log
+      bind:
+        file: app.log
+      stdout_regex: '^ERROR one\nFailed two\n$'
+  - id: egrep-only-matching
+    desc: Print only the matching part of each line, one match per line
+    cmd: egrep -o '[0-9]+' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a1 b22\nc333\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^1\n22\n333\n$'
+  - id: egrep-count
+    desc: Count the lines that match either pattern
+    cmd: egrep -c 'a|b' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a\nb\nc\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^2\n$'
+related:
+  - grep
+  - sed
+  - awk
+  - find

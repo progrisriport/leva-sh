@@ -1,0 +1,110 @@
+schema: 1
+kind: command
+name: uniq
+section: "1"
+summary: Collapse repeated adjacent lines, or count, list and filter them.
+explain: >-
+  uniq compares each line with the one before it and drops the repeats. Because it only sees
+  neighbours, the input is usually sorted first, so that equal lines sit together. -c puts the
+  number of occurrences in front of each line, -d prints only the lines that repeat, -u prints
+  only the lines that occur once and -i ignores upper and lower case.
+intents:
+  - remove duplicate lines
+  - count how many times each line appears
+  - show only repeated lines
+  - show lines that appear once
+  - find the most common lines
+  - remove duplicates ignoring case
+  - deduplicate sorted output
+tags:
+  - text
+  - sorting
+  - counting
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The macOS page documents the GNU-style long options --count, --repeated, --unique and
+      --ignore-case, plus -D to print every copy of a repeated line, -f to skip leading fields
+      and -s to skip leading characters before comparing.
+  - kind: macos
+    text: >-
+      The counts printed by -c are padded with leading spaces so that they line up. Strip them
+      with sed or awk if you need the bare number.
+examples:
+  - id: uniq-basic
+    desc: Drop lines that repeat the line just before them
+    cmd: uniq {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a\na\nb\nb\nb\nc\n' > list.txt
+      bind:
+        file: list.txt
+      stdout_regex: '^a\nb\nc\n$'
+  - id: uniq-not-adjacent
+    desc: Repeats that are not next to each other are kept without a sort
+    cmd: uniq {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a\nb\na\n' > list.txt
+      bind:
+        file: list.txt
+      stdout_regex: '^a\nb\na\n$'
+  - id: uniq-sorted
+    desc: Sort first, then remove every duplicate
+    cmd: sort {{file}} | uniq
+    verify:
+      mode: exec
+      setup: printf 'b\na\nb\na\n' > list.txt
+      bind:
+        file: list.txt
+      stdout_regex: '^a\nb\n$'
+  - id: uniq-count
+    desc: Count how many times each line occurs
+    cmd: sort {{file}} | uniq -c
+    verify:
+      mode: exec
+      setup: printf 'b\na\nb\n' > list.txt
+      bind:
+        file: list.txt
+      stdout_regex: '^ *1 a\n *2 b\n$'
+  - id: uniq-most-common
+    desc: Rank the lines from the most to the least frequent
+    cmd: sort {{file}} | uniq -c | sort -rn
+    verify:
+      mode: exec
+      setup: printf 'b\na\nb\nc\nb\nc\n' > list.txt
+      bind:
+        file: list.txt
+      stdout_regex: '^ *3 b\n *2 c\n *1 a\n$'
+  - id: uniq-repeated
+    desc: Show only the lines that occur more than once
+    cmd: sort {{file}} | uniq -d
+    verify:
+      mode: exec
+      setup: printf 'a\nb\na\nc\n' > list.txt
+      bind:
+        file: list.txt
+      stdout_regex: '^a\n$'
+  - id: uniq-unique
+    desc: Show only the lines that occur exactly once
+    cmd: sort {{file}} | uniq -u
+    verify:
+      mode: exec
+      setup: printf 'c\na\nc\nb\n' > list.txt
+      bind:
+        file: list.txt
+      stdout_regex: '^a\nb\n$'
+  - id: uniq-ignore-case
+    desc: Treat upper and lower case as the same
+    cmd: uniq -i {{file}}
+    verify:
+      mode: exec
+      setup: printf 'Apple\napple\nfig\n' > list.txt
+      bind:
+        file: list.txt
+      stdout_regex: '^Apple\nfig\n$'
+related:
+  - sort
+  - comm
+  - wc
+  - cut

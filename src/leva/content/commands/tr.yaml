@@ -1,0 +1,110 @@
+schema: 1
+kind: command
+name: tr
+section: "1"
+summary: Translate, delete or squeeze characters in text read from standard input.
+explain: >-
+  tr reads standard input and writes it back with single characters replaced, deleted or
+  collapsed. It never takes file names, so feed it with a pipe or with < file. Give it two sets
+  to translate the first into the second, -d with one set to delete, -s to squeeze runs of a
+  character into one, and -c to act on every character that is not in the set.
+intents:
+  - convert text to uppercase
+  - replace one character with another
+  - delete characters from text
+  - remove carriage returns
+  - squeeze repeated spaces
+  - keep only digits
+  - put each word on its own line
+  - change newlines to commas
+tags:
+  - text
+  - characters
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The macOS page prefers the character classes '[:lower:]' and '[:upper:]' to the ranges
+      a-z and A-Z, because ranges follow the locale's collation order. It also says an
+      unmatched tail of the first set is mapped to the last character of the second set.
+  - kind: zsh-bash
+    text: >-
+      tr does not read files: write tr 'a' 'b' < file or cat file | tr 'a' 'b'. Quote the sets
+      so the shell does not expand brackets or backslashes first.
+examples:
+  - id: tr-upper
+    desc: Convert a file to upper case
+    cmd: tr '[:lower:]' '[:upper:]' < {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hello world\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^HELLO WORLD\n$'
+  - id: tr-translate
+    desc: Replace every space with an underscore
+    cmd: tr ' ' '_' < {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a b c\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^a_b_c\n$'
+  - id: tr-delete
+    desc: Delete every vowel
+    cmd: tr -d 'aeiou' < {{file}}
+    verify:
+      mode: exec
+      setup: printf 'education\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^dctn\n$'
+  - id: tr-squeeze
+    desc: Collapse runs of spaces into one space
+    cmd: tr -s ' ' < {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a    b   c\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^a b c\n$'
+  - id: tr-keep-digits
+    desc: Keep only digits and newlines, delete everything else
+    cmd: tr -cd '0-9\n' < {{file}}
+    verify:
+      mode: exec
+      setup: printf 'tel 555-12 34\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^5551234\n$'
+  - id: tr-words
+    desc: Put each word on its own line
+    cmd: tr -cs '[:alpha:]' '\n' < {{file}}
+    verify:
+      mode: exec
+      setup: printf 'one, two; three\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^one\ntwo\nthree\n$'
+  - id: tr-join-lines
+    desc: Join the lines of a file with commas
+    cmd: tr '\n' ',' < {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a\nb\nc\n' > list.txt
+      bind:
+        file: list.txt
+      stdout_regex: '^a,b,c,$'
+  - id: tr-crlf
+    desc: Strip carriage returns from a file with Windows line endings
+    cmd: tr -d '\r' < {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a\r\nb\r\n' > dos.txt
+      bind:
+        file: dos.txt
+      stdout_regex: '^a\nb\n$'
+related:
+  - sed
+  - cut
+  - awk
+  - sort

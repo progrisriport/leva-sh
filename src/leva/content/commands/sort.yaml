@@ -1,0 +1,113 @@
+schema: 1
+kind: command
+name: sort
+section: "1"
+summary: Sort the lines of files or piped text, alphabetically, numerically or by a chosen column.
+explain: >-
+  sort reads lines and writes them back in order. By default it compares whole lines as text
+  using the rules of the current locale. Options change the comparison: -n for numbers, -r to
+  reverse, -u to drop repeated lines, -h for sizes such as 2M, and -t with -k to sort by one
+  field of delimited data. Several files are merged into one sorted output.
+intents:
+  - sort a file alphabetically
+  - sort lines numerically
+  - sort in reverse order
+  - sort by a column
+  - remove duplicate lines
+  - sort csv by a field
+  - sort file sizes
+  - sort a file in place
+tags:
+  - text
+  - sorting
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The macOS page documents -h for human-readable sizes, -V for version numbers, -R for a
+      random order and long options such as --reverse and --numeric-sort, so many GNU habits
+      work. The comparison follows the collating rules of the current locale, so the order of
+      upper and lower case letters depends on LC_ALL and LANG.
+  - kind: safety
+    text: >-
+      sort -o may name the input file as its output; the file is then replaced by its sorted
+      version. A plain shell redirection to the input file, sort f > f, empties it before sort
+      reads anything.
+examples:
+  - id: sort-basic
+    desc: Sort the lines of a file alphabetically
+    cmd: sort {{file}}
+    verify:
+      mode: exec
+      setup: printf 'pear\napple\nfig\n' > fruit.txt
+      bind:
+        file: fruit.txt
+      stdout_regex: '^apple\nfig\npear\n$'
+  - id: sort-reverse
+    desc: Sort in reverse order
+    cmd: sort -r {{file}}
+    verify:
+      mode: exec
+      setup: printf 'pear\napple\nfig\n' > fruit.txt
+      bind:
+        file: fruit.txt
+      stdout_regex: '^pear\nfig\napple\n$'
+  - id: sort-numeric
+    desc: Sort by number, so 9 comes before 10 (plain sort would put 10 first)
+    cmd: sort -n {{file}}
+    verify:
+      mode: exec
+      setup: printf '10\n9\n100\n1\n' > numbers.txt
+      bind:
+        file: numbers.txt
+      stdout_regex: '^1\n9\n10\n100\n$'
+  - id: sort-key
+    desc: Sort comma-separated lines by their second field
+    cmd: sort -t ',' -k 2 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'x,banana\ny,apple\nz,cherry\n' > data.csv
+      bind:
+        file: data.csv
+      stdout_regex: '^y,apple\nx,banana\nz,cherry\n$'
+  - id: sort-key-numeric
+    desc: Sort comma-separated lines by a numeric second field
+    cmd: sort -t ',' -k 2 -n {{file}}
+    verify:
+      mode: exec
+      setup: printf 'bob,30\nann,5\ncy,12\n' > ages.csv
+      bind:
+        file: ages.csv
+      stdout_regex: '^ann,5\ncy,12\nbob,30\n$'
+  - id: sort-unique
+    desc: Sort and keep one copy of each repeated line
+    cmd: sort -u {{file}}
+    verify:
+      mode: exec
+      setup: printf 'b\na\nb\na\nc\n' > letters.txt
+      bind:
+        file: letters.txt
+      stdout_regex: '^a\nb\nc\n$'
+  - id: sort-human
+    desc: Sort sizes with unit suffixes such as K, M and G
+    cmd: sort -h {{file}}
+    verify:
+      mode: exec
+      setup: printf '2M\n1G\n500K\n' > sizes.txt
+      bind:
+        file: sizes.txt
+      stdout_regex: '^500K\n2M\n1G\n$'
+  - id: sort-in-place
+    desc: Sort a file and write the result back into the same file
+    cmd: sort -o {{file}} {{file}} && cat {{file}}
+    danger: replaces the file with its sorted version, the original order is lost
+    verify:
+      mode: exec
+      setup: printf 'b\na\nc\n' > list.txt
+      bind:
+        file: list.txt
+      stdout_regex: '^a\nb\nc\n$'
+related:
+  - uniq
+  - comm
+  - join
+  - cut

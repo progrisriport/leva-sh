@@ -1,0 +1,126 @@
+schema: 1
+kind: command
+name: diff
+section: "1"
+summary: Show the line-by-line differences between two files or two folders.
+explain: >-
+  diff compares two files and prints the changes that would turn the first into the second;
+  it prints nothing when they are identical. The default format uses line numbers with a, d and
+  c for added, deleted and changed lines, and -u gives the unified format that people share
+  as patches. -q only says whether the files differ, and -r compares two folders recursively.
+  The exit status is 0 for no differences, 1 for differences and above 1 for an error.
+intents:
+  - compare two files
+  - show what changed between two files
+  - see the difference between two folders
+  - create a unified diff
+  - check if two files are identical
+  - compare files ignoring whitespace
+  - compare files side by side
+  - make a patch
+tags:
+  - files
+  - text
+  - comparing
+notes:
+  - kind: bsd-gnu
+    text: >-
+      On current macOS diff is the BSD implementation, and its page lists --color, -y with
+      --suppress-common-lines, -u, -q, -r, -N, -x and -w, among others. Some GNU extras are
+      missing, so check the man page before relying on an option you know from Linux.
+  - kind: macos
+    text: >-
+      Exit status 1 means the files differ, it is not a failure; a script that stops on a
+      non-zero status needs diff a b || true. A status above 1 is a real error.
+examples:
+  - id: diff-identical
+    desc: Check that two files are the same, diff prints nothing when they are
+    cmd: diff {{first}} {{second}} && echo same
+    verify:
+      mode: exec
+      setup: printf 'a\nb\n' > one.txt && printf 'a\nb\n' > two.txt
+      bind:
+        first: one.txt
+        second: two.txt
+      stdout_regex: '^same\n$'
+  - id: diff-normal
+    desc: Show which lines changed, the default format
+    cmd: diff {{old}} {{new}}
+    verify:
+      mode: exec
+      setup: printf 'a\nb\nc\n' > old.txt && printf 'a\nx\nc\n' > new.txt
+      bind:
+        old: old.txt
+        new: new.txt
+      expect_exit: 1
+      stdout_regex: '^2c2\n< b\n---\n> x\n$'
+  - id: diff-unified
+    desc: Show the changes in the unified format, with context
+    cmd: diff -u {{old}} {{new}}
+    verify:
+      mode: exec
+      setup: printf 'a\nb\nc\n' > old.txt && printf 'a\nx\nc\n' > new.txt
+      bind:
+        old: old.txt
+        new: new.txt
+      expect_exit: 1
+      stdout_regex: '^@@ -1,3 \+1,3 @@\n a\n-b\n\+x\n c\n$'
+  - id: diff-brief
+    desc: Only report whether the files differ
+    cmd: diff -q {{old}} {{new}}
+    verify:
+      mode: exec
+      setup: printf 'a\nb\n' > old.txt && printf 'a\nx\n' > new.txt
+      bind:
+        old: old.txt
+        new: new.txt
+      expect_exit: 1
+      stdout_regex: '^Files old\.txt and new\.txt differ\n$'
+  - id: diff-ignore-space
+    desc: Ignore differences in spaces and tabs
+    cmd: diff -w {{first}} {{second}} && echo same
+    verify:
+      mode: exec
+      setup: printf 'a b\n' > one.txt && printf 'a    b\n' > two.txt
+      bind:
+        first: one.txt
+        second: two.txt
+      stdout_regex: '^same\n$'
+  - id: diff-side-by-side
+    desc: Show the two files in two columns
+    cmd: diff -y {{old}} {{new}}
+    verify:
+      mode: exec
+      setup: printf 'a\nb\nc\n' > old.txt && printf 'a\nx\nc\n' > new.txt
+      bind:
+        old: old.txt
+        new: new.txt
+      expect_exit: 1
+      stdout_regex: '^b\s+\|\s+x$'
+  - id: diff-folders
+    desc: Compare two folders recursively
+    cmd: diff -r {{old}} {{new}}
+    verify:
+      mode: exec
+      setup: mkdir a b && echo 1 > a/f && echo 2 > b/f
+      bind:
+        old: a
+        new: b
+      expect_exit: 1
+      stdout_regex: '^diff -r a/f b/f\n1c1\n< 1\n---\n> 2\n$'
+  - id: diff-folders-brief
+    desc: List the files that differ or exist in only one folder
+    cmd: diff -rq {{old}} {{new}}
+    verify:
+      mode: exec
+      setup: mkdir a b && echo 1 > a/f && echo 2 > b/f && echo x > b/g
+      bind:
+        old: a
+        new: b
+      expect_exit: 1
+      stdout_regex: '^Files a/f and b/f differ\nOnly in b: g\n$'
+related:
+  - cmp
+  - comm
+  - patch
+  - sdiff

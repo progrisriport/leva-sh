@@ -494,3 +494,12 @@
 - Warning (T-8.R/T-11.x): TUI-under-load flakes now seen in T-8.7, T-9.2, T-9.3, T-9.R; quarantine the named test with a reason and an expiry when it recurs.
 - Open: N-1 (`manpath`/`sw_vers` failure makes a fresh-index launch exit 1) for T-11.1; Phase 8 notes stay with T-8.R. The `LEVA_HOME=$(mktemp -d) uv run leva ...` shell forms stay unrun as processes (denied in Bash); covered through `main` by the live tests.
 - `make check` green twice (2477 passed, 266 deselected; coverage gate passed); `make live` green (266 passed).
+
+## 2026-12-09T08:53:44Z T-10.3 Batch 6: egrep, cut, sort, uniq, tr, tee, xargs, diff, cmp, comm — DONE
+- Ten curated files, all 71 examples `exec`, none static or skip: egrep 8, cut 7, sort 8, uniq 8, tr 8, tee 5, xargs 7, diff 8, cmp 6, comm 6. `egrep.yaml` attaches to its own entry (`egrep.1` is a full copy of the grep page); no fallback, `grep.yaml` untouched.
+- Cumulative `--stats`: 306 examples, exec 235 (76.8%), static 71 (23.2%), skip 0.
+- Danger: `sort -o f f`, `tee` without `-a` (4 examples), `xargs rm`. Flags and note claims rechecked against the macOS pages (`cut -w`, `sort -h`, `diff -y`, `cmp -i 1:0`/`-l`, `comm -i`, xargs `-r`/`-I` with 5 replacements, tee unbuffered).
+- Rework: the first approval (`f4a4355`, content identical to this commit) failed the loop gate on `main`. Cause is not the content: `make check` here failed 3 of 4 runs in rotating fixture-only TUI tests (`test_subcommands_related.py` x4, `test_manual_view.py::test_brackets_jump_between_sections`, `test_examples_copy.py` x2, `test_snapshots.py::test_card_tab[manual-70x30]` x2); plain `pytest` (no coverage) and `pytest tests/tui` alone were green, and a probe of the clean `main` tree passed once. The failures are key presses landing before a tab/focus change is applied (`assert None == 'rm -rf folder'` in the clipboard), i.e. a single `pilot.pause()` racing Textual's refresh under coverage tracing.
+- For T-8.R/T-11.x (urgent, blocks the loop gate): stabilise the TUI tests (wait for the screen to settle after a tab switch, or apply the focus change synchronously) rather than quarantining single tests; the flaky set rotates across files.
+- For T-10.R: for exact multi-line output, order fixtures so a rejected line precedes an accepted one, or a `^...$` regex can match from a later line.
+- Acceptance: `make verify CMD=<each>` all pass; live attach test and `test_content_real.py` green; `make check` green on the fourth run.

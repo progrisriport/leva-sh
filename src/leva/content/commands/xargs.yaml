@@ -1,0 +1,95 @@
+schema: 1
+kind: command
+name: xargs
+section: "1"
+summary: Build command lines from standard input and run a command with those arguments.
+explain: >-
+  xargs reads words from standard input and passes them as arguments to another command, which
+  is how a list produced by one program becomes the arguments of the next. By default it packs
+  as many words as fit into each call; -n limits the count per call and -I runs the command once
+  per line with a placeholder. For names that may contain spaces, pair find -print0 with
+  xargs -0. If no command is given it runs echo.
+intents:
+  - run a command on each line of output
+  - pass a list of files to a command
+  - xargs with find
+  - run a command once per item
+  - replace a placeholder with each input line
+  - handle filenames with spaces
+  - show the commands xargs runs
+  - delete files found by find
+tags:
+  - pipes
+  - arguments
+  - batch
+notes:
+  - kind: bsd-gnu
+    text: >-
+      On macOS the command does not run when the input is empty, so -r changes nothing: the
+      option is accepted only for compatibility with GNU xargs, which runs the command once on
+      empty input unless it is given. -I here replaces in at most 5 arguments unless -R says
+      otherwise.
+  - kind: safety
+    text: >-
+      xargs splits its input on spaces, tabs and newlines, with quotes and backslashes honoured,
+      so a file name with a space becomes two arguments and the command may act on the wrong
+      files. xargs rm deletes everything it receives, with no Trash and no undo: use find
+      -print0 with xargs -0, and run the pipeline with echo instead of rm first, or with -t.
+examples:
+  - id: xargs-one-each
+    desc: Run the command once per word
+    cmd: printf 'a\nb\nc\n' | xargs -n 1 echo item
+    verify:
+      mode: exec
+      stdout_regex: '^item a\nitem b\nitem c\n$'
+  - id: xargs-batch
+    desc: Pass two words at a time to each run
+    cmd: printf '1 2 3 4 5\n' | xargs -n 2 echo
+    verify:
+      mode: exec
+      stdout_regex: '^1 2\n3 4\n5\n$'
+  - id: xargs-replace
+    desc: Put each input line where the placeholder is
+    cmd: printf 'one\ntwo\n' | xargs -I {} echo got {}
+    verify:
+      mode: exec
+      stdout_regex: '^got one\ngot two\n$'
+  - id: xargs-null
+    desc: Pass file names with spaces safely from find
+    cmd: find {{directory}} -type f -print0 | xargs -0 -n 1 echo
+    verify:
+      mode: exec
+      setup: mkdir d && printf 'a\n' > 'd/one file.txt'
+      bind:
+        directory: d
+      stdout_regex: '^d/one file\.txt\n$'
+  - id: xargs-grep
+    desc: Search only the files that find selected
+    cmd: find {{directory}} -name '*.log' | xargs grep -l error
+    verify:
+      mode: exec
+      setup: mkdir d && echo error > d/a.log && echo ok > d/b.log
+      bind:
+        directory: d
+      stdout_regex: '^d/a\.log\n$'
+  - id: xargs-trace
+    desc: Print each command to the screen before it runs
+    cmd: printf 'a\nb\n' | xargs -t echo 2>&1
+    verify:
+      mode: exec
+      stdout_regex: '^echo a b\na b\n$'
+  - id: xargs-remove
+    desc: Delete the files that find selected
+    cmd: find {{directory}} -name '*.tmp' | xargs rm && ls {{directory}}
+    danger: deletes every file find lists permanently, no Trash and no undo
+    verify:
+      mode: exec
+      setup: mkdir d && touch d/a.txt d/b.tmp d/c.tmp
+      bind:
+        directory: d
+      stdout_regex: '^a\.txt\n$'
+related:
+  - find
+  - grep
+  - tee
+  - sed

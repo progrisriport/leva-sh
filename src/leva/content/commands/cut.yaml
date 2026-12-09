@@ -1,0 +1,101 @@
+schema: 1
+kind: command
+name: cut
+section: "1"
+summary: Print selected columns or fields of each line of a file or of piped text.
+explain: >-
+  cut keeps only the parts of each line that you ask for and writes them to the output. Pick
+  fields separated by a delimiter with -f, characters by position with -c, or bytes with -b.
+  The default delimiter is a tab; change it with -d. A list is made of numbers and ranges such
+  as 1,3 or 2-, counted from 1, and a field named twice is printed once.
+intents:
+  - get one column of a csv file
+  - extract a field from each line
+  - cut text by delimiter
+  - print the first characters of each line
+  - select columns from command output
+  - split a line on a comma
+  - keep only some fields
+tags:
+  - text
+  - columns
+  - fields
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The macOS man page documents -b, -c, -d, -f, -n, -s and -w, with no GNU long options
+      such as --delimiter or --complement. -w, which treats runs of spaces and tabs as one
+      separator, is a BSD extension that GNU cut does not have.
+  - kind: macos
+    text: >-
+      A line without the delimiter is passed through unchanged unless you add -s. Asking for a
+      field that a line does not have is not an error; that part is simply empty.
+examples:
+  - id: cut-field
+    desc: Print the second field of a comma-separated file
+    cmd: cut -d ',' -f 2 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a,b,c\nd,e,f\n' > data.csv
+      bind:
+        file: data.csv
+      stdout_regex: '^b\ne\n$'
+  - id: cut-fields
+    desc: Print the first and third fields
+    cmd: cut -d ',' -f 1,3 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a,b,c\nd,e,f\n' > data.csv
+      bind:
+        file: data.csv
+      stdout_regex: '^a,c\nd,f\n$'
+  - id: cut-from-field
+    desc: Print everything from the second field to the end of the line
+    cmd: cut -d ',' -f 2- {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a,b,c\nd,e,f\n' > data.csv
+      bind:
+        file: data.csv
+      stdout_regex: '^b,c\ne,f\n$'
+  - id: cut-characters
+    desc: Print the first three characters of each line
+    cmd: cut -c 1-3 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'abcdef\nghijkl\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^abc\nghi\n$'
+  - id: cut-tab
+    desc: Print a field of tab-separated text, the default delimiter
+    cmd: cut -f 2 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a\tb\tc\n' > data.tsv
+      bind:
+        file: data.tsv
+      stdout_regex: '^b\n$'
+  - id: cut-skip-lines
+    desc: Drop the lines that contain no delimiter
+    cmd: cut -d ',' -f 1 -s {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a,b\nno delimiter here\nc,d\n' > data.csv
+      bind:
+        file: data.csv
+      stdout_regex: '^a\nc\n$'
+  - id: cut-whitespace
+    desc: Split on runs of spaces and tabs
+    cmd: cut -w -f 2 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'one   two  three\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^two\n$'
+related:
+  - awk
+  - paste
+  - tr
+  - sort

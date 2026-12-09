@@ -1,0 +1,99 @@
+schema: 1
+kind: command
+name: comm
+section: "1"
+summary: Compare two sorted files line by line and show what is unique to each and what they share.
+explain: >-
+  comm reads two files that are already sorted and prints three columns: lines only in the
+  first file, lines only in the second and lines in both. The columns are separated by tabs,
+  one tab more for each column to the right. Add -1, -2 or -3 to hide a column, so -12 leaves
+  only the common lines and -23 only the lines that exist in the first file alone.
+intents:
+  - find lines in common between two files
+  - show lines only in the first file
+  - compare two sorted lists
+  - find lines missing from a file
+  - intersect two lists
+  - find the difference between two lists
+tags:
+  - text
+  - comparing
+  - sorting
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The macOS comm assumes both inputs are sorted lexically and does not check it, so
+      unsorted input silently gives wrong columns, where GNU comm warns. Its -i, compare without
+      regard to case, is an extension that GNU comm lacks; with -i, sort the files
+      case-insensitively too.
+  - kind: zsh-bash
+    text: >-
+      zsh and bash process substitution sorts the inputs on the fly, with no temporary files:
+      comm -12 <(sort a) <(sort b). A file name of - reads one of the inputs from a pipe.
+examples:
+  - id: comm-columns
+    desc: Show three columns for lines only in the first file, only in the second and in both
+    cmd: comm {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: printf 'a\nb\nc\n' > one.txt && printf 'b\nc\nd\n' > two.txt
+      bind:
+        first: one.txt
+        second: two.txt
+      stdout_regex: '^a\n\t\tb\n\t\tc\n\td\n$'
+  - id: comm-common
+    desc: Show only the lines that both files have
+    cmd: comm -12 {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: printf 'a\nb\nc\n' > one.txt && printf 'b\nc\nd\n' > two.txt
+      bind:
+        first: one.txt
+        second: two.txt
+      stdout_regex: '^b\nc\n$'
+  - id: comm-first-only
+    desc: Show the lines that only the first file has
+    cmd: comm -23 {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: printf 'a\nb\nc\n' > one.txt && printf 'b\nc\nd\n' > two.txt
+      bind:
+        first: one.txt
+        second: two.txt
+      stdout_regex: '^a\n$'
+  - id: comm-second-only
+    desc: Show the lines that only the second file has
+    cmd: comm -13 {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: printf 'a\nb\nc\n' > one.txt && printf 'b\nc\nd\n' > two.txt
+      bind:
+        first: one.txt
+        second: two.txt
+      stdout_regex: '^d\n$'
+  - id: comm-unsorted
+    desc: Sort two unsorted files on the fly and show their common lines
+    cmd: comm -12 <(sort {{first}}) <(sort {{second}})
+    verify:
+      mode: exec
+      setup: printf 'c\na\nb\n' > one.txt && printf 'd\nc\nb\n' > two.txt
+      bind:
+        first: one.txt
+        second: two.txt
+      stdout_regex: '^b\nc\n$'
+  - id: comm-ignore-case
+    desc: Show the common lines without regard to case
+    cmd: comm -12 -i {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: printf 'a\nB\n' > one.txt && printf 'b\nc\n' > two.txt
+      bind:
+        first: one.txt
+        second: two.txt
+      stdout_regex: '^B\n$'
+related:
+  - sort
+  - uniq
+  - diff
+  - cmp
+  - join

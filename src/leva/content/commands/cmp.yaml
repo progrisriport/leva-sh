@@ -1,0 +1,98 @@
+schema: 1
+kind: command
+name: cmp
+section: "1"
+summary: Compare two files byte by byte and report where they first differ.
+explain: >-
+  cmp reads two files of any kind, text or binary, and stays silent when they are identical. If
+  they differ it prints the byte and line number of the first difference. The exit status tells
+  the result: 0 for identical files, 1 for different ones and above 1 for an error, which makes
+  it handy in scripts. Use diff instead when you want to see every changed line.
+intents:
+  - check if two files are identical
+  - find the first byte that differs
+  - compare binary files
+  - compare two files in a script
+  - list every differing byte
+  - compare only the start of two files
+tags:
+  - files
+  - comparing
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The macOS page documents -l, -s, -x, -b, -h, -i, -n and -z, and the GNU long forms such as
+      --silent, --verbose and --bytes. -x prints differences in hexadecimal with the first
+      byte numbered 0, and -z compares the file sizes first; both extend the POSIX options.
+  - kind: macos
+    text: >-
+      If one file is the beginning of the other, cmp exits 1 and, unless -s is given, reports
+      on standard error that EOF was reached in the shorter file.
+examples:
+  - id: cmp-same
+    desc: Check that two files are identical, cmp prints nothing when they are
+    cmd: cmp {{first}} {{second}} && echo same
+    verify:
+      mode: exec
+      setup: printf 'abc\n' > one.txt && printf 'abc\n' > two.txt
+      bind:
+        first: one.txt
+        second: two.txt
+      stdout_regex: '^same\n$'
+  - id: cmp-differ
+    desc: Report the first byte and line where two files differ
+    cmd: cmp {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: printf 'abc\n' > one.txt && printf 'abd\n' > two.txt
+      bind:
+        first: one.txt
+        second: two.txt
+      expect_exit: 1
+      stdout_regex: '^one\.txt two\.txt differ: (byte|char) 3, line 1\n$'
+  - id: cmp-silent
+    desc: Print nothing and rely on the exit status only
+    cmd: cmp -s {{first}} {{second}} || echo different
+    verify:
+      mode: exec
+      setup: printf 'abc\n' > one.txt && printf 'abd\n' > two.txt
+      bind:
+        first: one.txt
+        second: two.txt
+      stdout_regex: '^different\n$'
+  - id: cmp-list
+    desc: List every differing byte, with its number and both values in octal
+    cmd: cmp -l {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: printf 'abc\n' > one.txt && printf 'abd\n' > two.txt
+      bind:
+        first: one.txt
+        second: two.txt
+      expect_exit: 1
+      stdout_regex: '^ *3 +143 +144\n$'
+  - id: cmp-limit
+    desc: Compare only the first two bytes of both files
+    cmd: cmp -n 2 {{first}} {{second}} && echo same start
+    verify:
+      mode: exec
+      setup: printf 'abc\n' > one.txt && printf 'abd\n' > two.txt
+      bind:
+        first: one.txt
+        second: two.txt
+      stdout_regex: '^same start\n$'
+  - id: cmp-skip
+    desc: Skip one byte in the first file and none in the second before comparing
+    cmd: cmp -i 1:0 {{first}} {{second}} && echo same
+    verify:
+      mode: exec
+      setup: printf 'Xabc\n' > one.txt && printf 'abc\n' > two.txt
+      bind:
+        first: one.txt
+        second: two.txt
+      stdout_regex: '^same\n$'
+related:
+  - diff
+  - comm
+  - cksum
+  - shasum
