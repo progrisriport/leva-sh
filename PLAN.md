@@ -791,7 +791,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
   - Placeholders render as plain text until T-8.11.
 - Accept: `uv run pytest tests/tui/test_examples_copy.py -q` (FakeClipboard receives the exact text; repeated `{{x}}`; failure path); `make check`.
 
-- [ ] T-8.7 Subcommands and Related tabs
+- [x] T-8.7 Subcommands and Related tabs
 - Files: `src/leva/tui/widgets/{subcommand_list.py,related_list.py}`, `tests/tui/test_subcommands_related.py`.
 - Refs: FR-8, FR-15; D-011.
 - Steps: Enter/click opens a subcommand (synthesized card when it has no page) or a related entry; breadcrumb updates; back works.

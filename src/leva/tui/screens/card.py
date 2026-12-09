@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from functools import partial
 from typing import ClassVar
 
 from textual import on
@@ -10,10 +12,19 @@ from textual.binding import Binding, BindingType
 
 from leva.clipboard import Clipboard
 from leva.library import Card, Library
+from leva.model import LevaError
 from leva.tui._copy import copy_example
 from leva.tui.messages import CopyRequested
 from leva.tui.screens.base import LevaScreen
-from leva.tui.widgets import DEFAULT_DURATION, CardView, Crumb
+from leva.tui.widgets import (
+    DEFAULT_DURATION,
+    SUBCOMMAND_NOT_FOUND,
+    CardView,
+    Crumb,
+    RelatedList,
+    SubcommandList,
+    no_entry_message,
+)
 
 
 class CardScreen(LevaScreen):
@@ -98,6 +109,38 @@ class CardScreen(LevaScreen):
         for _ in range(len(self._library.trail()) - event.index):
             card = self._library.back()
         if card is not None:
+            self._show(card)
+
+    @on(SubcommandList.Opened)
+    def _subcommand_opened(self, event: SubcommandList.Opened) -> None:
+        """Open the chosen subcommand: its own page, or a card synthesized from the parent."""
+        event.stop()
+        name = event.subcommand.name
+        self._follow(
+            lambda: self._library.open_subcommand(self._card, name),
+            partial(self.status.error, SUBCOMMAND_NOT_FOUND),
+        )
+
+    @on(RelatedList.Opened)
+    def _related_opened(self, event: RelatedList.Opened) -> None:
+        """Open the chosen related command; a name without an entry is only a hint."""
+        event.stop()
+        name = event.name
+        self._follow(
+            lambda: self._library.open(name),
+            partial(self.status.hint, no_entry_message(name)),
+        )
+
+    def _follow(self, find: Callable[[], Card | None], on_missing: Callable[[], None]) -> None:
+        """Show the card `find` returns; report a `LevaError`, call `on_missing` for no card."""
+        try:
+            card = find()
+        except LevaError as exc:
+            self.status.report(exc)
+            return
+        if card is None:
+            on_missing()
+        else:
             self._show(card)
 
     def _show(self, card: Card) -> None:

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from functools import partial
 from typing import ClassVar, Final, Literal, TypeAlias, TypeVar
 
 from rich.text import Text
@@ -14,14 +16,22 @@ from textual.widget import Widget
 from textual.widgets import Input, OptionList, Static
 
 from leva.clipboard import Clipboard
-from leva.library import Library, SearchResult
+from leva.library import Card, Library, SearchResult
 from leva.model import LevaError
 from leva.tui._copy import copy_example
 from leva.tui.layout import is_wide
 from leva.tui.messages import CopyRequested, OpenCard
 from leva.tui.screens.base import LevaScreen
 from leva.tui.theme import STYLE_SECONDARY
-from leva.tui.widgets import DEFAULT_DURATION, CardView, ResultList
+from leva.tui.widgets import (
+    DEFAULT_DURATION,
+    SUBCOMMAND_NOT_FOUND,
+    CardView,
+    RelatedList,
+    ResultList,
+    SubcommandList,
+    no_entry_message,
+)
 
 DEFAULT_DEBOUNCE: Final = 0.03
 RECENT_LIMIT: Final = 10
@@ -32,6 +42,7 @@ TRY_QUERIES: Final = (
     "copy to clipboard",
 )
 NO_MATCH_HINT: Final = "Try fewer words, or a command name."
+ENTRY_NOT_FOUND: Final = "entry not found"
 
 _LEGEND: Final = (
     ("[macos]", "installed with macOS"),
@@ -192,7 +203,8 @@ class SearchScreen(LevaScreen):
     ) -> bool | None:
         """Disable movement and Enter of the screen while another list has the focus.
 
-        That list is "Start here" or an example list of the preview; both use the keys themselves.
+        That list is "Start here" or an example, subcommand or related list of the preview; each
+        uses the keys itself.
         """
         if action in _LIST_ACTIONS:
             focused = self.focused
@@ -239,6 +251,26 @@ class SearchScreen(LevaScreen):
     def _result_opened(self, event: ResultList.Opened) -> None:
         event.stop()
         self._open(event.result)
+
+    @on(SubcommandList.Opened)
+    def _subcommand_opened(self, event: SubcommandList.Opened) -> None:
+        """Open a subcommand of the previewed card (the preview follows the highlight)."""
+        event.stop()
+        name = event.subcommand.name
+        self._open_from_preview(
+            lambda parent: self._library.open_subcommand(parent, name),
+            partial(self.status.error, SUBCOMMAND_NOT_FOUND),
+        )
+
+    @on(RelatedList.Opened)
+    def _related_opened(self, event: RelatedList.Opened) -> None:
+        """Open a related command of the previewed card; a name without an entry is a hint."""
+        event.stop()
+        name = event.name
+        self._open_from_preview(
+            lambda _parent: self._library.open(name),
+            partial(self.status.hint, no_entry_message(name)),
+        )
 
     @on(ResultList.Moved, "#results")
     def _result_moved(self, _event: ResultList.Moved) -> None:
@@ -351,10 +383,36 @@ class SearchScreen(LevaScreen):
             self.status.report(exc)
             return
         if card is None:
-            self.status.error("entry not found")
+            self.status.error(ENTRY_NOT_FOUND)
             return
         self._remember(result)
         self.post_message(OpenCard(card))
+
+    def _open_from_preview(
+        self, find: Callable[[Card], Card | None], on_missing: Callable[[], None]
+    ) -> None:
+        """Open the previewed result, then the card `find` returns for it, and show that card.
+
+        The history is reset to the previewed card first (D-028), so the trail is
+        ``[parent, target]``; the previewed result goes to Recent. Nothing is posted when the
+        target is missing (`on_missing` runs) or the library fails.
+        """
+        result = self._results_list.highlighted_result
+        if result is None:
+            return
+        try:
+            parent = self._library.open_result(result.entry_id)
+            target = None if parent is None else find(parent)
+        except LevaError as exc:
+            self.status.report(exc)
+            return
+        if parent is None:
+            self.status.error(ENTRY_NOT_FOUND)
+        elif target is None:
+            on_missing()
+        else:
+            self._remember(result)
+            self.post_message(OpenCard(target))
 
     def _remember(self, result: SearchResult) -> None:
         older = [item for item in self._recent if item.entry_id != result.entry_id]
