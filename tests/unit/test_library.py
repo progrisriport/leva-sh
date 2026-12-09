@@ -10,7 +10,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from leva.library import HISTORY_LIMIT, Card, Library, SearchResult
+from leva.library import HISTORY_LIMIT, Card, IndexStats, Library, SearchResult
 from leva.library._card import example_key, merge_examples, subcommand_examples
 from leva.model import Example, ExampleSource, IndexUnavailableError, Section, Subcommand
 from leva.repo import Repository
@@ -383,6 +383,32 @@ def test_attribution_is_empty_without_meta(tmp_path: Path) -> None:
         assert library.attribution() == ""
     finally:
         library.close()
+
+
+def test_meta_reads_the_index_meta_items(lib: Library) -> None:
+    meta = lib.meta()
+
+    assert meta["leva_version"] == "0.0.0-fixture"
+    assert meta["attribution"] == load_fixture().meta["attribution"]
+    assert meta["built_at"].startswith("2026-01-01")
+    assert list(meta) == sorted(meta)
+
+
+def test_stats_counts_the_fixture_entries(lib: Library) -> None:
+    stats = lib.stats()
+
+    assert isinstance(stats, IndexStats)
+    assert stats.entries == len(load_fixture().entries)
+
+
+def test_meta_and_stats_of_a_closed_library_raise(fixture_index: Path) -> None:
+    library = make_library(fixture_index)
+    library.close()
+
+    with pytest.raises(IndexUnavailableError):
+        library.meta()
+    with pytest.raises(IndexUnavailableError):
+        library.stats()
 
 
 def test_close_is_idempotent_and_ends_reads(fixture_index: Path) -> None:

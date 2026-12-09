@@ -102,3 +102,6 @@ CardView #no-subcommands, CardView #no-related { height: auto; margin-top: 1; }
 /* Card: Manual tab (T-8.8). */
 CardView #manual-view { height: 1fr; width: 1fr; }
 CardView #no-manual { height: auto; margin-top: 1; }
+
+/* About screen (T-8.10). */
+AboutScreen #about-body { height: auto; padding: 0 1; }

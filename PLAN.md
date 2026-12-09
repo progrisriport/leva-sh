@@ -819,7 +819,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
     - Cancel by passing a `threading.Event` as `cancel` (any object with `is_set()`); a cancelled build raises `IngestError("build cancelled")` and leaves the old index; phases are `scan`, `render`, `enrich`, `write`, `finalize` (`total` None for scan and finalize) (D-056).
 - Accept: `uv run pytest tests/tui/test_ingest_screen.py -q` (fake builder); `make check`.
 
-- [ ] T-8.10 About screen and snapshot suite
+- [x] T-8.10 About screen and snapshot suite
 - Files: `src/leva/tui/screens/about.py`, `tests/tui/test_snapshots.py`, `tests/tui/__snapshots__/`.
 - Refs: FR-17; TEST-STRATEGY (tui snapshots).
 - Steps:

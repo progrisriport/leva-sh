@@ -23,6 +23,7 @@ KEY_GROUPS: Final[tuple[KeyGroup, ...]] = (
         (
             ("/", "focus search"),
             ("?", "show or hide this help"),
+            ("a", "about, licences"),
             ("Esc", "back, close"),
             ("q", "quit (not in text fields)"),
             ("ctrl+c", "quit"),

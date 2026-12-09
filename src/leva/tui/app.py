@@ -10,6 +10,7 @@ from textual import events
 from textual.app import App
 from textual.binding import Binding, BindingType
 
+from leva import __version__
 from leva.clipboard import Clipboard
 from leva.ingest import BuildReport
 from leva.library import Card, Library
@@ -18,6 +19,7 @@ from leva.paths import LevaPaths
 from leva.tui._confirm import DoublePress
 from leva.tui.messages import OpenCard
 from leva.tui.screens import (
+    AboutScreen,
     CardScreen,
     ErrorScreen,
     HelpScreen,
@@ -36,7 +38,7 @@ INDEX_MISSING = "index missing"
 REBUILD_HINT = "run leva --rebuild"
 SYSTEM_CHANGED_HINT: Final = "system changed: press r twice to rebuild"
 
-_DISABLED_WHILE_BUILDING: Final = frozenset({"focus_search", "help", "rebuild"})
+_DISABLED_WHILE_BUILDING: Final = frozenset({"focus_search", "help", "about", "rebuild"})
 
 
 def built_message(report: BuildReport) -> str:
@@ -68,6 +70,7 @@ class LevaApp(App[int]):
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding("slash", "focus_search", "search", key_display="/"),
         Binding("question_mark", "help", "help", key_display="?"),
+        Binding("a", "about", "about"),
         Binding("q", "quit_app", "quit"),
         Binding("ctrl+c", "quit_app", "quit", show=False, priority=True),
         Binding("r", "rebuild", "rebuild", show=False),
@@ -87,6 +90,7 @@ class LevaApp(App[int]):
         clock: Callable[[], float] = time.monotonic,
         system_changed: bool = False,
         progress_interval: float = PROGRESS_INTERVAL,
+        version: str = __version__,
     ) -> None:
         """Create the app.
 
@@ -104,6 +108,7 @@ class LevaApp(App[int]):
             system_changed: The system changed since the index was built (the CLI computes it);
                 the home then hints at `r r`. The app never computes staleness itself.
             progress_interval: Seconds between two progress refreshes of the ingest screen.
+            version: The Leva version the About screen shows; tests fix it.
         """
         super().__init__()
         self.register_theme(THEME)
@@ -118,6 +123,7 @@ class LevaApp(App[int]):
         self._status_duration = status_duration
         self._system_changed = system_changed
         self._progress_interval = progress_interval
+        self._version = version
         self._rebuild_press = DoublePress(clock=clock)
         self._library: Library | None = None
         self._home: SearchScreen | None = None
@@ -171,6 +177,19 @@ class LevaApp(App[int]):
         else:
             await self.push_screen(HelpScreen(status_duration=self._status_duration))
 
+    async def action_about(self) -> None:
+        """Show the About screen, or close it when it is already on top."""
+        if self._narrow_on_top():
+            return
+        if isinstance(self.screen, AboutScreen):
+            await self.pop_screen()
+        else:
+            await self.push_screen(
+                AboutScreen(
+                    self._library, version=self._version, status_duration=self._status_duration
+                )
+            )
+
     def action_quit_app(self) -> None:
         for screen in self.screen_stack:
             if isinstance(screen, IngestScreen):
@@ -192,7 +211,7 @@ class LevaApp(App[int]):
         action: str,
         parameters: tuple[object, ...],  # noqa: ARG002 - signature fixed by Textual
     ) -> bool | None:
-        """Disable the keys that would leave a running build (`/`, `?`, `r`)."""
+        """Disable the keys that would leave a running build (`/`, `?`, `a`, `r`)."""
         return not (action in _DISABLED_WHILE_BUILDING and self._ingest_running())
 
     async def on_ingest_screen_finished(self, message: IngestScreen.Finished) -> None:

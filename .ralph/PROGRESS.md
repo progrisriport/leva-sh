@@ -451,3 +451,12 @@
 - Test 12 resets through `CardView.show(tar)` directly rather than through the history; the mouse-wheel test posts `events.MouseScrollDown` (Pilot 8.2.8 has no wheel helper).
 - For T-8.10: snapshot of the Manual tab = open a card, press `5`; long lines are cut at the pane width by design (scroll with `shift+→`).
 - `make check` green (2334 passed, 258 deselected; tui coverage ~99%).
+
+## 2026-12-09T03:22:29Z T-8.10 About screen and snapshot suite — DONE
+- `leva.tui.screens.AboutScreen` (`about.py`: `about_text`, `CODE_LICENCE`, `CONTENT_LICENCE`, `UNKNOWN`, `NO_INDEX`), global `a` (toggle, no-op under the size guard, disabled while a build runs, text in inputs), `LevaApp(..., version=leva.__version__)`, `Library.meta()`/`stats()` and `IndexStats` re-exported from `leva.library`. D-070.
+- Snapshots in `tests/tui/__snapshots__/test_snapshots/` (22 SVG): search results/home, card `git` tabs 1–5, ingest progress (held `FakeBuilder`), About, `index missing` error at 120x40 and 70x30; size guard at 50x20 and 80x10. The reviewer also read the About, search, ingest, card, error and narrow PNGs.
+- For T-8.R (design-system checklist on every screen): footers are cut at the width (70x30 Card ends `? h`); the search-box footer lacks `? a q` (Textual hides app letter keys while the Input has the focus; UX.md §3.1 wants `a about`); the narrow-screen message is not in a box; the size guard footer lists keys that do nothing there; the Manual tab's horizontal scrollbar is a 2-row `$border` bar at 70x30; the ingest percent may render bold.
+- For T-8.11: placeholder highlighting and the `>` marker will change the card and search snapshots; regenerate with `--snapshot-update` and review each changed SVG.
+- For T-9.x: `about_text(version, meta, stats).plain` is ready for `leva --about`; the attribution collapses whitespace into one paragraph.
+- Reviewer tidy: snapshot test `size` parameters typed `tuple[int, int]`; ticked PLAN and wrote this entry (the executor left both undone).
+- `make check` green (2375 passed, 258 deselected; tui coverage 98.8%); `pytest tests/tui` green on a second run (304 passed, 22 snapshots).

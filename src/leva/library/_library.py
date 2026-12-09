@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 from leva.library._card import Card, merge_examples, subcommand_examples
 from leva.library._history import History
 from leva.model import Entry, Section, Subcommand
-from leva.repo import Repository
+from leva.repo import IndexStats, Repository
 from leva.search import Searcher, SearchResult
 
 
@@ -77,6 +79,14 @@ class Library:
     def attribution(self) -> str:
         """Return the attribution text of the index, ``""`` when it has none."""
         return self._repo.meta().get("attribution", "")
+
+    def meta(self) -> Mapping[str, str]:
+        """Return the meta items of the index (``Repository.meta()``, sorted keys)."""
+        return self._repo.meta()
+
+    def stats(self) -> IndexStats:
+        """Return the index counts (``Repository.stats()``)."""
+        return self._repo.stats()
 
     def close(self) -> None:
         """Close the index; calling it again does nothing."""
