@@ -232,9 +232,13 @@ class CardView(Vertical):
         return None if shown is None else shown.selected
 
     def focus_content(self) -> None:
-        """Focus the content widget of the active tab, or the view itself when it shows none."""
+        """Focus the content widget of the active tab, or the view itself when it shows none.
+
+        The focus moves now (`Screen.set_focus`), not on a later message, so a key pressed
+        right after a tab switch already reaches the new tab's content.
+        """
         target = self._content_widget()
-        (target if target is not None else self).focus()
+        self.screen.set_focus(target if target is not None else self)
 
     def select_tab(self, tab: str) -> None:
         """Make `tab` the active tab.
@@ -244,8 +248,11 @@ class CardView(Vertical):
         """
         if tab not in TAB_IDS:
             raise ValueError(f"unknown tab {tab!r}, expected one of {TAB_IDS}")
+        owned = self._owns_focus()
         self.query_one(TabbedContent).active = tab
         self._load_manual()
+        if owned:
+            self.focus_content()
 
     def show(self, card: Card, trail: Sequence[Card] = ()) -> None:
         """Show `card` on the Overview tab; `trail` is the history up to and including it."""
@@ -260,10 +267,7 @@ class CardView(Vertical):
         self._show_subcommands(card)
         self._show_related(card)
         self._show_manual(card)
-        owned = self._owns_focus()
         self.select_tab("overview")
-        if owned:
-            self.call_after_refresh(self.focus_content)
 
     def action_show_tab(self, tab: str) -> None:
         self.select_tab(tab)
@@ -279,7 +283,7 @@ class CardView(Vertical):
         """
         self._load_manual()
         if self._owns_focus():
-            self.call_after_refresh(self.focus_content)
+            self.focus_content()
 
     def _load_manual(self) -> None:
         """Build the manual lines when the Manual tab is active and the card has sections."""

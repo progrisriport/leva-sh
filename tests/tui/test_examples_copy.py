@@ -275,6 +275,29 @@ async def test_down_then_c_copies_the_second_example(library: Library) -> None:
         assert clipboard.last == "tar -xf archive.tar.gz"
 
 
+async def test_select_tab_moves_the_focus_before_any_further_message(library: Library) -> None:
+    # A key typed right after the tab key must reach the new tab's list: the focus may not
+    # wait for a later message or refresh (the race that made the gate flaky under load).
+    app = card_app(library, "tar", FakeClipboard())
+    async with app.run_test(size=MEDIUM) as pilot:
+        await pilot.pause()
+        view = app.screen.query_one(CardView)
+
+        view.select_tab("examples")
+
+        assert app.focused is app.screen.query_one("#examples-list")
+
+
+async def test_a_key_right_after_the_tab_key_reaches_the_new_tab(library: Library) -> None:
+    clipboard = FakeClipboard()
+    app = card_app(library, "tar", clipboard)
+    async with app.run_test(size=MEDIUM) as pilot:
+        await pilot.press("2", "down", "c")
+        await pilot.pause()
+
+        assert clipboard.last == "tar -xf archive.tar.gz"
+
+
 async def test_the_cursor_skips_the_tldr_label_in_the_examples_tab(library: Library) -> None:
     clipboard = FakeClipboard()
     app = card_app(library, "tar", clipboard)

@@ -520,3 +520,10 @@
 - df asserts only the header and line shape (figures depend on the Mac); du asserts names and structure, never block counts.
 - For T-10.R: a command run under a second name can change option meaning (less as more); CB should ask authors to check the page for an "invoked as" section when one binary serves two names.
 - Acceptance: `make verify CMD=<entry>` exit 0 for all eight; live attach test passed; `tests/integration/test_content_real.py` 3 passed; `make check` green (2477 passed, coverage gate passed).
+
+## 2026-12-09T13:10:00Z repair: TUI focus race under load — DONE
+- Interactive session after the night run. Cause of the "TUI-under-load flake" (T-10.1, T-10.3, T-10.5, T-9.R entries): `CardView` moved the focus after a tab switch with `call_after_refresh` + `Widget.focus` (`call_later`), so a key or assertion right after the tab key could still see the old focus. Fix and rule in D-075: `select_tab` focuses synchronously with `Screen.set_focus`.
+- Reproduced first: `tests/tui` alone green, under 10 `yes` busy loops red about every second run (`test_the_cursor_skips_the_tldr_label_in_the_examples_tab`, `test_copy_on_the_subcommands_tab_has_no_example_to_copy`, `test_brackets_jump_between_sections`, snapshots of the subcommands tab). A test-only fix (three `pilot.pause()` rounds per wait) was tried and rejected: still red under load.
+- New tests in `tests/tui/test_examples_copy.py`: focus moves inside `select_tab` (red 3/3 without the fix), and `2 down c` in one press copies the second example.
+- Under load after the fix: `tests/tui` 306 passed 4 runs out of 4.
+- Left from the night: T-10.2, T-10.4, T-10.6 stopped at the usage limit (diffs in `.ralph/logs/1209-1131*-unfinished.diff`), stale branch `ralph/failed/T-10.1-1209092357` (T-10.1 merged later as `a92ee86`).
