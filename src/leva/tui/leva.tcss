@@ -1,0 +1,43 @@
+/* Leva global stylesheet.
+   Colours are defined only here and in theme.py. The only `background:` value is
+   `ansi_default` (a reset to the terminal's own background), see D-012 and S-1. */
+
+Screen { background: ansi_default; color: #D4D4D4; }
+
+/* Body box used by every screen. */
+.box { border: solid #3A3A3A; background: ansi_default;
+    border-title-color: #E8B84B; border-title-style: none;
+    border-subtitle-color: #7A7A7A; border-subtitle-style: none; }
+
+Input { border: solid #3A3A3A; background: ansi_default; color: #D4D4D4;
+    &:focus { border: solid #E8B84B; background-tint: transparent; }
+    &>.input--placeholder { color: #7A7A7A; text-style: none; }
+    &>.input--cursor { background: ansi_default; color: #E8B84B; text-style: reverse; }
+}
+
+OptionList { border: none; background: ansi_default; background-tint: transparent; padding: 0;
+    &:focus { background-tint: transparent; }
+    &>.option-list--option { color: #D4D4D4; }
+    &>.option-list--option-disabled { color: #7A7A7A; }
+    &>.option-list--option-highlighted { color: #E8B84B; text-style: bold;
+        background: ansi_default; }
+    &>.option-list--option-hover { background: ansi_default; }
+    &>.option-list--option-hover-highlighted { color: #E8B84B; text-style: bold;
+        background: ansi_default; }
+    &>.option-list--separator { color: #3A3A3A; }
+}
+
+Tabs { background: ansi_default; height: 1; }
+Tabs Underline { display: none; }
+Tab { background: ansi_default; color: #7A7A7A; text-style: none;
+    &.-active { color: #E8B84B; text-style: none; background: ansi_default; }
+    &:hover { background: ansi_default; }
+}
+TabbedContent, TabPane, ContentSwitcher { background: ansi_default; }
+
+VerticalScroll { background: ansi_default; scrollbar-size-vertical: 1; }
+
+Toast { background: ansi_default; border: solid #3A3A3A; color: #D4D4D4;
+    border-title-color: #E8B84B;
+    &.-information { border-left: solid #3A3A3A; }
+}

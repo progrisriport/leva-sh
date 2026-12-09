@@ -728,7 +728,7 @@ Each review writes `docs/design/leva-sh/reviews/phase-N.md` (checked items, find
 ### Phase 8 — TUI
 UI note: T-8.1 to T-8.10 use only conventions the design system already approves (palette, borders, header/footer, one-line green/red messages, bold+accent selection). Placeholder highlighting and the `>` marker are T-8.11.
 
-- [ ] T-8.1 Theme and stylesheet
+- [x] T-8.1 Theme and stylesheet
 - Files: `src/leva/tui/{__init__.py,theme.py,leva.tcss}`, `tests/tui/test_theme.py`.
 - Refs: ADR-0005; S-1; D-012.
 - Steps:

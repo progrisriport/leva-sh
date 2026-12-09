@@ -378,3 +378,11 @@
 - Not fixed, carried forward (note §Follow-ups): tldr alias pages (526 `tldr` static failures; filter = converter change + `CONVERTER_REVISION`, T-10.x), multiline `stdout_regex` anchors, `sed -i` only exit-checked, section extractor gaps (`a | b`, LEGACY SUBCOMMANDS), `git-list` guides, `related` names unchecked, loose note kinds.
 - Numbers: `--stats` 235 examples, exec 69.8%, static 30.2%, skip 0.0%; live index 3431 entries, 32 curated, summary share 0.9626; tldr static 3 830 / 22 877 (16.7%).
 - `make check` green (2067 passed, 258 deselected); `make live` 258 passed.
+
+## 2026-12-09T00:20:00Z T-8.1 Theme and stylesheet — DONE
+- `leva.tui.theme`: palette constants + read-only `PALETTE`, `STYLE_*` Rich styles (only `STYLE_SELECTED` bold, none sets bgcolor), `THEME` (exactly the S-1 Theme, built from the constants, name `leva`), `STYLESHEET` path. `leva.tcss`: S-1 CSS minus the demo rules, plus `.box` (body box) and `.option-list--option-disabled` in secondary. No deviation from S-1, no DECISIONS entry.
+- For T-8.2+: colours only via `.box`/tcss rules or the `STYLE_*` constants in `leva.tui.theme`. Apps install with `register_theme(THEME)` + `self.theme = THEME_NAME` and `CSS_PATH = STYLESHEET`.
+- New widgets with hard-coded `:ansi` rules (Input suggester or `-invalid`, DataTable, Markdown, ...) need explicit tcss overrides (S-1 rules); `test_theme.py` rejects any non-palette colour, any `background:` other than `ansi_default` and any non-`solid` border keyword.
+- `test_theme.py` (17 tests): tcss parser checks; Pilot smoke test asserts Input border grey -> accent on focus, `.box` solid border, OptionList highlighted bold accent.
+- Reviewer tidy: the smoke test queries the search input by id (the app has three Inputs).
+- `make check` green (2084 passed, 258 deselected; tui coverage 100%).
