@@ -12,24 +12,13 @@ import argparse
 import os
 import sys
 from collections.abc import Callable, Mapping, Sequence
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import Protocol
 
-import leva
+import leva.cli
 from leva.config import LevaConfig
-from leva.content import CuratedYamlProvider, TldrSnapshotProvider, default_root
 from leva.ingest import BuildReport, IndexBuilder, ProgressSink, Staleness
-from leva.manparse import MandocRenderer
 from leva.model import LevaError
-from leva.sources import (
-    DEFAULT_BIN_DIRS,
-    ExecutableScanner,
-    ManPageLocator,
-    SystemInfo,
-    discover_man_dirs,
-    run_manpath,
-)
 
 
 class Builder(Protocol):
@@ -59,20 +48,8 @@ class _WarningProgress:
 
 
 def make_builder(env: Mapping[str, str]) -> IndexBuilder:
-    """Return a builder over this Mac's man pages, executables and bundled content (D-056)."""
-    config = LevaConfig()
-    root = default_root()
-    return IndexBuilder(
-        executables=ExecutableScanner(DEFAULT_BIN_DIRS),
-        man=ManPageLocator(discover_man_dirs(run_manpath(env)), config.sections),
-        renderer=MandocRenderer(),
-        providers=(CuratedYamlProvider(root), TldrSnapshotProvider(root)),
-        system=SystemInfo.detect(),
-        config_digest=config.digest(),
-        clock=lambda: datetime.now(UTC),
-        leva_version=leva.__version__,
-        content_root=root,
-    )
+    """Return the default-config builder of the CLI wiring (D-056, D-072)."""
+    return leva.cli.make_builder(LevaConfig(), env)
 
 
 def _report(out: Path, report: BuildReport) -> None:

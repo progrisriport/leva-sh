@@ -855,7 +855,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
   - Rotating log, 1 MB × 3, in `paths.log_dir`; never on stdout.
 - Accept: `uv run pytest tests/unit/test_cli_args.py -q`; `uv run leva --help` exits 0; `uv run leva --version`; `make check`.
 
-- [ ] T-9.2 Composition root and headless rebuild
+- [x] T-9.2 Composition root and headless rebuild
 - Files: `src/leva/cli/_wiring.py`, `tests/integration/test_cli_wiring.py`, `tests/tui/test_cli_smoke.py`.
 - Refs: ARCHITECTURE §3, §5; DITS §15; D-012, D-014.
 - Steps:

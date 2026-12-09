@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TextIO, TypeAlias
 
+from leva.cli._wiring import BuilderFactory, make_builder
 from leva.clipboard import Clipboard, PbcopyClipboard
 from leva.tui import LevaApp
 
@@ -32,6 +33,7 @@ class Runtime:
         interactive: Whether stdin and stdout are both terminals.
         run_app: Runs a Textual app and returns its exit code.
         clipboard: Where the app copies examples.
+        make_builder: Makes the index builder from the config and `env`.
     """
 
     env: Mapping[str, str]
@@ -41,6 +43,7 @@ class Runtime:
     interactive: bool
     run_app: AppRunner = run_app
     clipboard: Clipboard = field(default_factory=PbcopyClipboard)
+    make_builder: BuilderFactory = make_builder
 
     @classmethod
     def from_process(cls) -> Runtime:

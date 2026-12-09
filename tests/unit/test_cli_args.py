@@ -36,7 +36,9 @@ def test_parse_args_collects_the_query_words(argv: list[str], query: str) -> Non
     assert (out, err) == ("", "")
 
 
-@pytest.mark.parametrize(("flag", "action"), [("--version", "version"), ("--about", "about")])
+@pytest.mark.parametrize(
+    ("flag", "action"), [("--version", "version"), ("--about", "about"), ("--rebuild", "rebuild")]
+)
 def test_parse_args_recognises_the_info_flags(flag: str, action: str) -> None:
     result, _, _ = _parse([flag])
 
@@ -51,7 +53,16 @@ def test_parse_args_rejects_about_with_version() -> None:
     assert out == ""
 
 
-@pytest.mark.parametrize("flag", ["--about", "--version"])
+@pytest.mark.parametrize("other", ["--about", "--version"])
+def test_parse_args_rejects_rebuild_with_another_flag(other: str) -> None:
+    result, out, err = _parse(["--rebuild", other])
+
+    assert result == 2
+    assert "not allowed with argument" in err
+    assert out == ""
+
+
+@pytest.mark.parametrize("flag", ["--about", "--version", "--rebuild"])
 def test_parse_args_rejects_an_info_flag_with_a_query(flag: str) -> None:
     result, out, err = _parse([flag, "ls"])
 
@@ -67,6 +78,13 @@ def test_parse_args_rejects_unknown_options(flag: str) -> None:
     assert result == 2
     assert err.startswith("usage: leva")
     assert out == ""
+
+
+def test_parse_args_lists_rebuild_in_the_help() -> None:
+    _, out, _ = _parse(["--help"])
+
+    assert "--rebuild" in out
+    assert "build the index again, without the TUI" in out
 
 
 @pytest.mark.parametrize("flag", ["--help", "-h"])

@@ -10,6 +10,7 @@ from typing import Final
 import leva
 from leva.cli._args import Invocation, parse_args
 from leva.cli._logging import log_to_file
+from leva.cli._rebuild import rebuild
 from leva.cli._runtime import Runtime
 from leva.cli._wiring import create_app, open_library, start_target
 from leva.content import content_version, default_root
@@ -63,6 +64,8 @@ def _dispatch(inv: Invocation, runtime: Runtime) -> int:
         try:
             if inv.action == "about":
                 return _about(paths, runtime)
+            if inv.action == "rebuild":
+                return rebuild(paths, runtime)
             return _tui(inv, paths, runtime)
         except LevaError as exc:
             hint = f" (hint: {exc.hint})" if exc.hint else ""

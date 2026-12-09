@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import io
 import logging
 import os
 import re
 import sys
+from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from importlib import metadata
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
@@ -13,18 +16,27 @@ from pathlib import Path
 import pytest
 
 import leva
-from leva.cli import Runtime, main
+import leva.cli._wiring as wiring
+from leva.cli import Runtime, main, make_builder
 from leva.cli._logging import LOG_BACKUPS, LOG_FILE_NAME, MAX_LOG_BYTES, log_to_file
+from leva.cli._rebuild import LineProgress
+from leva.cli._wiring import Builder
 from leva.clipboard import PbcopyClipboard
+from leva.config import LevaConfig
 from leva.content import content_version, default_root
-from leva.model import IndexUnavailableError
+from leva.ingest import BUSY, IndexBuilder, Staleness
+from leva.model import IndexUnavailableError, IngestError
 from leva.paths import LevaPaths
 from leva.repo import Repository
+from leva.sources import SystemInfo
 from leva.store import open_readonly
 from leva.tui import LevaApp, about_text
-from tests.support.cli import cli_harness
+from tests.support.cli import FakeIndexBuilder, cli_harness
 from tests.support.index_factory import build_fixture_index
+from tools import build_index
 
+CONTENT = Path(__file__).resolve().parents[1] / "fixtures" / "content" / "valid"
+BUSY_HINT = "wait for it to finish, then try again"
 NEEDS_TTY = "leva needs an interactive terminal\n"
 
 
@@ -263,3 +275,186 @@ def test_the_console_script_points_at_main() -> None:
     scripts = {ep.name: ep.value for ep in metadata.entry_points(group="console_scripts")}
 
     assert scripts["leva"] == "leva.cli:main"
+
+
+def test_rebuild_builds_headless_and_reports_on_stderr(tmp_path: Path) -> None:
+    h = cli_harness(interactive=False, builder=FakeIndexBuilder(warnings=("probe failed: git",)))
+
+    assert main(["--rebuild"], runtime=h.runtime) == 0
+
+    assert h.builder.build_calls == [tmp_path / "index.db"]
+    assert h.stdout.getvalue() == ""
+    assert h.stderr.getvalue().splitlines() == [
+        "scan...",
+        "write (2)...",
+        "warning: probe failed: git",
+        "skipped x(1): unreadable",
+        f"built {tmp_path / 'index.db'}: 2 entries, 1 curated, 1 skipped in 2.5s",
+    ]
+    assert h.apps == []
+
+
+def test_rebuild_builds_even_when_the_index_is_fresh() -> None:
+    h = cli_harness(builder=FakeIndexBuilder(Staleness.FRESH))
+
+    assert main(["--rebuild"], runtime=h.runtime) == 0
+
+    assert h.builder.staleness_calls == []
+    assert len(h.builder.build_calls) == 1
+
+
+def test_rebuild_with_a_busy_lock_fails_with_the_busy_message(tmp_path: Path) -> None:
+    error = IngestError(BUSY, hint=BUSY_HINT)
+    h = cli_harness(builder=FakeIndexBuilder(error=error))
+
+    assert main(["--rebuild"], runtime=h.runtime) == 1
+
+    assert h.stderr.getvalue().endswith(
+        f"error: another leva is building the index\nhint: {BUSY_HINT}\n"
+    )
+    log = (tmp_path / "logs" / LOG_FILE_NAME).read_text(encoding="utf-8")
+    assert "ERROR leva.cli: another leva is building the index" in log
+
+
+def test_rebuild_interrupted_returns_130() -> None:
+    h = cli_harness(builder=FakeIndexBuilder(error=KeyboardInterrupt()))
+
+    assert main(["--rebuild"], runtime=h.runtime) == 130
+
+
+def test_rebuild_with_an_invalid_config_never_makes_a_builder(tmp_path: Path) -> None:
+    (tmp_path / "config.toml").write_text("sections = [", encoding="utf-8")
+    h = cli_harness()
+
+    assert main(["--rebuild"], runtime=h.runtime) == 1
+
+    err = h.stderr.getvalue()
+    assert err.startswith("error: config.toml: invalid TOML at line")
+    assert "hint: edit" in err
+    assert h.configs == []
+    assert h.builder.build_calls == []
+
+
+@pytest.mark.parametrize(("argv", "interactive"), [(["--rebuild"], False), (["ls"], True)])
+def test_the_config_and_env_reach_the_builder_factory(
+    argv: list[str], interactive: bool, tmp_path: Path
+) -> None:
+    (tmp_path / "config.toml").write_text('sections = ["1"]\n', encoding="utf-8")
+    h = cli_harness(interactive=interactive)
+    envs: list[Mapping[str, str]] = []
+
+    def factory(config: LevaConfig, env: Mapping[str, str]) -> Builder:
+        envs.append(env)
+        return h.runtime.make_builder(config, env)
+
+    runtime = replace(h.runtime, make_builder=factory)
+
+    assert main(argv, runtime=runtime) == 0
+
+    assert h.configs[-1].sections == ("1",)
+    assert envs == [runtime.env]
+
+
+@pytest.mark.parametrize(
+    ("state", "needs_build", "system_changed"),
+    [
+        (Staleness.FRESH, False, False),
+        (Staleness.MISSING, True, False),
+        (Staleness.VERSION_CHANGED, True, False),
+        (Staleness.SYSTEM_CHANGED, False, True),
+    ],
+)
+def test_tui_launch_maps_the_staleness_to_the_app(
+    state: Staleness, needs_build: bool, system_changed: bool, tmp_path: Path
+) -> None:
+    h = cli_harness(interactive=True, builder=FakeIndexBuilder(state))
+
+    assert main(["ls"], runtime=h.runtime) == 0
+
+    (app,) = h.apps
+    # no public accessor: the app only acts on these inside `run`, which the harness skips
+    assert app._needs_build is needs_build
+    assert app._system_changed is system_changed
+    assert app._builder is h.builder
+    assert h.builder.staleness_calls == [tmp_path / "index.db"]
+    assert h.builder.build_calls == []
+
+
+def test_line_progress_writes_one_line_per_phase_and_warning() -> None:
+    stream = io.StringIO()
+    progress = LineProgress(stream)
+
+    progress.phase("scan", None)
+    progress.phase("render", 0)
+    progress.phase("write", 2654)
+    progress.advance(5)
+    progress.warn("probe failed: git")
+
+    assert stream.getvalue() == (
+        "scan...\nrender (0)...\nwrite (2654)...\nwarning: probe failed: git\n"
+    )
+
+
+def test_make_builder_follows_the_config_and_the_injected_discovery(tmp_path: Path) -> None:
+    seen: list[tuple[Mapping[str, str], tuple[Path, ...]]] = []
+
+    def man_dirs(env: Mapping[str, str], extra: Sequence[Path]) -> tuple[Path, ...]:
+        seen.append((env, tuple(extra)))
+        return (tmp_path / "m",)
+
+    env = {"PATH": "/x"}
+
+    def make(config: LevaConfig) -> IndexBuilder:
+        return make_builder(
+            config,
+            env,
+            bin_dirs=(tmp_path / "a",),
+            man_dirs=man_dirs,
+            system=lambda: SystemInfo("26.2", "25C56", "arm64"),
+            content_root=CONTENT,
+        )
+
+    config = LevaConfig(extra_bin_dirs=(tmp_path / "b",), extra_man_paths=(tmp_path / "m",))
+    builder = make(config)
+
+    assert seen == [(env, (tmp_path / "m",))]
+    assert make(config).fingerprint() == builder.fingerprint()
+    assert make(replace(config, sections=("1",))).fingerprint() != builder.fingerprint()
+
+
+def test_make_builder_propagates_a_discovery_failure() -> None:
+    def man_dirs(env: Mapping[str, str], extra: Sequence[Path]) -> tuple[Path, ...]:
+        raise IngestError("manpath failed")
+
+    with pytest.raises(IngestError, match="manpath failed"):
+        make_builder(LevaConfig(), {}, man_dirs=man_dirs, content_root=CONTENT)
+
+
+def test_default_man_dirs_composes_manpath_and_discovery(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(wiring, "run_manpath", lambda env: "/x/man:/y/man")
+
+    dirs = wiring.default_man_dirs({}, (tmp_path / "extra",))
+
+    assert dirs[:2] == (Path("/x/man"), Path("/y/man"))
+    assert dirs[-1] == tmp_path / "extra"
+
+
+def test_now_utc_is_timezone_aware() -> None:
+    assert wiring.now_utc().utcoffset() is not None
+
+
+def test_build_index_tool_delegates_to_the_cli_wiring(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[LevaConfig, Mapping[str, str]]] = []
+    sentinel = object()
+
+    def fake_make_builder(config: LevaConfig, env: Mapping[str, str]) -> object:
+        calls.append((config, env))
+        return sentinel
+
+    monkeypatch.setattr(leva.cli, "make_builder", fake_make_builder)
+    env = {"PATH": "/x"}
+
+    assert build_index.make_builder(env) is sentinel
+    assert calls == [(LevaConfig(), env)]

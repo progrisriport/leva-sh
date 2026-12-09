@@ -10,7 +10,8 @@ from typing import TYPE_CHECKING, Literal, NoReturn, TextIO, TypeAlias
 if TYPE_CHECKING:
     from _typeshed import SupportsWrite
 
-Action: TypeAlias = Literal["tui", "about", "version"]
+Action: TypeAlias = Literal["tui", "about", "version", "rebuild"]
+_FLAG_ACTIONS: tuple[Literal["about", "version", "rebuild"], ...] = ("about", "version", "rebuild")
 
 _DESCRIPTION = "A terminal encyclopedia of shell commands."
 
@@ -70,6 +71,9 @@ def _build_parser(stdout: TextIO, stderr: TextIO) -> _Parser:
         help="show version, index facts, licences and attribution",
     )
     group.add_argument("--version", action="store_true", help="show the leva and content versions")
+    group.add_argument(
+        "--rebuild", action="store_true", help="build the index again, without the TUI"
+    )
     return parser
 
 
@@ -80,11 +84,12 @@ def _query_words(words: list[str]) -> list[str]:
 
 def _invocation(parser: _Parser, namespace: argparse.Namespace) -> Invocation:
     words = _query_words(namespace.query)
-    if not (namespace.about or namespace.version):
+    action = next((name for name in _FLAG_ACTIONS if getattr(namespace, name)), None)
+    if action is None:
         return Invocation("tui", " ".join(words))
     if words:
-        parser.error(f"--{'about' if namespace.about else 'version'} takes no query")
-    return Invocation("about" if namespace.about else "version")
+        parser.error(f"--{action} takes no query")
+    return Invocation(action)
 
 
 def parse_args(argv: Sequence[str], *, stdout: TextIO, stderr: TextIO) -> Invocation | int:
