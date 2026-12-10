@@ -113,7 +113,7 @@ Inside the TUI:
 
 In development, usable from source. The TUI, the CLI and `leva doctor` work;
 curated content and the final polish are still in progress.
-Last updated 2026-12-10: 67 of 97 planned tasks done.
+Last updated 2026-12-10: 70 of 97 planned tasks done.
 
 | Phase | Scope | State |
 |---|---|---|
@@ -127,7 +127,7 @@ Last updated 2026-12-10: 67 of 97 planned tasks done.
 | 7 | Example verification and first curated commands | done |
 | 8 | TUI | done, except the new visual conventions |
 | 9 | CLI and `doctor` | done |
-| 10 | Curated content expansion | in progress (58 of 150+ commands curated) |
+| 10 | Curated content expansion | in progress (86 of 150+ commands curated) |
 | 11 | Performance, robustness, polish | planned |
 
 Recipes are planned for v1.x and tutorials for v2.
