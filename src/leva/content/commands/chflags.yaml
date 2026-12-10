@@ -1,0 +1,105 @@
+schema: 1
+kind: command
+name: chflags
+section: "1"
+summary: Set or clear file flags such as hidden or immutable, which sit outside the normal permissions.
+explain: >-
+  chflags changes the BSD file flags of files and folders. Flags are extra switches kept next
+  to the permission bits, for example hidden, which hides an item from Finder, or uchg, which
+  marks it immutable. You give a comma separated list of keyword names, or an octal number,
+  and putting no in front of a keyword clears that flag. Use ls -lO to see the flags a file
+  has.
+intents:
+  - hide a file from Finder
+  - unhide a file
+  - lock a file so it cannot be changed
+  - make a file immutable
+  - remove the immutable flag
+  - show hidden files flags
+  - clear all file flags
+tags:
+  - files
+  - flags
+  - finder
+notes:
+  - kind: macos
+    text: >-
+      The hidden flag only hides an item from the graphical interface; it still shows in ls
+      -a and in Terminal. Run ls -lO to see the flags column, where a dash means none. Some
+      flags, such as schg and sappnd, can only be set by the super-user.
+  - kind: safety
+    text: >-
+      uchg sets the user immutable flag, and the file stays locked until you run chflags
+      nouchg on it. Write the keyword exactly: putting no before a keyword clears it, so
+      nouchg and uchg do opposite things.
+  - kind: bsd-gnu
+    text: >-
+      File flags are a BSD feature; Linux has similar attributes set with chattr, but the
+      names and options differ. On a symbolic link chflags succeeds and does nothing unless
+      you give -h, or -H or -L together with -R.
+examples:
+  - id: chflags-hidden
+    desc: Hide a file from Finder
+    cmd: chflags hidden {{file}} && ls -lO {{file}}
+    verify:
+      mode: exec
+      setup: touch notes.txt
+      bind:
+        file: notes.txt
+      stdout_regex: '^-rw-r--r--[@+]? +1 \S+ +\S+ +hidden +.* notes\.txt$'
+  - id: chflags-nohidden
+    desc: Make a hidden file visible in Finder again
+    cmd: chflags nohidden {{file}} && ls -lO {{file}}
+    verify:
+      mode: exec
+      setup: touch notes.txt && chflags hidden notes.txt
+      bind:
+        file: notes.txt
+      stdout_regex: '^-rw-r--r--[@+]? +1 \S+ +\S+ +- +.* notes\.txt$'
+  - id: chflags-nodump
+    desc: Mark a file to be skipped by dump backups
+    cmd: chflags nodump {{file}} && ls -lO {{file}}
+    verify:
+      mode: exec
+      setup: touch cache.db
+      bind:
+        file: cache.db
+      stdout_regex: '^-rw-r--r--[@+]? +1 \S+ +\S+ +nodump +.* cache\.db$'
+  - id: chflags-lock
+    desc: Lock a file so it cannot be changed or deleted
+    cmd: chflags uchg {{file}}
+    danger: the file cannot be modified, renamed or deleted, even by its owner, until nouchg is set
+    verify:
+      mode: static
+      reason: An immutable file would leave the verify sandbox undeletable, so the example is only checked against the man page.
+  - id: chflags-unlock
+    desc: Remove the immutable flag again
+    cmd: chflags nouchg {{file}}
+    verify:
+      mode: static
+      reason: Its setup would need an immutable file, which would leave the verify sandbox undeletable if the check failed.
+  - id: chflags-recursive
+    desc: Clear every flag on a folder and everything inside it
+    cmd: chflags -R 0 {{directory}} && ls -lO {{directory}}
+    danger: removes every flag below the path, including hidden and nodump
+    verify:
+      mode: exec
+      setup: mkdir photos && touch photos/a.jpg && chflags hidden photos/a.jpg
+      bind:
+        directory: photos
+      stdout_regex: '^-rw-r--r--[@+]? +1 \S+ +\S+ +- +.* a\.jpg$'
+  - id: chflags-verbose
+    desc: Print the name of each file whose flags are changed
+    cmd: chflags -Rv hidden {{directory}}
+    verify:
+      mode: exec
+      setup: mkdir drafts && touch drafts/a.txt
+      bind:
+        directory: drafts
+      stdout_contains:
+        - drafts/a.txt
+related:
+  - chmod
+  - ls
+  - stat
+  - xattr

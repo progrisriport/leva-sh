@@ -1,0 +1,128 @@
+schema: 1
+kind: command
+name: chown
+section: "8"
+summary: Change the owner and group of files and folders, for one item or a whole tree.
+explain: >-
+  chown sets which user owns a file and which group it belongs to. You write owner,
+  owner:group or :group, using names or numeric ids. Only the super-user can give a file to
+  another user, and a normal user can only move a file to a group they belong to. A symbolic
+  link you name is left alone unless you add -h, which changes the link itself. With -R the
+  change goes through a whole folder tree.
+intents:
+  - change file owner
+  - change owner and group of a file
+  - give a file to another user
+  - fix files owned by root
+  - set group of a file
+  - change ownership of a folder recursively
+  - chown user group
+tags:
+  - permissions
+  - files
+  - users
+notes:
+  - kind: safety
+    text: >-
+      chown -R rewrites the owner of every file below the path. Pointed at the wrong folder,
+      or at a wildcard such as .* that also matches the parent folder, it can leave you
+      unable to use your own files or hand system files to the wrong user. Check the path
+      with ls -ld first.
+  - kind: bsd-gnu
+    text: >-
+      The group is separated from the owner by a colon, as in user:group. The old dot form
+      was dropped so that names may contain dots. -v prints each file it changes and -vv
+      also prints the old and new numeric ids; -n reads the owner and group as numbers
+      without looking up names.
+  - kind: bsd-gnu
+    text: >-
+      Symbolic links named on the command line are silently left unchanged unless you give
+      -h, where GNU chown would change the file they point to. With -R the link itself is changed by default (-P), and -H or -L make chown follow
+      links instead.
+examples:
+  - id: chown-owner
+    desc: Set the owner of a file, here to yourself
+    cmd: chown {{owner}} {{file}} && ls -l {{file}}
+    verify:
+      mode: exec
+      setup: touch data.txt
+      bind:
+        owner: $(id -un)
+        file: data.txt
+      stdout_regex: '^-rw-r--r--[@+]? .* data\.txt$'
+  - id: chown-owner-group
+    desc: Set the owner and the group in one go
+    cmd: chown {{owner}}:{{group}} {{file}} && ls -l {{file}}
+    verify:
+      mode: exec
+      setup: touch data.txt
+      bind:
+        owner: $(id -un)
+        group: staff
+        file: data.txt
+      stdout_regex: '^-rw-r--r--[@+]? +1 \S+ +staff +.* data\.txt$'
+  - id: chown-group-only
+    desc: Change only the group, leaving the owner as it is
+    cmd: chown :{{group}} {{file}} && ls -l {{file}}
+    verify:
+      mode: exec
+      setup: touch data.txt
+      bind:
+        group: staff
+        file: data.txt
+      stdout_regex: '^-rw-r--r--[@+]? +1 \S+ +staff +.* data\.txt$'
+  - id: chown-recursive
+    desc: Change owner and group of a folder and everything inside it
+    cmd: chown -R {{owner}}:{{group}} {{directory}} && ls -l {{directory}}
+    danger: rewrites the owner of every file below the path, so a wrong path can lock you out of your own files
+    verify:
+      mode: exec
+      setup: mkdir project && touch project/main.c
+      bind:
+        owner: $(id -un)
+        group: staff
+        directory: project
+      stdout_regex: '^-rw-r--r--[@+]? +1 \S+ +staff +.* main\.c$'
+  - id: chown-symlink
+    desc: Change the owner of a symbolic link itself instead of its target
+    cmd: chown -h {{owner}} {{link}} && ls -l {{link}}
+    verify:
+      mode: exec
+      setup: touch target.txt && ln -s target.txt current
+      bind:
+        owner: $(id -un)
+        link: current
+      stdout_regex: '^lrwxr-xr-x[@+]? .* current -> target\.txt$'
+  - id: chown-numeric
+    desc: Use a numeric user id without looking the name up
+    cmd: chown -n {{uid}} {{file}} && ls -ln {{file}}
+    verify:
+      mode: exec
+      setup: touch data.txt
+      bind:
+        uid: $(id -u)
+        file: data.txt
+      stdout_regex: '^-rw-r--r--[@+]? +1 \d+ +\d+ +.* data\.txt$'
+  - id: chown-verbose
+    desc: Print the name of each file as its owner is set
+    cmd: chown -v {{owner}} {{file}}
+    verify:
+      mode: exec
+      setup: touch data.txt
+      bind:
+        owner: $(id -un)
+        file: data.txt
+      stdout_contains:
+        - data.txt
+  - id: chown-other-user
+    desc: Give a file to another user, which needs the super-user
+    cmd: sudo chown {{user}}:{{group}} {{file}}
+    verify:
+      mode: static
+      reason: Changing the owner to another user needs root, and user and group names depend on this Mac's accounts.
+related:
+  - chgrp
+  - chmod
+  - ls
+  - stat
+  - find

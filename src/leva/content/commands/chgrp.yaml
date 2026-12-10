@@ -1,0 +1,107 @@
+schema: 1
+kind: command
+name: chgrp
+section: "1"
+summary: Change the group a file or folder belongs to, by group name or numeric id.
+explain: >-
+  chgrp sets the group of one or more files, which together with the group permission bits
+  decides what the members of that group may do with them. The group can be a name from the
+  group database or a number. You must own the file and belong to the group you give, unless
+  you are the super-user. With -R the change goes through a folder tree, and -h changes a
+  symbolic link instead of the file it points to.
+intents:
+  - change file group
+  - set the group of a file
+  - change group of a folder recursively
+  - share files with a group
+  - chgrp staff
+  - change group of symlink
+tags:
+  - permissions
+  - files
+  - users
+notes:
+  - kind: safety
+    text: >-
+      chgrp -R changes the group of every file below the path. A wrong path or a stray glob
+      such as .* can reach the parent folder and change more than you meant.
+  - kind: bsd-gnu
+    text: >-
+      -v prints each file as its group changes, and given twice it also prints the old and
+      new numeric ids. -n reads the group as a number, and -x stays on one file system. The
+      page lists no GNU long options such as --reference.
+  - kind: macos
+    text: >-
+      With -R a symbolic link is not followed unless you give -H or -L, and use -h to change
+      the group of a link itself. Every account on this Mac belongs to the group staff, so it
+      is a safe group to switch to; others, such as admin, depend on who you are.
+examples:
+  - id: chgrp-file
+    desc: Change the group of a file
+    cmd: chgrp {{group}} {{file}} && ls -l {{file}}
+    verify:
+      mode: exec
+      setup: touch report.txt
+      bind:
+        group: staff
+        file: report.txt
+      stdout_regex: '^-rw-r--r--[@+]? +1 \S+ +staff +.* report\.txt$'
+  - id: chgrp-several
+    desc: Change the group of several files at once
+    cmd: chgrp {{group}} {{first}} {{second}} && ls -l {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: touch a.txt b.txt
+      bind:
+        group: staff
+        first: a.txt
+        second: b.txt
+      stdout_regex: '^-rw-r--r--[@+]? +1 \S+ +staff +.* b\.txt$'
+  - id: chgrp-recursive
+    desc: Change the group of a folder and everything inside it
+    cmd: chgrp -R {{group}} {{directory}} && ls -l {{directory}}
+    danger: changes the group of every file below the path, so a wrong path or glob can reach files you did not mean
+    verify:
+      mode: exec
+      setup: mkdir project && touch project/main.c
+      bind:
+        group: staff
+        directory: project
+      stdout_regex: '^-rw-r--r--[@+]? +1 \S+ +staff +.* main\.c$'
+  - id: chgrp-verbose
+    desc: Print the name of each file as its group is set
+    cmd: chgrp -v {{group}} {{file}}
+    verify:
+      mode: exec
+      setup: touch report.txt
+      bind:
+        group: staff
+        file: report.txt
+      stdout_contains:
+        - report.txt
+  - id: chgrp-symlink
+    desc: Change the group of a symbolic link itself instead of its target
+    cmd: chgrp -h {{group}} {{link}} && ls -l {{link}}
+    verify:
+      mode: exec
+      setup: touch target.txt && ln -s target.txt current
+      bind:
+        group: staff
+        link: current
+      stdout_regex: '^lrwxr-xr-x[@+]? +1 \S+ +staff +.* current -> target\.txt$'
+  - id: chgrp-numeric
+    desc: Use a numeric group id without looking the name up
+    cmd: chgrp -n {{gid}} {{file}} && ls -ln {{file}}
+    verify:
+      mode: exec
+      setup: touch report.txt
+      bind:
+        gid: $(id -g)
+        file: report.txt
+      stdout_regex: '^-rw-r--r--[@+]? +1 \d+ +\d+ +.* report\.txt$'
+related:
+  - chown
+  - chmod
+  - ls
+  - id
+  - groups

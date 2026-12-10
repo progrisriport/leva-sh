@@ -534,3 +534,12 @@
 - New tests in `test_app_shell.py`, `test_widgets_chrome.py`, `test_manual_view.py`; the key tests were seen red without the fixes. Two new snapshots (`test_help`), nine updated (card at 70x30, error, size guard).
 - Open for T-11.x: N-2 (no quit/help hint while the search box has the focus), N-3 (tab titles cut in the preview below about 125 columns), N-5 (`?` is text in the help filter).
 - `make check` green (2485 passed, 461 deselected; tui 98.4%, overall 99.4%).
+
+## 2026-12-10T22:38:19Z T-10.2 Batch 5: chmod, chown, chgrp, chflags, xattr, ditto, rsync, scp, tree — DONE
+- Eight files, 59 examples: chmod 8 exec; chown 7 exec + 1 static (`sudo chown` to another user); chgrp 6 exec; chflags 5 exec + 2 static (`uchg`/`nouchg`: an immutable file would make the sandbox undeletable); xattr 7 exec (quarantine written and removed inside the sandbox); ditto 7 exec; openrsync 6 exec + 2 static (remote); scp 8 static (exec denylist). Skip 0.
+- `tree` not installed: no file (D-074). `rsync` is a stub of `openrsync`: card in `openrsync.yaml`, commands typed as `rsync`, `scp` lists `openrsync` in related (D-061). Own user/group via `$(id -un)`/`staff`/`$(id -g)` binds, never a hard-coded name.
+- Cumulative `--stats`: 489 examples, exec 383 (78.3%), static 106 (21.7%), skip 0.
+- Reviewer fixes: chflags and xattr `bsd-gnu` notes called chattr and attr/getfattr GNU tools (they are Linux tools); chmod's umask rule is the same in GNU, moved from the `bsd-gnu` note to `explain`; ditto's explain said plain cp drops xattrs and resource forks (macOS cp keeps them, `-X` turns that off); chown's symlink note became `bsd-gnu` (GNU chown follows the link); `xattr-delete` regex now rejects the deleted name anywhere in the output.
+- Index on this Mac: 3393 entries, 59 Xsan (`acfs.fs`) stubs skipped as "stub target missing", and the `brew` help probe timed out during `make verify`; neither touches this batch.
+- For T-10.R: `macos` note kind still used for portable OpenSSH facts (scp `-P` vs `-p`, SFTP default), as in earlier batches.
+- Acceptance: `make verify` / `leva.verify --command` all eight pass; live attach test passed; `tests/integration/test_content_real.py` 3 passed; `make check` green (2485 passed, 520 deselected; coverage gate passed).

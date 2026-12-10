@@ -1,0 +1,129 @@
+schema: 1
+kind: command
+name: chmod
+section: "1"
+summary: Change who may read, write or run a file or folder, with octal numbers or letters; also edits ACLs.
+explain: >-
+  chmod sets the permission bits of files and folders: read, write and execute, separately
+  for the owner, the group and everyone else. You give the new mode either as an octal
+  number such as 755 or as a symbolic change such as u+x or go-w, which adds or removes
+  only the bits you name and leaves the rest alone. Without u, g, o or a, a change such as
+  +x skips the bits your umask masks out, so write u+x to touch the owner alone. Only the
+  owner of a file, or the super-user, can change its mode. With -R the change goes through a
+  whole folder tree.
+intents:
+  - make a file executable
+  - make a script runnable
+  - change file permissions
+  - remove write permission for others
+  - make a file read only
+  - set permissions on a folder recursively
+  - fix permission denied
+  - chmod 755 or 644
+tags:
+  - permissions
+  - files
+  - security
+notes:
+  - kind: safety
+    text: >-
+      chmod -R changes every file and folder below the path, and a wrong mode can lock you
+      out of a folder or open private files to everyone. Check the path first, and never
+      run chmod -R 777: it makes everything writable by all users. Beware of wildcards such
+      as .*, which also match the parent folder.
+  - kind: bsd-gnu
+    text: >-
+      The page lists no GNU long options such as --reference or --recursive. -v prints only
+      the file names; give it twice, as -vv, to also see the old and new modes in octal and
+      symbolic form.
+  - kind: macos
+    text: >-
+      chmod also edits ACLs: +a adds an entry, -a removes one and -N removes the whole ACL.
+      A file with an ACL shows a + after its mode in ls -l, and ls -le lists the entries.
+examples:
+  - id: chmod-executable
+    desc: Make a script executable
+    cmd: chmod +x {{file}} && ls -l {{file}}
+    verify:
+      mode: exec
+      setup: printf '#!/bin/sh\necho hi\n' > run.sh
+      bind:
+        file: run.sh
+      stdout_regex: '^-rwxr-xr-x[@+]? .* run\.sh$'
+  - id: chmod-octal
+    desc: Set an exact mode, here readable by all and writable by the owner only
+    cmd: chmod {{mode}} {{file}} && ls -l {{file}}
+    verify:
+      mode: exec
+      setup: touch notes.txt && chmod 600 notes.txt
+      bind:
+        mode: "644"
+        file: notes.txt
+      stdout_regex: '^-rw-r--r--[@+]? .* notes\.txt$'
+  - id: chmod-remove-write
+    desc: Take away write permission from the group and others
+    cmd: chmod go-w {{file}} && ls -l {{file}}
+    verify:
+      mode: exec
+      setup: touch shared.txt && chmod 666 shared.txt
+      bind:
+        file: shared.txt
+      stdout_regex: '^-rw-r--r--[@+]? .* shared\.txt$'
+  - id: chmod-private-folder
+    desc: Make a folder private to its owner
+    cmd: chmod 700 {{directory}} && ls -ld {{directory}}
+    verify:
+      mode: exec
+      setup: mkdir secrets
+      bind:
+        directory: secrets
+      stdout_regex: '^drwx------[@+]? .* secrets$'
+  - id: chmod-recursive
+    desc: Remove group and other write permission from a whole folder tree
+    cmd: chmod -R go-w {{directory}} && ls -l {{directory}}/css
+    danger: changes every file and folder below the path, so a wrong path or mode can lock you out or expose private files
+    verify:
+      mode: exec
+      setup: mkdir -p site/css && touch site/css/main.css && chmod -R a+w site
+      bind:
+        directory: site
+      stdout_regex: '^-rw-r--r--[@+]? .* main\.css$'
+  - id: chmod-readable-tree
+    desc: Make a tree readable for everyone, adding execute only to folders and programs
+    cmd: chmod -R a+rX {{directory}} && ls -ld {{directory}}/img {{directory}}/img/a.png
+    danger: changes every file and folder below the path, so a wrong path can expose private files
+    verify:
+      mode: exec
+      setup: mkdir -p pub/img && touch pub/img/a.png && chmod 600 pub/img/a.png && chmod 700 pub pub/img
+      bind:
+        directory: pub
+      stdout_regex: '^drwxr-xr-x[@+]? .* pub/img$'
+      stdout_contains:
+        - '-rw-r--r--'
+  - id: chmod-verbose
+    desc: Print the name of each file whose mode is changed
+    cmd: chmod -v {{mode}} {{file}}
+    verify:
+      mode: exec
+      setup: touch app.log && chmod 600 app.log
+      bind:
+        mode: g+r
+        file: app.log
+      stdout_contains:
+        - app.log
+  - id: chmod-acl-add
+    desc: Add an ACL entry that forbids everyone to write to a file, then show it
+    cmd: chmod +a "everyone deny write" {{file}} && ls -le {{file}}
+    verify:
+      mode: exec
+      setup: touch keep.txt
+      bind:
+        file: keep.txt
+      stdout_contains:
+        - everyone deny write
+related:
+  - chown
+  - chgrp
+  - ls
+  - stat
+  - chflags

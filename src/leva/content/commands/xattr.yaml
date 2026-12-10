@@ -1,0 +1,120 @@
+schema: 1
+kind: command
+name: xattr
+section: "1"
+summary: List, read, write and delete the extended attributes stored with a file, such as the quarantine flag.
+explain: >-
+  Extended attributes are small named pieces of metadata that the file system keeps beside a
+  file without touching its content. macOS uses them for things like the quarantine mark on
+  downloads. xattr lists the names on a file, prints or sets a value, deletes one attribute
+  or clears them all. Add -r to act on every file inside a folder, and -s to act on a
+  symbolic link instead of its target.
+intents:
+  - remove quarantine from a downloaded app
+  - app is damaged and cannot be opened
+  - list extended attributes
+  - read an extended attribute
+  - set an extended attribute
+  - delete an extended attribute
+  - remove all extended attributes
+  - allow an app blocked by gatekeeper
+tags:
+  - files
+  - metadata
+  - security
+notes:
+  - kind: macos
+    text: >-
+      Browsers mark downloads with com.apple.quarantine, which is what triggers the
+      Gatekeeper warning on first launch. Deleting that attribute removes the warning, so
+      only do it for software you trust. ls -l@ also shows the attribute names, and a file
+      that has some shows an @ after its mode in ls -l.
+  - kind: safety
+    text: >-
+      xattr -c removes every attribute with its value, not just one, and there is no undo.
+      Prefer -d with a name, and use -r with care because it visits the whole tree.
+  - kind: bsd-gnu
+    text: >-
+      This is not the Linux getfattr and setfattr pair: one command does everything, picked by
+      the option. -p prints a value and -w writes one, as text unless you add -x for
+      hexadecimal. With several files xattr prefixes each line with the file name, and -v
+      forces that even for one file.
+examples:
+  - id: xattr-list
+    desc: List the names of the extended attributes on a file
+    cmd: xattr {{file}}
+    verify:
+      mode: exec
+      setup: touch report.pdf && xattr -w com.example.note review report.pdf
+      bind:
+        file: report.pdf
+      stdout_contains:
+        - com.example.note
+  - id: xattr-list-values
+    desc: Show every attribute together with its value
+    cmd: xattr -l {{file}}
+    verify:
+      mode: exec
+      setup: touch report.pdf && xattr -w com.example.note review report.pdf
+      bind:
+        file: report.pdf
+      stdout_regex: '^com\.example\.note: review$'
+  - id: xattr-print
+    desc: Print the value of one attribute
+    cmd: xattr -p {{name}} {{file}}
+    verify:
+      mode: exec
+      setup: touch report.pdf && xattr -w com.example.note review report.pdf
+      bind:
+        name: com.example.note
+        file: report.pdf
+      stdout_regex: '^review$'
+  - id: xattr-write
+    desc: Set an attribute to a text value and show it
+    cmd: xattr -w {{name}} {{value}} {{file}} && xattr -l {{file}}
+    verify:
+      mode: exec
+      setup: touch report.pdf
+      bind:
+        name: com.example.note
+        value: draft
+        file: report.pdf
+      stdout_regex: '^com\.example\.note: draft$'
+  - id: xattr-delete
+    desc: Delete one attribute, then list what is left
+    cmd: xattr -d {{name}} {{file}} && xattr {{file}}
+    verify:
+      mode: exec
+      setup: touch report.pdf && xattr -w com.example.note review report.pdf && xattr -w com.example.keep yes report.pdf
+      bind:
+        name: com.example.note
+        file: report.pdf
+      stdout_contains:
+        - com.example.keep
+      stdout_regex: '\A(?:(?!com\.example\.note)[\s\S])*\Z'
+  - id: xattr-quarantine
+    desc: Remove the quarantine mark from a downloaded app and everything inside it
+    cmd: xattr -dr com.apple.quarantine {{app}} && xattr -l {{app}}
+    danger: lets macOS open the app without its first-launch security check, so use it only for software you trust
+    verify:
+      mode: exec
+      setup: mkdir -p Tool.app/Contents && xattr -w com.apple.quarantine '0081;5f5e1000;Safari;' Tool.app
+      bind:
+        app: Tool.app
+      stdout_regex: '\A(?:(?!com\.apple\.quarantine)[\s\S])*\Z'
+  - id: xattr-clear
+    desc: Remove every extended attribute from a file
+    cmd: xattr -c {{file}} && xattr -l {{file}}
+    danger: removes all extended attributes with their values, with no way to get them back
+    verify:
+      mode: exec
+      setup: touch report.pdf && xattr -w com.example.note review report.pdf
+      bind:
+        file: report.pdf
+      stdout_regex: '\A(?:(?!com\.example\.note)[\s\S])*\Z'
+related:
+  - ls
+  - chflags
+  - chmod
+  - stat
+  - ditto

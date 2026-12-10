@@ -1,0 +1,130 @@
+schema: 1
+kind: command
+name: openrsync
+section: "1"
+summary: rsync syncs folders locally or over ssh, copying only what changed; on macOS it is openrsync.
+explain: >-
+  rsync makes a destination folder match a source folder, sending only the files that
+  differ, and works between two local paths or between this Mac and a host reached over ssh.
+  On this macOS the rsync command is openrsync, a compatible reimplementation whose page is
+  openrsync(1); it speaks rsync protocol versions 27 to 29, so it can talk to a regular rsync
+  on the other side. The usual start is -a, which keeps times, permissions and links and
+  recurses. A trailing slash on the source decides whether the folder itself or only its
+  contents is copied.
+intents:
+  - sync two folders
+  - mirror a folder
+  - backup a folder incrementally
+  - copy files to a server
+  - copy only changed files
+  - rsync with progress
+  - dry run a sync
+  - exclude files from a sync
+tags:
+  - files
+  - sync
+  - backup
+  - network
+notes:
+  - kind: safety
+    text: >-
+      A trailing slash on the source changes the result: rsync -a src/ dst/ puts the
+      contents of src inside dst, while rsync -a src dst/ creates dst/src. Run the command
+      with -n and -v first to see what it would do.
+  - kind: safety
+    text: >-
+      --delete removes files from the destination that are not in the source, so a wrong
+      source or destination wipes data with no undo. The page says it applies only together
+      with -r, which -a includes.
+  - kind: macos
+    text: >-
+      rsync(1) is the same page as openrsync(1), and -a stands for -Dgloprt. Setting the
+      owner with -o only works as root, and -E is the Apple option that also copies extended
+      attributes, resource forks and ACLs.
+examples:
+  - id: openrsync-mirror
+    desc: Copy the contents of a folder into another one, keeping times and permissions
+    cmd: rsync -a {{source}}/ {{target}}/
+    verify:
+      mode: exec
+      setup: mkdir -p project/src && touch project/a.txt project/src/b.c
+      bind:
+        source: project
+        target: backup
+      files_exist:
+        - backup/a.txt
+        - backup/src/b.c
+  - id: openrsync-into-folder
+    desc: Copy the folder itself, so it appears inside the destination
+    cmd: rsync -a {{source}} {{target}}/
+    verify:
+      mode: exec
+      setup: mkdir -p project/src && touch project/a.txt project/src/b.c
+      bind:
+        source: project
+        target: backup
+      files_exist:
+        - backup/project/a.txt
+        - backup/project/src/b.c
+  - id: openrsync-dry-run
+    desc: Show what would be copied without changing anything
+    cmd: rsync -avn {{source}}/ {{target}}/
+    verify:
+      mode: exec
+      setup: mkdir project && touch project/a.txt
+      bind:
+        source: project
+        target: backup
+      stdout_contains:
+        - a.txt
+  - id: openrsync-exclude
+    desc: Skip files that match a pattern, then list the result
+    cmd: rsync -a --exclude {{pattern}} {{source}}/ {{target}}/ && ls {{target}}
+    verify:
+      mode: exec
+      setup: mkdir project && touch project/app.c project/debug.log
+      bind:
+        pattern: "'*.log'"
+        source: project
+        target: backup
+      stdout_regex: '\Aapp\.c\n\Z'
+  - id: openrsync-delete
+    desc: Make the destination an exact mirror, removing files that are gone from the source
+    cmd: rsync -a --delete {{source}}/ {{target}}/ && ls {{target}}
+    danger: deletes every file in the destination that is missing from the source, with no undo
+    verify:
+      mode: exec
+      setup: mkdir project backup && touch project/a.txt backup/a.txt backup/old.txt
+      bind:
+        source: project
+        target: backup
+      stdout_regex: '\Aa\.txt\n\Z'
+  - id: openrsync-progress
+    desc: Show progress and human-readable sizes, and keep partly copied files if interrupted
+    cmd: rsync -avhP {{source}}/ {{target}}/
+    verify:
+      mode: exec
+      setup: mkdir project && touch project/a.txt
+      bind:
+        source: project
+        target: backup
+      stdout_contains:
+        - a.txt
+  - id: openrsync-remote-push
+    desc: Copy a folder to a remote host over ssh, compressing data on the way
+    cmd: rsync -avz {{source}}/ {{user}}@{{host}}:{{path}}
+    verify:
+      mode: static
+      reason: A remote copy needs the network and an ssh login, so it is only checked against the man page.
+  - id: openrsync-ssh-port
+    desc: Pull a folder from a host whose ssh server uses another port
+    cmd: rsync -av -e "ssh -p 2222" {{user}}@{{host}}:{{path}}/ {{target}}/
+    verify:
+      mode: static
+      reason: A remote copy needs the network and an ssh login, so it is only checked against the man page.
+related:
+  - cp
+  - scp
+  - ditto
+  - tar
+  - ssh

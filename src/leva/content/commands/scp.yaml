@@ -1,0 +1,102 @@
+schema: 1
+kind: command
+name: scp
+section: "1"
+summary: Copy files between this Mac and another host over ssh, or between two remote hosts.
+explain: >-
+  scp copies files across a network using the same login and encryption as ssh. A remote
+  location is written user@host:path, and a path without a leading slash is relative to the
+  remote home folder. The first argument is the source and the last is the target, and you
+  can list several sources. For whole folders add -r. It asks for a password or key
+  passphrase when it needs one.
+intents:
+  - copy a file to a server
+  - download a file from a server
+  - copy a folder to a remote host
+  - scp with a different port
+  - copy files over ssh
+  - copy between two servers
+  - upload with a specific ssh key
+tags:
+  - network
+  - ssh
+  - files
+notes:
+  - kind: safety
+    text: >-
+      scp overwrites an existing file at the target without asking, on the remote host or on
+      this Mac. Copy to a new name or list the target first if you are not sure.
+  - kind: macos
+    text: >-
+      The port option is a capital -P, because lowercase -p is already taken: it keeps the
+      modification and access times and the mode bits. ssh itself takes a lowercase -p for
+      the port, so the two commands differ here.
+  - kind: macos
+    text: >-
+      This scp moves data with the SFTP protocol, and -O switches back to the legacy SCP
+      protocol for servers that lack SFTP. Between two remote hosts the data flows through
+      this Mac by default, which -3 states explicitly; -R instead runs the copy on the first
+      host. A local name containing a colon needs an explicit path such as ./name so it is
+      not read as a host.
+examples:
+  - id: scp-upload
+    desc: Copy a local file to a remote host
+    cmd: scp {{file}} {{user}}@{{host}}:{{path}}
+    danger: overwrites a file with the same name on the remote host without asking
+    verify:
+      mode: static
+      reason: scp is on the exec denylist and needs the network.
+  - id: scp-download
+    desc: Copy a file from a remote host to the current folder
+    cmd: scp {{user}}@{{host}}:{{path}} .
+    danger: overwrites a local file with the same name without asking
+    verify:
+      mode: static
+      reason: scp is on the exec denylist and needs the network.
+  - id: scp-recursive
+    desc: Copy a whole folder to a remote host
+    cmd: scp -r {{directory}} {{user}}@{{host}}:{{path}}
+    danger: overwrites files with the same names on the remote host without asking
+    verify:
+      mode: static
+      reason: scp is on the exec denylist and needs the network.
+  - id: scp-port
+    desc: Connect to an ssh server that listens on another port
+    cmd: scp -P {{port}} {{file}} {{user}}@{{host}}:{{path}}
+    danger: overwrites a file with the same name on the remote host without asking
+    verify:
+      mode: static
+      reason: scp is on the exec denylist and needs the network.
+  - id: scp-identity
+    desc: Log in with a specific private key
+    cmd: scp -i {{key}} {{file}} {{user}}@{{host}}:{{path}}
+    danger: overwrites a file with the same name on the remote host without asking
+    verify:
+      mode: static
+      reason: scp is on the exec denylist and needs the network.
+  - id: scp-two-hosts
+    desc: Copy between two remote hosts, passing the data through this Mac
+    cmd: scp -3 {{from_host}}:{{from_path}} {{to_host}}:{{to_path}}
+    danger: overwrites a file with the same name on the second host without asking
+    verify:
+      mode: static
+      reason: scp is on the exec denylist and needs the network.
+  - id: scp-jump
+    desc: Reach the target host through a jump host
+    cmd: scp -J {{jump}} {{file}} {{user}}@{{host}}:{{path}}
+    danger: overwrites a file with the same name on the remote host without asking
+    verify:
+      mode: static
+      reason: scp is on the exec denylist and needs the network.
+  - id: scp-preserve
+    desc: Keep the modification times and permissions of the file
+    cmd: scp -p {{file}} {{user}}@{{host}}:{{path}}
+    danger: overwrites a file with the same name on the remote host without asking
+    verify:
+      mode: static
+      reason: scp is on the exec denylist and needs the network.
+related:
+  - openrsync
+  - ssh
+  - cp
+  - sftp

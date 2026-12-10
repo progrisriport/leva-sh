@@ -886,7 +886,8 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
 
 - [x] T-10.1 Batch 4: more, file, stat, du, df, basename, dirname, realpath, readlink, mktemp
 - Note: dirname is in basename.yaml and readlink in stat.yaml (stub pages, D-061).
-- [ ] T-10.2 Batch 5: chmod, chown, chgrp, chflags, xattr, ditto, rsync, scp, tree
+- [x] T-10.2 Batch 5: chmod, chown, chgrp, chflags, xattr, ditto, rsync, scp, tree
+- Note: tree is not installed on this Mac, no file (D-074); rsync is in openrsync.yaml (rsync(1) is a stub of openrsync(1), D-061).
 - [x] T-10.3 Batch 6: egrep, cut, sort, uniq, tr, tee, xargs, diff, cmp, comm
 - [ ] T-10.4 Batch 7: paste, join, column, fold, fmt, nl, rev, printf, echo, jq
 - [x] T-10.5 Batch 8: gunzip, bzip2, xz, hdiutil, base64, shasum, md5, cksum

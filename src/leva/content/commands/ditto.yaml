@@ -1,0 +1,134 @@
+schema: 1
+kind: command
+name: ditto
+section: "1"
+summary: Copy folders keeping Mac metadata, and make or unpack zip and cpio archives like Finder does.
+explain: >-
+  ditto copies files and whole folder trees and by default keeps their mode, times,
+  resource forks, extended attributes, ACLs and the quarantine mark. Be careful with folders: it
+  copies the contents of the source folder into the destination, and merges into a
+  destination that already exists. It also creates and extracts archives, with -c and -x, in
+  cpio format or, with -k, as a zip file the way Finder's Compress does.
+intents:
+  - copy a folder keeping metadata
+  - copy an app bundle
+  - create a zip like Finder
+  - zip a folder for macOS
+  - unzip an archive
+  - copy preserving resource forks and extended attributes
+  - merge two folders
+  - copy a folder into another
+tags:
+  - files
+  - copy
+  - archive
+notes:
+  - kind: safety
+    text: >-
+      ditto overwrites files that already exist in the destination, and when the destination
+      folder exists it merges the source into it instead of replacing it, so old files stay
+      next to the new ones. Check the destination before you copy over it.
+  - kind: macos
+    text: >-
+      ditto foo bar copies what is inside foo into bar, while cp -r foo bar copies foo
+      itself into bar. Resource forks, extended attributes, ACLs and quarantine information
+      are kept by default; --norsrc and --noqtn leave some of that metadata behind.
+  - kind: macos
+    text: >-
+      For a zip that behaves like Finder's Compress use -c -k --sequesterRsrc --keepParent,
+      which also stores the folder name itself in the archive. -v prints a line per source
+      directory and -V a line per file, both on standard error.
+examples:
+  - id: ditto-copy-folder
+    desc: Copy the contents of a folder into another one, creating it if needed
+    cmd: ditto {{source}} {{target}}
+    danger: overwrites files of the same name and merges into the destination folder if it already exists
+    verify:
+      mode: exec
+      setup: mkdir -p project/src && touch project/a.txt project/src/b.c
+      bind:
+        source: project
+        target: backup
+      files_exist:
+        - backup/a.txt
+        - backup/src/b.c
+  - id: ditto-copy-file
+    desc: Copy one file to a new name, keeping its dates and metadata
+    cmd: ditto {{source}} {{target}}
+    danger: overwrites the target file if it already exists
+    verify:
+      mode: exec
+      setup: touch report.pdf
+      bind:
+        source: report.pdf
+        target: report-copy.pdf
+      files_exist:
+        - report-copy.pdf
+  - id: ditto-verbose
+    desc: Print a line for every file copied
+    cmd: ditto -V {{source}} {{target}}
+    danger: overwrites files of the same name and merges into the destination folder if it already exists
+    verify:
+      mode: exec
+      setup: mkdir project && touch project/a.txt
+      bind:
+        source: project
+        target: backup
+      files_exist:
+        - backup/a.txt
+  - id: ditto-several-sources
+    desc: Merge several folders into one destination
+    cmd: ditto {{first}} {{second}} {{target}}
+    danger: overwrites files of the same name and merges into the destination folder if it already exists
+    verify:
+      mode: exec
+      setup: mkdir docs images && touch docs/a.md images/b.png
+      bind:
+        first: docs
+        second: images
+        target: site
+      files_exist:
+        - site/a.md
+        - site/b.png
+  - id: ditto-zip
+    desc: Make a zip of a folder the way Finder's Compress does
+    cmd: ditto -c -k --sequesterRsrc --keepParent {{source}} {{archive}}
+    danger: replaces an archive that already has this name
+    verify:
+      mode: exec
+      setup: mkdir project && touch project/a.txt
+      bind:
+        source: project
+        archive: project.zip
+      files_exist:
+        - project.zip
+  - id: ditto-unzip
+    desc: Extract a zip archive into a folder
+    cmd: ditto -x -k {{archive}} {{target}}
+    danger: overwrites files of the same name and merges into the destination folder if it already exists
+    verify:
+      mode: exec
+      setup: mkdir project && touch project/a.txt && ditto -c -k --keepParent project project.zip
+      bind:
+        archive: project.zip
+        target: unpacked
+      files_exist:
+        - unpacked/project/a.txt
+  - id: ditto-cpio
+    desc: Pack a folder into a gzip-compressed cpio archive
+    cmd: ditto -c -z {{source}} {{archive}}
+    danger: replaces an archive that already has this name
+    verify:
+      mode: exec
+      setup: mkdir project && touch project/a.txt
+      bind:
+        source: project
+        archive: project.cpgz
+      files_exist:
+        - project.cpgz
+related:
+  - cp
+  - tar
+  - zip
+  - unzip
+  - xattr
