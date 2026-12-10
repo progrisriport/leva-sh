@@ -1,0 +1,78 @@
+schema: 1
+kind: command
+name: sw_vers
+section: "1"
+summary: Print the macOS product name, version and build number of the running system.
+explain: >-
+  sw_vers reads the version information of the installed macOS. With no options it prints
+  a short labelled list: ProductName, ProductVersion, optionally ProductVersionExtra and
+  BuildVersion. Pass one of --productName, --productVersion, --productVersionExtra or
+  --buildVersion to get just that value with no label, which is handy in scripts.
+intents:
+  - what macos version am i running
+  - show the macos build number
+  - get the os version in a script
+  - check the product version
+  - find out my mac os name
+  - compare the macos version
+tags:
+  - system
+  - version
+notes:
+  - kind: macos
+    text: >-
+      The page says the long options also work in lowercase and with a single dash, so
+      sw_vers -productVersion is accepted too. ProductVersionExtra holds the Rapid Security
+      Response version, for example (a), when one is installed, and BuildVersion is the
+      build identifier such as 22A100.
+  - kind: macos
+    text: >-
+      The old SYSTEM_VERSION_COMPAT variable is no longer honoured, so the version printed is
+      always the real one. For the Darwin kernel release use uname -r, which is a different
+      number.
+examples:
+  - id: sw_vers-default
+    desc: Show every version property
+    cmd: sw_vers
+    verify:
+      mode: exec
+      stdout_contains:
+        - 'ProductName:'
+        - 'ProductVersion:'
+        - 'BuildVersion:'
+  - id: sw_vers-version
+    desc: Print only the macOS version number
+    cmd: sw_vers --productVersion
+    verify:
+      mode: exec
+      stdout_regex: '^[0-9]+(\.[0-9]+){0,2}\n$'
+  - id: sw_vers-name
+    desc: Print only the product name
+    cmd: sw_vers --productName
+    verify:
+      mode: exec
+      stdout_regex: '^macOS\n$'
+  - id: sw_vers-build
+    desc: Print only the build version
+    cmd: sw_vers --buildVersion
+    verify:
+      mode: exec
+      stdout_regex: '^[0-9A-Za-z]+\n$'
+  - id: sw_vers-major
+    desc: Get just the major version number
+    cmd: sw_vers --productVersion | cut -d . -f 1
+    verify:
+      mode: exec
+      stdout_regex: '^[0-9]+\n$'
+  - id: sw_vers-at-least
+    desc: Run something only when the major version is high enough
+    cmd: test "$(sw_vers --productVersion | cut -d . -f 1)" -ge {{major}} && echo supported
+    verify:
+      mode: exec
+      bind:
+        major: '11'
+      stdout_regex: '^supported\n$'
+related:
+  - uname
+  - system_profiler
+  - sysctl

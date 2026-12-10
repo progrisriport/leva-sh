@@ -1,0 +1,91 @@
+schema: 1
+kind: command
+name: uname
+section: "1"
+summary: Print the operating system name, kernel release, hardware type and other system facts.
+explain: >-
+  uname reports basic facts about the running system. With no options it prints the system
+  name, which is Darwin on a Mac. Each option adds one fact: -r the kernel release, -m the
+  hardware type, -n the host name, -v the kernel version string, and -a all of them on one
+  line. When you pass several options the answers come out on a single line, separated by
+  spaces.
+intents:
+  - what operating system am i running
+  - check if the mac is apple silicon or intel
+  - show the kernel version
+  - print the machine architecture
+  - get the host name
+  - show all system information
+  - check the processor type
+tags:
+  - system
+  - architecture
+notes:
+  - kind: macos
+    text: >-
+      -r prints the Darwin kernel release, not the macOS version that people talk about: the
+      two numbers differ. Use sw_vers --productVersion for the macOS version.
+  - kind: bsd-gnu
+    text: >-
+      -o exists and is a synonym for -s, so it prints Darwin and not GNU/Linux. -m reports the
+      hardware platform and -p the processor architecture, and the page says the two can
+      differ on some systems.
+  - kind: macos
+    text: >-
+      An environment variable named UNAME_ followed by an option letter, for example
+      UNAME_MACHINE, overrides what that option prints. The long names UNAME_MACHINE,
+      UNAME_NODENAME, UNAME_RELEASE, UNAME_SYSNAME and UNAME_VERSION win over the short ones.
+examples:
+  - id: uname-default
+    desc: Print the system name
+    cmd: uname
+    verify:
+      mode: exec
+      stdout_regex: '^Darwin\n$'
+  - id: uname-all
+    desc: Print every fact on one line
+    cmd: uname -a
+    verify:
+      mode: exec
+      stdout_regex: '^Darwin .+\n$'
+  - id: uname-machine
+    desc: Find out whether this is an Apple Silicon or an Intel Mac
+    cmd: uname -m
+    verify:
+      mode: exec
+      stdout_regex: '^(arm64|x86_64)\n$'
+  - id: uname-release
+    desc: Print the Darwin kernel release
+    cmd: uname -r
+    verify:
+      mode: exec
+      stdout_regex: '^[0-9]+\.[0-9]+\.[0-9]+\n$'
+  - id: uname-processor
+    desc: Print the processor architecture
+    cmd: uname -p
+    verify:
+      mode: exec
+      stdout_regex: '^[a-z0-9_]+\n$'
+  - id: uname-version
+    desc: Print the kernel build string
+    cmd: uname -v
+    verify:
+      mode: exec
+      stdout_regex: '^Darwin Kernel Version '
+  - id: uname-node
+    desc: Print the host name of the machine
+    cmd: uname -n
+    verify:
+      mode: exec
+      stdout_regex: '^.+\n$'
+  - id: uname-os
+    desc: Print the system name with the synonym used on other systems
+    cmd: uname -o
+    verify:
+      mode: exec
+      stdout_regex: '^Darwin\n$'
+related:
+  - sw_vers
+  - sysctl
+  - hostname
+  - system_profiler

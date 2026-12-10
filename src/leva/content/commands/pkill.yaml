@@ -1,0 +1,101 @@
+schema: 1
+kind: command
+name: pkill
+section: "1"
+summary: Send a signal to the processes whose name or command line matches a pattern; its twin pgrep only lists them.
+explain: >-
+  pkill and pgrep share one manual page and one set of selection options. Both match a
+  pattern, an extended regular expression, against process names, or against the whole
+  command line with -f. pgrep prints the ids of the matches, while pkill sends them a signal,
+  TERM unless you give another as the first argument. Run pgrep with the same options first
+  to see what pkill would hit.
+intents:
+  - kill a process by name
+  - kill processes matching a pattern
+  - find the pid of a process by name
+  - stop a process by its command line
+  - kill the newest process of a program
+  - send hangup to a daemon by name
+  - list processes matching a name
+  - kill all processes of a user
+tags:
+  - processes
+  - signals
+  - pgrep
+notes:
+  - kind: safety
+    text: >-
+      A pattern matches any part of the name, so pkill vim also stops vimdiff. Use -x for an
+      exact match, and with -f remember that the pattern is tested against every command
+      line, including other programs that just mention the text.
+  - kind: bsd-gnu
+    text: >-
+      On Linux, pgrep -a prints each full command line. Here -a instead adds pgrep's own
+      ancestor processes to the matches: use pgrep -fl to see full command lines, and pkill -l
+      to print the kill command used for each process.
+  - kind: macos
+    text: >-
+      Without -f the pattern is matched against the process name only, and the man page warns
+      that names longer than 19 characters silently fail to match, so a long name needs -f. A
+      signal must be the first argument of pkill, as in pkill -1 name. Both commands exit 0
+      when something matched, 1 when nothing did, 2 for bad options and 3 for an internal
+      error.
+examples:
+  - id: pkill-name
+    desc: Ask processes with this name to quit
+    cmd: pkill {{name}}
+    danger: quits every process whose name contains the text, so unsaved work in them is lost
+    verify:
+      mode: static
+      reason: pkill is on the exec denylist and the processes depend on this machine.
+  - id: pkill-check
+    desc: List the matching processes first, with their names
+    cmd: pgrep -l {{name}}
+    verify:
+      mode: static
+      reason: pgrep output depends on the processes running on this machine.
+  - id: pkill-exact
+    desc: Only match a process name exactly
+    cmd: pkill -x {{name}}
+    danger: quits every process with exactly that name, so unsaved work in them is lost
+    verify:
+      mode: static
+      reason: pkill is on the exec denylist and the processes depend on this machine.
+  - id: pkill-full
+    desc: Match against the whole command line
+    cmd: pkill -f {{pattern}}
+    danger: the pattern is tested against every full command line and can hit more than intended
+    verify:
+      mode: static
+      reason: pkill is on the exec denylist and the processes depend on this machine.
+  - id: pkill-full-check
+    desc: See which full command lines a pattern matches
+    cmd: pgrep -fl {{pattern}}
+    verify:
+      mode: static
+      reason: pgrep output depends on the processes running on this machine.
+  - id: pkill-hup
+    desc: Send signal 1, hangup, to a daemon by name
+    cmd: pkill -1 {{name}}
+    verify:
+      mode: static
+      reason: pkill is on the exec denylist and the processes depend on this machine.
+  - id: pkill-newest
+    desc: Only signal the most recently started match
+    cmd: pkill -n {{name}}
+    danger: quits that process, so unsaved work in it is lost
+    verify:
+      mode: static
+      reason: pkill is on the exec denylist and the processes depend on this machine.
+  - id: pkill-user
+    desc: Only signal matches whose effective user is the one given
+    cmd: pkill -u {{user}} {{name}}
+    danger: quits every matching process of that user, so unsaved work in them is lost
+    verify:
+      mode: static
+      reason: pkill is on the exec denylist and the processes depend on this machine.
+related:
+  - pgrep
+  - killall
+  - kill
+  - ps

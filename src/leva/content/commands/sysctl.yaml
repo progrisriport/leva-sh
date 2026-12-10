@@ -1,0 +1,101 @@
+schema: 1
+kind: command
+name: sysctl
+section: "8"
+summary: Read kernel and hardware values such as CPU count, memory size and boot time, or set tunable ones.
+explain: >-
+  sysctl reads kernel state through dotted names like hw.memsize or kern.boottime. Give it one
+  or more names to print their values, add -n to drop the name from the output so a script
+  gets a bare value, or use -a to list every value you can read. A name followed by =value
+  sets it, which needs administrator rights and only works for variables marked changeable.
+  Use -d to see what a variable means.
+intents:
+  - how much memory does this mac have
+  - how many cpu cores do i have
+  - show the cpu model
+  - when was the mac booted
+  - list all kernel settings
+  - find a sysctl value
+  - change a kernel limit
+  - get hardware information from the terminal
+tags:
+  - system
+  - hardware
+  - kernel
+notes:
+  - kind: bsd-gnu
+    text: >-
+      There is no /proc on macOS, so this is where the Linux nproc, free and lscpu style
+      facts live: hw.logicalcpu for the core count, hw.memsize for memory in bytes and
+      machdep.cpu.brand_string for the processor name. The page describes the -w option as
+      deprecated and silently ignored: set a value by writing name=value directly.
+  - kind: macos
+    text: >-
+      The page marks hw.ncpu as deprecated and recommends hw.logicalcpu, hw.logicalcpu_max,
+      hw.physicalcpu or hw.physicalcpu_max instead. -a leaves out opaque variables unless you
+      add -o or -x, and the page only lists a part of the variables that exist.
+  - kind: safety
+    text: >-
+      Setting a kernel variable changes how the whole system behaves, and only the variables
+      the page marks as changeable accept a new value. Read the current value first, and
+      keep a note of it so you can set it back.
+examples:
+  - id: sysctl-cpus
+    desc: Print the number of logical CPU cores
+    cmd: sysctl -n hw.logicalcpu
+    verify:
+      mode: exec
+      stdout_regex: '^[0-9]+\n$'
+  - id: sysctl-memsize
+    desc: Show the physical memory in bytes
+    cmd: sysctl hw.memsize
+    verify:
+      mode: exec
+      stdout_regex: '^hw\.memsize: [0-9]+\n$'
+  - id: sysctl-brand
+    desc: Print the name of the processor
+    cmd: sysctl -n machdep.cpu.brand_string
+    verify:
+      mode: exec
+      stdout_regex: '^.+\n$'
+  - id: sysctl-boottime
+    desc: Show when the system booted
+    cmd: sysctl kern.boottime
+    verify:
+      mode: exec
+      stdout_regex: '^kern\.boottime: \{ sec = [0-9]+, usec = [0-9]+ \}'
+  - id: sysctl-several
+    desc: Read two values at once
+    cmd: sysctl hw.physicalcpu hw.logicalcpu
+    verify:
+      mode: exec
+      stdout_regex: '^hw\.physicalcpu: [0-9]+\nhw\.logicalcpu: [0-9]+\n$'
+  - id: sysctl-search
+    desc: List every value and keep the lines that match a word
+    cmd: sysctl -a | grep {{pattern}}
+    verify:
+      mode: exec
+      bind:
+        pattern: hw.memsize
+      stdout_contains:
+        - hw.memsize
+  - id: sysctl-describe
+    desc: Print what a variable means instead of its value
+    cmd: sysctl -d {{name}}
+    verify:
+      mode: exec
+      bind:
+        name: net.inet.ip.ttl
+      stdout_regex: '^net\.inet\.ip\.ttl: [A-Za-z]'
+  - id: sysctl-set
+    desc: Change a tunable value as administrator
+    cmd: sudo sysctl kern.maxfilesperproc={{limit}}
+    danger: changes a running kernel limit for the whole system, and a bad value can break programs
+    verify:
+      mode: static
+      reason: sudo is on the exec denylist and setting a kernel value needs administrator rights.
+related:
+  - uname
+  - sw_vers
+  - system_profiler
+  - top

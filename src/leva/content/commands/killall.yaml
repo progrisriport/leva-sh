@@ -1,0 +1,91 @@
+schema: 1
+kind: command
+name: killall
+section: "1"
+summary: Send a signal to every process of yours that has a given name, by default asking it to quit.
+explain: >-
+  killall stops processes by name instead of by process id. With no options it sends TERM, a
+  polite request to quit, to every process you own whose name matches. Add -s to see what
+  would be signalled without sending anything, -I to be asked before each process, or -u to
+  limit the match to one user. A signal such as -1 or -9 goes right before the name.
+intents:
+  - kill a process by name
+  - quit an app from the terminal
+  - stop all processes with the same name
+  - force quit an app that is frozen
+  - see which processes would be killed
+  - kill processes matching a pattern
+  - stop every process of a user
+  - send a signal to a program by name
+tags:
+  - processes
+  - signals
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The Linux killall from psmisc reads some letters differently: there -s names the signal
+      to send and -I ignores case, while here -s only shows what would be signalled and -I
+      asks before each process. Regular expressions use -m here, not -r.
+  - kind: safety
+    text: >-
+      -m reads the name as a regular expression, and the man page warns that a single dot
+      matches every process you own. Preview any pattern with -s first. Signal 9 gives a
+      program no chance to save its work.
+  - kind: macos
+    text: >-
+      -v prints what is done, -s prints the same without signalling and -q hides the error
+      when nothing matches. The exit status is 0 when something was found and signalled, and 1
+      otherwise, so scripts can test it. Processes that belong to other users need the
+      super-user.
+examples:
+  - id: killall-name
+    desc: Ask every process with this name to quit
+    cmd: killall {{name}}
+    danger: quits every matching process at once, so unsaved work in them is lost
+    verify:
+      mode: static
+      reason: killall is on the exec denylist and the processes depend on this machine.
+  - id: killall-dry-run
+    desc: Show what would be signalled without sending anything
+    cmd: killall -s {{name}}
+    verify:
+      mode: static
+      reason: killall is on the exec denylist and the processes depend on this machine.
+  - id: killall-hup
+    desc: Send signal 1, hangup, which many daemons treat as a request to reload their settings
+    cmd: killall -1 {{name}}
+    verify:
+      mode: static
+      reason: killall is on the exec denylist and the processes depend on this machine.
+  - id: killall-force
+    desc: Force stop processes that ignore the polite request
+    cmd: killall -9 {{name}}
+    danger: gives the processes no chance to save their work or clean up
+    verify:
+      mode: static
+      reason: killall is on the exec denylist and the processes depend on this machine.
+  - id: killall-confirm
+    desc: Ask for confirmation before each process is signalled
+    cmd: killall -I {{name}}
+    verify:
+      mode: static
+      reason: killall is on the exec denylist and the processes depend on this machine.
+  - id: killall-user
+    desc: Only signal the processes that belong to one user
+    cmd: killall -u {{user}} {{name}}
+    danger: quits every matching process of that user, so unsaved work in them is lost
+    verify:
+      mode: static
+      reason: killall is on the exec denylist and the processes depend on this machine.
+  - id: killall-pattern
+    desc: Signal processes whose names match a regular expression
+    cmd: killall -m '{{pattern}}'
+    danger: a loose pattern can match many of your processes, and every match is signalled
+    verify:
+      mode: static
+      reason: killall is on the exec denylist and the processes depend on this machine.
+related:
+  - kill
+  - pkill
+  - pgrep
+  - ps

@@ -1,0 +1,99 @@
+schema: 1
+kind: command
+name: top
+section: "1"
+summary: Show a live, sorted list of the processes using the most CPU and memory.
+explain: >-
+  top fills the terminal with a header of system totals, such as load, memory and process
+  counts, above a list of processes that refreshes every second. Choose the sort column with
+  -o, limit the list with -n, -pid or -user, and change the refresh delay with -s. Run with
+  -l it stops being interactive: it prints that many plain samples and exits, which is how
+  you capture its output in a pipe or a file. Press q to leave the interactive display.
+intents:
+  - see what is using the cpu
+  - show which process uses the most memory
+  - monitor running processes live
+  - find a process that is slowing down the mac
+  - watch one process
+  - show processes of a user
+  - take a snapshot of system load
+  - sort processes by memory
+tags:
+  - processes
+  - monitoring
+  - system
+notes:
+  - kind: bsd-gnu
+    text: >-
+      This is the BSD top, not the procps one from Linux. The interactive keys differ: press
+      o and type a column such as cpu, mem or pid to change the sort, s to change the delay,
+      U to filter by user and q to quit. The man page documents no Shift-P or Shift-M
+      sort shortcuts.
+  - kind: macos
+    text: >-
+      In logging mode (-l), the first sample shows an invalid %CPU for every process,
+      because the value is computed from the difference between two samples. Ask for two
+      samples and read the second one if you need real CPU figures.
+  - kind: macos
+    text: >-
+      The interactive S key sends a signal to a process, asking for the signal and the pid,
+      and TERM is the starting default. -o accepts a + or - in front of the key to force
+      ascending or descending order.
+  - kind: safety
+    text: >-
+      Sending a signal from inside top acts on any pid you type, with no confirmation. Check
+      the number against the list first.
+examples:
+  - id: top-default
+    desc: Open the live process display
+    cmd: top
+    verify:
+      mode: static
+      reason: top is interactive and redraws the screen, and its output depends on this machine.
+  - id: top-cpu
+    desc: Sort the display by CPU use
+    cmd: top -o cpu
+    verify:
+      mode: static
+      reason: top is interactive and redraws the screen, and its output depends on this machine.
+  - id: top-memory
+    desc: Sort the display by memory footprint instead
+    cmd: top -o mem
+    verify:
+      mode: static
+      reason: top is interactive and redraws the screen, and its output depends on this machine.
+  - id: top-snapshot
+    desc: Print one plain sample of the five busiest processes and exit
+    cmd: top -l 1 -n 5
+    verify:
+      mode: static
+      reason: top is refused inside the verify sandbox (operation not permitted) and its output depends on this machine.
+  - id: top-user
+    desc: Show only the processes of one user
+    cmd: top -user {{user}}
+    verify:
+      mode: static
+      reason: top is interactive and redraws the screen, and its output depends on this machine.
+  - id: top-pid
+    desc: Follow a single process
+    cmd: top -pid {{pid}}
+    verify:
+      mode: static
+      reason: top is interactive and the process ids depend on this machine.
+  - id: top-columns
+    desc: Choose which columns are displayed
+    cmd: top -stats pid,command,cpu,mem
+    verify:
+      mode: static
+      reason: top is interactive and redraws the screen, and its output depends on this machine.
+  - id: top-slow
+    desc: Refresh every five seconds and list at most twenty processes
+    cmd: top -s 5 -n 20
+    verify:
+      mode: static
+      reason: top is interactive and redraws the screen, and its output depends on this machine.
+related:
+  - ps
+  - kill
+  - uptime
+  - sysctl

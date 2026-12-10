@@ -1,0 +1,90 @@
+schema: 1
+kind: command
+name: caffeinate
+section: "8"
+summary: Keep the Mac awake while a command runs, for a set time or until you stop it.
+explain: >-
+  caffeinate holds a power assertion that stops the Mac from going to sleep. Put a command
+  after the options and the Mac stays awake for exactly as long as that command runs, which
+  suits long builds, copies and downloads. With no command it holds the assertion until you
+  press Control-C, or until the time you give with -t runs out. The flags choose what to
+  prevent: -i idle sleep, which is the default, -d display sleep, -m disk sleep and -s system
+  sleep.
+intents:
+  - keep the mac awake
+  - prevent sleep while a command runs
+  - stop the screen from turning off
+  - keep mac from sleeping for an hour
+  - wait for a process then allow sleep
+  - disable sleep temporarily
+tags:
+  - power
+  - sleep
+notes:
+  - kind: macos
+    text: >-
+      With a command, the timeout from -t and the pid from -w are not used: the assertion
+      lasts as long as the command. -s only counts while the Mac runs on AC power, and -u
+      declares the user active and wakes a sleeping display, with a 5 second timeout unless
+      you set -t.
+  - kind: macos
+    text: >-
+      The assertions caffeinate creates are listed by pmset -g assertions, which also shows
+      which other programs are keeping the Mac awake. The page for pmset says its noidle
+      argument is deprecated in favour of caffeinate.
+  - kind: macos
+    text: >-
+      To keep the Mac awake for a job already running, give its process id to -w, for example
+      caffeinate -w $! right after starting it in the background, and the assertion ends when
+      that process exits.
+examples:
+  - id: caffeinate-command
+    desc: Stay awake while a command runs
+    cmd: caffeinate -i {{command}}
+    verify:
+      mode: exec
+      bind:
+        command: printf done
+      stdout_regex: '^done$'
+  - id: caffeinate-default
+    desc: Prevent idle sleep until you press Control-C
+    cmd: caffeinate
+    verify:
+      mode: static
+      reason: caffeinate without a command runs until it is interrupted, and it changes the power state.
+  - id: caffeinate-display
+    desc: Keep the display from turning off
+    cmd: caffeinate -d
+    verify:
+      mode: static
+      reason: caffeinate without a command runs until it is interrupted, and it changes the power state.
+  - id: caffeinate-timeout
+    desc: Stay awake for one hour
+    cmd: caffeinate -t 3600
+    verify:
+      mode: static
+      reason: caffeinate holds the Mac awake for the whole timeout, longer than a verify run may take.
+  - id: caffeinate-wait
+    desc: Stay awake until a running process exits
+    cmd: caffeinate -w {{pid}}
+    verify:
+      mode: static
+      reason: the process id depends on this machine and caffeinate waits until that process ends.
+  - id: caffeinate-everything
+    desc: Prevent display, idle and disk sleep while a command runs
+    cmd: caffeinate -dim {{command}}
+    verify:
+      mode: exec
+      bind:
+        command: printf done
+      stdout_regex: '^done$'
+  - id: caffeinate-wake
+    desc: Wake the display and treat the user as active for ten seconds
+    cmd: caffeinate -u -t 10
+    verify:
+      mode: static
+      reason: caffeinate changes the power state and turns the display on.
+related:
+  - pmset
+  - top
+  - ps

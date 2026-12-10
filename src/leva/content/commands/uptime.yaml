@@ -1,0 +1,55 @@
+schema: 1
+kind: command
+name: uptime
+section: "1"
+summary: Show how long the Mac has been running, how many users are logged in and the load averages.
+explain: >-
+  uptime prints a single line with the current time, the time since the last boot, the number
+  of users and the load averages over the last 1, 5 and 15 minutes. The three load numbers
+  say how busy the machine has been: roughly how many jobs were running or waiting for a
+  processor, averaged over those periods. A value near the number of CPU cores means the
+  machine is fully used, and a number well above it means work is queuing.
+intents:
+  - how long has my mac been running
+  - show system uptime
+  - check the load average
+  - see when the mac was last restarted
+  - how many users are logged in
+  - is the system busy
+tags:
+  - system
+  - monitoring
+notes:
+  - kind: macos
+    text: >-
+      The only documented option is --libxo, which prints the same data in a structured
+      format such as JSON. Without it the output is the one line described above.
+  - kind: bsd-gnu
+    text: >-
+      The page lists no -p, -s or -h options as on Linux procps. For the exact boot moment
+      read the kern.boottime value with sysctl instead.
+examples:
+  - id: uptime-default
+    desc: Show uptime, users and load averages
+    cmd: uptime
+    verify:
+      mode: exec
+      stdout_regex: '\bup .*load averages?: [0-9.,]+'
+  - id: uptime-load
+    desc: Print only the three load averages
+    cmd: "uptime | sed 's/.*load averages*: *//'"
+    verify:
+      mode: exec
+      stdout_regex: '^[0-9.]+[ ,]+[0-9.]+[ ,]+[0-9.]+\n$'
+  - id: uptime-json
+    desc: Get the same information as JSON
+    cmd: uptime --libxo=json
+    verify:
+      mode: exec
+      stdout_contains:
+        - uptime-information
+related:
+  - top
+  - uname
+  - sysctl
+  - sw_vers

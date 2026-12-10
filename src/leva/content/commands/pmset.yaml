@@ -1,0 +1,100 @@
+schema: 1
+kind: command
+name: pmset
+section: "1"
+summary: Show or change the Mac's power management settings, such as sleep timers, battery state and sleep blockers.
+explain: >-
+  pmset reads and writes the power settings that System Settings also controls. The -g flag
+  shows information: on its own the settings in use, and with an argument such as batt,
+  assertions or custom a specific view. To change a setting, give the power source (-a all,
+  -b battery, -c charger), then the setting name and its value, and run it as administrator.
+  Programs can override these settings with power assertions, which pmset -g assertions lists.
+intents:
+  - show battery status
+  - why won't my mac sleep
+  - change when the mac goes to sleep
+  - turn off sleep when plugged in
+  - put the mac to sleep from the terminal
+  - schedule a wake or shutdown
+  - show power settings
+  - see what is preventing sleep
+tags:
+  - power
+  - battery
+  - sleep
+notes:
+  - kind: macos
+    text: >-
+      Changing any setting needs root, so write sudo before pmset. Reading with -g does not.
+      The changes are saved in a system-wide preferences file, the one System Settings also
+      modifies, so they persist across restarts. A minutes value of 0 sets sleep, disksleep or
+      displaysleep to never.
+  - kind: macos
+    text: >-
+      pmset -g assertions lists the programs that hold a power assertion and are keeping the
+      Mac or the display awake, and caffeinate creates such assertions. The standby setting
+      only shows in pmset -g where the machine supports it.
+  - kind: safety
+    text: >-
+      sleepnow sleeps the Mac immediately, without asking, and a scheduled shutdown or a
+      hibernatemode change can also lose unsaved work. The page asks for caution with
+      hibernatemode and hibernatefile. Cancel scheduled events with pmset schedule cancelall
+      or pmset repeat cancel.
+examples:
+  - id: pmset-settings
+    desc: Show the power settings currently in use
+    cmd: pmset -g
+    verify:
+      mode: static
+      reason: pmset is on the exec denylist and its output depends on this machine.
+  - id: pmset-batt
+    desc: Show the battery and power source status
+    cmd: pmset -g batt
+    verify:
+      mode: static
+      reason: pmset is on the exec denylist and its output depends on this machine.
+  - id: pmset-assertions
+    desc: See which programs are keeping the Mac or display awake
+    cmd: pmset -g assertions
+    verify:
+      mode: static
+      reason: pmset is on the exec denylist and its output depends on this machine.
+  - id: pmset-custom
+    desc: Show the settings for each power source
+    cmd: pmset -g custom
+    verify:
+      mode: static
+      reason: pmset is on the exec denylist and its output depends on this machine.
+  - id: pmset-sleepnow
+    desc: Put the Mac to sleep right now
+    cmd: pmset sleepnow
+    danger: the Mac sleeps at once, interrupting running work and downloads, with no confirmation
+    verify:
+      mode: static
+      reason: pmset is on the exec denylist and this example changes the power state.
+  - id: pmset-displaysleep
+    desc: Turn the display off after a number of idle minutes on every power source
+    cmd: sudo pmset -a displaysleep {{minutes}}
+    danger: changes a saved system power setting for every power source until you change it back
+    verify:
+      mode: static
+      reason: pmset and sudo are on the exec denylist, and changing a setting needs administrator rights.
+  - id: pmset-never-sleep
+    desc: Never let the Mac sleep while it is on the charger
+    cmd: sudo pmset -c sleep 0
+    danger: changes a saved system power setting, and the Mac will stay awake and use power until reverted
+    verify:
+      mode: static
+      reason: pmset and sudo are on the exec denylist, and changing a setting needs administrator rights.
+  - id: pmset-schedule
+    desc: Schedule one wake from sleep at a date and time
+    cmd: sudo pmset schedule wake "{{datetime}}"
+    danger: adds a scheduled power event to the system that stays until it runs or is cancelled
+    verify:
+      mode: static
+      reason: pmset and sudo are on the exec denylist, and scheduling needs administrator rights.
+related:
+  - caffeinate
+  - system_profiler
+  - uptime
+  - top

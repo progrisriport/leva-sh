@@ -1,0 +1,88 @@
+schema: 1
+kind: command
+name: system_profiler
+section: "8"
+summary: Report the hardware and software of the Mac as text, JSON or XML, the terminal view of System Information.
+explain: >-
+  system_profiler gathers what the Mac knows about itself, split into data types such as
+  SPHardwareDataType, SPSoftwareDataType or SPDisplaysDataType. Name one or more of them to
+  limit the report, and run -listDataTypes to see which exist. -json and -xml change the
+  format for scripts, and -detailLevel picks mini, basic or full. A full report can take a
+  while, so ask for the type you need.
+intents:
+  - show hardware information
+  - what mac model do i have
+  - list installed software
+  - get system information from the terminal
+  - show display resolution
+  - export system report as json
+  - see battery and storage details
+tags:
+  - system
+  - hardware
+  - report
+notes:
+  - kind: macos
+    text: >-
+      -detailLevel mini produces a report with no personal information, so it is the one to
+      paste into a bug report. basic adds hardware and network information, and full includes
+      everything available.
+  - kind: macos
+    text: >-
+      Progress and error messages go to stderr while the report goes to stdout. Add 2>/dev/null
+      to hide the progress text, and use -timeout to stop waiting after a number of seconds
+      (the default is 180, and 0 means no limit), which gives a partial report.
+  - kind: macos
+    text: >-
+      An XML report written to a file ending in .spx opens in System Information.app. For a
+      quick single value, sysctl or sw_vers are much faster than a full profile.
+examples:
+  - id: system_profiler-list
+    desc: List the data types you can ask for
+    cmd: system_profiler -listDataTypes
+    verify:
+      mode: exec
+      stdout_contains:
+        - SPHardwareDataType
+        - SPSoftwareDataType
+  - id: system_profiler-hardware
+    desc: Show the model, chip and memory of this Mac
+    cmd: system_profiler SPHardwareDataType
+    verify:
+      mode: static
+      reason: system_profiler queries the hardware and its output is specific to this machine.
+  - id: system_profiler-software
+    desc: Show the macOS version, kernel and boot details
+    cmd: system_profiler SPSoftwareDataType
+    verify:
+      mode: static
+      reason: system_profiler queries the hardware and its output is specific to this machine.
+  - id: system_profiler-json
+    desc: Get the hardware report as JSON for a script
+    cmd: system_profiler -json SPHardwareDataType
+    verify:
+      mode: static
+      reason: system_profiler queries the hardware and its output is specific to this machine.
+  - id: system_profiler-mini
+    desc: Make a short report with no personal information
+    cmd: system_profiler -detailLevel mini
+    verify:
+      mode: static
+      reason: system_profiler queries the hardware and its output is specific to this machine.
+  - id: system_profiler-displays
+    desc: Show the resolution of each connected display
+    cmd: system_profiler SPDisplaysDataType | grep Resolution
+    verify:
+      mode: static
+      reason: system_profiler queries the hardware and its output is specific to this machine.
+  - id: system_profiler-timeout
+    desc: Stop waiting for storage details after thirty seconds
+    cmd: system_profiler -timeout 30 SPStorageDataType
+    verify:
+      mode: static
+      reason: system_profiler queries the hardware and its output is specific to this machine.
+related:
+  - sw_vers
+  - sysctl
+  - uname
+  - pmset
