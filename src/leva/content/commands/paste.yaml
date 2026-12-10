@@ -1,0 +1,91 @@
+schema: 1
+kind: command
+name: paste
+section: "1"
+summary: Put the lines of several files side by side, or join all the lines of one file into one.
+explain: >-
+  paste reads its input files in parallel and glues the first line of each into one output
+  line, then the second line of each, and so on. The pieces are separated by a tab unless you
+  choose other characters with -d. With -s it works the other way round and turns each whole
+  file into a single line. A dash as a file name reads standard input, and repeating the dash
+  takes consecutive lines from it, so paste - - pairs up the lines of a stream.
+intents:
+  - put two files side by side
+  - merge files line by line
+  - join all lines of a file into one line
+  - make a comma separated list from lines
+  - turn a list into columns
+  - pair up consecutive lines
+  - combine columns from different files
+tags:
+  - text
+  - columns
+  - merging
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The macOS page lists only -d and -s. The -d list is used circularly, and it understands
+      the escapes \n, \t, \\ and \0 (an empty string), so -d '\0' glues pieces together with
+      nothing between them.
+examples:
+  - id: paste-columns
+    desc: Put the lines of two files side by side
+    cmd: paste {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: printf 'a\nb\n' > letters.txt && printf '1\n2\n' > numbers.txt
+      bind:
+        first: letters.txt
+        second: numbers.txt
+      stdout_regex: '^a\t1\nb\t2\n$'
+  - id: paste-delimiter
+    desc: Separate the pieces with a comma instead of a tab
+    cmd: paste -d ',' {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: printf 'a\nb\n' > letters.txt && printf '1\n2\n' > numbers.txt
+      bind:
+        first: letters.txt
+        second: numbers.txt
+      stdout_regex: '^a,1\nb,2\n$'
+  - id: paste-serial
+    desc: Turn all the lines of a file into one tab-separated line
+    cmd: paste -s {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a\nb\nc\n' > list.txt
+      bind:
+        file: list.txt
+      stdout_regex: '^a\tb\tc\n$'
+  - id: paste-serial-delimiter
+    desc: Make a comma separated list from the lines of a file
+    cmd: paste -s -d ',' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'red\ngreen\nblue\n' > colors.txt
+      bind:
+        file: colors.txt
+      stdout_regex: '^red,green,blue\n$'
+  - id: paste-pairs
+    desc: Join every two consecutive lines of a file
+    cmd: paste - - < {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a\nb\nc\nd\n' > list.txt
+      bind:
+        file: list.txt
+      stdout_regex: '^a\tb\nc\td\n$'
+  - id: paste-three-columns
+    desc: Lay a list of names out in three columns
+    cmd: ls {{directory}} | paste - - -
+    verify:
+      mode: exec
+      setup: mkdir d && touch d/a d/b d/c d/d d/e d/f
+      bind:
+        directory: d
+      stdout_regex: '^a\tb\tc\nd\te\tf\n$'
+related:
+  - cut
+  - join
+  - column
+  - sort

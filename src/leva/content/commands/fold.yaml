@@ -1,0 +1,75 @@
+schema: 1
+kind: command
+name: fold
+section: "1"
+summary: Wrap long lines at a fixed width, cutting mid-word unless you ask it to break at spaces.
+explain: >-
+  fold breaks every input line that is longer than the chosen width into several output lines.
+  The default width is 80 columns and -w sets another one. It cuts exactly at the width, even
+  in the middle of a word, so add -s to cut after the last blank that fits. With -b the width
+  counts bytes instead of screen columns, which matters for text that is not plain ASCII.
+  fold only splits lines, it never joins short ones; fmt does that too. A tab moves the count
+  to the next multiple of 8, so run the text through expand first if tabbed lines come out
+  uneven.
+intents:
+  - wrap long lines
+  - break lines at 80 columns
+  - split a long line into shorter lines
+  - word wrap text in the terminal
+  - limit line width of a file
+  - cut a string every n characters
+tags:
+  - text
+  - formatting
+  - wrapping
+examples:
+  - id: fold-width
+    desc: Wrap the lines of a file at 4 columns
+    cmd: fold -w 4 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'abcdefghij\n' > long.txt
+      bind:
+        file: long.txt
+      stdout_regex: '^abcd\nefgh\nij\n$'
+  - id: fold-spaces
+    desc: Wrap at 10 columns but only break after a space
+    cmd: fold -s -w 10 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'the quick brown fox jumps\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^the quick *\nbrown fox *\njumps\n$'
+  - id: fold-default
+    desc: Wrap at the default of 80 columns
+    cmd: fold {{file}}
+    verify:
+      mode: exec
+      setup: printf '%0100d\n' 0 > long.txt
+      bind:
+        file: long.txt
+      stdout_regex: '^0{80}\n0{20}\n$'
+  - id: fold-bytes
+    desc: Count the width in bytes instead of columns
+    cmd: fold -b -w 4 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'ééé\n' > accents.txt
+      bind:
+        file: accents.txt
+      stdout_regex: '^éé\né\n$'
+  - id: fold-pipe
+    desc: Wrap the output of another command
+    cmd: cat {{file}} | fold -s -w 20
+    verify:
+      mode: exec
+      setup: printf 'a long sentence to wrap\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^a long sentence to *\nwrap\n$'
+related:
+  - fmt
+  - cut
+  - column
+  - wc

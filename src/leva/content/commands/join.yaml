@@ -1,0 +1,111 @@
+schema: 1
+kind: command
+name: join
+section: "1"
+summary: Combine two files line by line on a shared first column, like a database join.
+explain: >-
+  join compares a key field in two files and prints one output line for every pair of lines
+  whose keys are equal. By default the key is the first field of each file, and the output
+  holds the key, the rest of the first file's line and the rest of the second file's line.
+  Both files must be sorted on the key, in the order sort gives, or matches are silently
+  missed. Pick other key columns with -1 and -2, set the separator with -t, and keep lines
+  that found no partner with -a or show only those with -v.
+intents:
+  - merge two files on a common column
+  - join two files by a key
+  - combine csv files on an id
+  - lookup values from another file
+  - find lines with no match in another file
+  - sql join on the command line
+tags:
+  - text
+  - files
+  - merging
+notes:
+  - kind: bsd-gnu
+    text: >-
+      GNU join warns about unsorted input and can reject it with --check-order. The macOS join
+      does neither: it quietly reports fewer matches than there are. Sort both files on the
+      key first, with sort -b -k1,1 when no -t is given, or feed one of them through a pipe
+      and use - as its file name.
+  - kind: bsd-gnu
+    text: >-
+      The macOS page has neither GNU join's -i to ignore case nor --header for a title line.
+      Without -t, runs of spaces and tabs count as one separator and the output separator is a
+      single space. -o takes a list such as 1.2,2.2, with 0 for the join field.
+examples:
+  - id: join-basic
+    desc: Join two sorted files on their first field
+    cmd: join {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: printf 'a 1\nb 2\nc 3\n' > left.txt && printf 'a x\nb y\nd z\n' > right.txt
+      bind:
+        first: left.txt
+        second: right.txt
+      stdout_regex: '^a 1 x\nb 2 y\n$'
+  - id: join-fields
+    desc: Join on the second field of the first file and the first of the second
+    cmd: join -1 2 -2 1 {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: printf 'o1 10\no3 10\no2 20\n' > orders.txt && printf '10 alice\n20 bob\n' > people.txt
+      bind:
+        first: orders.txt
+        second: people.txt
+      stdout_regex: '^10 o1 alice\n10 o3 alice\n20 o2 bob\n$'
+  - id: join-separator
+    desc: Join comma separated files
+    cmd: join -t ',' {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: printf 'a,1\nb,2\nc,3\n' > left.csv && printf 'a,x\nb,y\nd,z\n' > right.csv
+      bind:
+        first: left.csv
+        second: right.csv
+      stdout_regex: '^a,1,x\nb,2,y\n$'
+  - id: join-unpaired
+    desc: Keep the lines of the first file that have no match
+    cmd: join -a 1 {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: printf 'a 1\nb 2\nc 3\n' > left.txt && printf 'a x\nb y\nd z\n' > right.txt
+      bind:
+        first: left.txt
+        second: right.txt
+      stdout_regex: '^a 1 x\nb 2 y\nc 3\n$'
+  - id: join-only-unmatched
+    desc: Show only the lines of the first file that have no match
+    cmd: join -v 1 {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: printf 'a 1\nb 2\nc 3\n' > left.txt && printf 'a x\nb y\nd z\n' > right.txt
+      bind:
+        first: left.txt
+        second: right.txt
+      stdout_regex: '\Ac 3\n\Z'
+  - id: join-columns
+    desc: Print only chosen fields, the second of each file
+    cmd: join -o 1.2,2.2 {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: printf 'a 1\nb 2\nc 3\n' > left.txt && printf 'a x\nb y\nd z\n' > right.txt
+      bind:
+        first: left.txt
+        second: right.txt
+      stdout_regex: '^1 x\n2 y\n$'
+  - id: join-sort-first
+    desc: Sort an unsorted file on the fly and join it from standard input
+    cmd: sort -b -k1,1 {{first}} | join - {{second}}
+    verify:
+      mode: exec
+      setup: printf 'b 2\na 1\n' > left.txt && printf 'a x\nb y\nd z\n' > right.txt
+      bind:
+        first: left.txt
+        second: right.txt
+      stdout_regex: '^a 1 x\nb 2 y\n$'
+related:
+  - paste
+  - sort
+  - comm
+  - cut

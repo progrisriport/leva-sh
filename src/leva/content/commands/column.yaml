@@ -1,0 +1,80 @@
+schema: 1
+kind: command
+name: column
+section: "1"
+summary: Arrange text into aligned columns, as a table or to fill the screen width.
+explain: >-
+  column reads lines from files or standard input and lays them out neatly. With -t it treats
+  each line as a row of fields split on whitespace, or on the characters you give with -s, and
+  pads every field so the columns line up. Without -t it packs the lines into as many columns
+  as fit in the display width, running down each column first, or across each row first with
+  -x. Use -c to set the width instead of the terminal's. Empty lines are ignored.
+intents:
+  - align columns of text
+  - make a table from space separated output
+  - pretty print csv in the terminal
+  - format a list into columns
+  - line up command output
+  - split text into columns by a separator
+tags:
+  - text
+  - formatting
+  - columns
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The macOS page lists only -c, -s, -t and -x. GNU options for naming the output
+      separator or the column headers, such as -o or -N, are not in it. Input lines are limited
+      to 2048 bytes. The page's wording of the fill order is easy to misread: a plain column
+      fills down each column first and -x fills across each row, as the examples below show.
+examples:
+  - id: column-table
+    desc: Line up the fields of a file as a table
+    cmd: column -t {{file}}
+    verify:
+      mode: exec
+      setup: printf 'name age\nalice 30\nbob 4\n' > people.txt
+      bind:
+        file: people.txt
+      stdout_regex: '^name +age\nalice +30\nbob +4\n$'
+  - id: column-separator
+    desc: Align a comma separated file
+    cmd: column -t -s ',' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'name,age\nalice,30\nbob,4\n' > people.csv
+      bind:
+        file: people.csv
+      stdout_regex: '^name +age\nalice +30\nbob +4\n$'
+  - id: column-pipe
+    desc: Align the output of another command
+    cmd: cat {{file}} | column -t
+    verify:
+      mode: exec
+      setup: printf 'k1 first\nlonger_key second\n' > pairs.txt
+      bind:
+        file: pairs.txt
+      stdout_regex: '^k1 +first\nlonger_key +second\n$'
+  - id: column-fill
+    desc: Pack a list into columns for a 30 column wide display, filling down first
+    cmd: column -c 30 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'one\ntwo\nthree\nfour\nfive\nsix\n' > words.txt
+      bind:
+        file: words.txt
+      stdout_regex: '^one[ \t]+three[ \t]+five\ntwo[ \t]+four[ \t]+six\n$'
+  - id: column-fill-across
+    desc: Fill across each row first instead of down each column
+    cmd: column -x -c 30 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'one\ntwo\nthree\nfour\nfive\nsix\n' > words.txt
+      bind:
+        file: words.txt
+      stdout_regex: '^one[ \t]+two[ \t]+three\nfour[ \t]+five[ \t]+six\n$'
+related:
+  - paste
+  - ls
+  - sort
+  - cut

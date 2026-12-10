@@ -1,0 +1,85 @@
+schema: 1
+kind: command
+name: nl
+section: "1"
+summary: Put line numbers in front of the lines of a file, skipping blank lines unless told otherwise.
+explain: >-
+  nl copies a file or standard input to the output with a number in front of each line. By
+  default only lines that are not empty are numbered, the number is right-justified in 6
+  characters, and a tab separates it from the text. Use -b a to number every line, -b p with a
+  pattern to number only the lines that match, -n to choose left or zero-padded numbers, -w
+  for the width, -s for the separator, and -v and -i for the first number and the step. A line
+  holding only \:\:\:, \:\: or \: opens the header, body or footer of a new logical page and
+  restarts the count, unless -p is given.
+intents:
+  - number the lines of a file
+  - add line numbers to output
+  - number only non-empty lines
+  - number lines that match a pattern
+  - zero pad line numbers
+  - start numbering at a different value
+tags:
+  - text
+  - numbering
+  - formatting
+examples:
+  - id: nl-default
+    desc: Number the non-empty lines of a file
+    cmd: nl {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a\n\nb\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^ +1\ta\n[ \t]*\n +2\tb\n$'
+  - id: nl-all
+    desc: Number every line, blank ones included
+    cmd: nl -b a {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a\n\nb\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^ +1\ta\n +2\t\n +3\tb\n$'
+  - id: nl-zero-pad
+    desc: Pad the numbers with zeros to 3 digits
+    cmd: nl -n rz -w 3 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'x\ny\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^001\tx\n002\ty\n$'
+  - id: nl-separator
+    desc: Use a dot and a space after the number instead of a tab
+    cmd: nl -s '. ' -w 2 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'x\ny\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^ 1\. x\n 2\. y\n$'
+  - id: nl-start-step
+    desc: Start at 10 and count in steps of 5
+    cmd: nl -v 10 -i 5 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'x\ny\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^ +10\tx\n +15\ty\n$'
+  - id: nl-pattern
+    desc: Number only the lines that contain a pattern
+    cmd: nl -b 'p{{pattern}}' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'ERR one\nok\nERR two\n' > log.txt
+      bind:
+        pattern: ERR
+        file: log.txt
+      stdout_regex: '^ +1\tERR one\n[ \t]*ok\n +2\tERR two\n$'
+related:
+  - cat
+  - wc
+  - head
+  - sed

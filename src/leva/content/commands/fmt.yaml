@@ -1,0 +1,80 @@
+schema: 1
+kind: command
+name: fmt
+section: "1"
+summary: Reflow paragraphs of text to a target line width, joining short lines and splitting long ones.
+explain: >-
+  fmt reads text and writes it back with lines that come as close as possible to a goal
+  length, 65 characters by default, without going over a maximum that is 10 more. Lines are
+  joined or split only at white space, so words are never cut. A blank line, or a change in
+  indentation, starts a new paragraph, and blank lines are kept. Give a single width with -w
+  or as -72, or a goal and a maximum as two numbers. Unlike fold, it also joins short lines.
+intents:
+  - reflow a paragraph
+  - rewrap text to a width
+  - join short lines into paragraphs
+  - format text to 72 columns
+  - center text in the terminal
+  - collapse repeated spaces
+tags:
+  - text
+  - formatting
+  - wrapping
+notes:
+  - kind: bsd-gnu
+    text: >-
+      Several letters mean something else in GNU fmt on Linux. There -s only splits long lines
+      and never joins short ones, -c keeps the indent of the first two lines, -p takes a line
+      prefix and -t expects a first line indented unlike the rest. Here -s collapses spaces, -c
+      centers each line, -p allows indented paragraphs and -t sets the tab width of the input.
+examples:
+  - id: fmt-width
+    desc: Reflow lines so none is longer than 20 characters
+    cmd: fmt -w 20 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'one two\nthree four\nfive\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^one two three four\nfive\n$'
+  - id: fmt-split
+    desc: Split a long line into shorter ones
+    cmd: fmt -w 8 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'aa bb cc dd ee ff\n' > long.txt
+      bind:
+        file: long.txt
+      stdout_regex: '^aa bb cc\ndd ee ff\n$'
+  - id: fmt-paragraphs
+    desc: Join the lines of each paragraph and keep the blank line between them
+    cmd: fmt {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a\nb\n\nc\nd\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^a b\n\nc d\n$'
+  - id: fmt-center
+    desc: Center each line
+    cmd: fmt -c {{file}}
+    verify:
+      mode: exec
+      setup: printf 'hi\n' > title.txt
+      bind:
+        file: title.txt
+      stdout_regex: '^ +hi\n$'
+  - id: fmt-spaces
+    desc: Collapse repeated spaces inside lines
+    cmd: fmt -s {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a   b    c\n' > text.txt
+      bind:
+        file: text.txt
+      stdout_regex: '^a b c\n$'
+related:
+  - fold
+  - column
+  - cut
+  - wc

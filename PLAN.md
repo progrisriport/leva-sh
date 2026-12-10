@@ -889,7 +889,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
 - [x] T-10.2 Batch 5: chmod, chown, chgrp, chflags, xattr, ditto, rsync, scp, tree
 - Note: tree is not installed on this Mac, no file (D-074); rsync is in openrsync.yaml (rsync(1) is a stub of openrsync(1), D-061).
 - [x] T-10.3 Batch 6: egrep, cut, sort, uniq, tr, tee, xargs, diff, cmp, comm
-- [ ] T-10.4 Batch 7: paste, join, column, fold, fmt, nl, rev, printf, echo, jq
+- [x] T-10.4 Batch 7: paste, join, column, fold, fmt, nl, rev, printf, echo, jq
 - [x] T-10.5 Batch 8: gunzip, bzip2, xz, hdiutil, base64, shasum, md5, cksum
 - Note: xz is a Homebrew command with static examples only (D-074); base64 is in bintrans.yaml (D-061); bunzip2/bzcat appear in bzip2.yaml examples but stay uncurated entries.
 - [ ] T-10.6 Batch 9: top, killall, pkill, uptime, uname, sw_vers, sysctl, system_profiler, caffeinate, pmset

@@ -1,0 +1,111 @@
+schema: 1
+kind: command
+name: jq
+section: "1"
+summary: Read, filter and reshape JSON from files or pipes with a small query language.
+explain: >-
+  jq parses JSON and runs a filter over it, printing the result as formatted JSON. The simplest
+  filter, a single dot, just pretty-prints the input. A name such as .name picks a field, .[]
+  walks every element of an array, and a pipe sends one filter's output into the next, as in
+  .[] | select(.age > 30). Use -r to print strings without their quotes, -c to put each result
+  on one line, and --arg to pass a shell value into the filter. Always wrap the filter in
+  single quotes, because the shell would otherwise treat characters like | and $ itself.
+intents:
+  - pretty print json
+  - extract a field from json
+  - parse json in the terminal
+  - filter a json array
+  - get the keys of a json object
+  - count items in a json array
+  - print json strings without quotes
+  - pass a shell variable to jq
+tags:
+  - json
+  - text
+  - filtering
+notes:
+  - kind: safety
+    text: >-
+      Never write the result back onto the file you are reading, as in jq . f.json > f.json.
+      The shell empties the file before jq opens it, so the data is lost. Write to a new file
+      and move it over the old one.
+examples:
+  - id: jq-pretty
+    desc: Pretty-print a JSON file
+    cmd: jq . {{file}}
+    verify:
+      mode: exec
+      setup: printf '{"name":"Ada","age":36,"tags":["math","code"]}\n' > data.json
+      bind:
+        file: data.json
+      stdout_regex: '^\{\n  "name": "Ada",\n  "age": 36,\n  "tags": \[\n    "math",\n    "code"\n  \]\n\}\n$'
+  - id: jq-field
+    desc: Read one field of an object
+    cmd: jq '.{{field}}' {{file}}
+    verify:
+      mode: exec
+      setup: printf '{"name":"Ada","age":36}\n' > data.json
+      bind:
+        field: name
+        file: data.json
+      stdout_regex: '^"Ada"\n$'
+  - id: jq-raw
+    desc: Print a string without the JSON quotes
+    cmd: jq -r '.name' {{file}}
+    verify:
+      mode: exec
+      setup: printf '{"name":"Ada","age":36}\n' > data.json
+      bind:
+        file: data.json
+      stdout_regex: '^Ada\n$'
+  - id: jq-iterate
+    desc: Print every element of an array, one per line
+    cmd: jq -r '.tags[]' {{file}}
+    verify:
+      mode: exec
+      setup: printf '{"tags":["math","code"]}\n' > data.json
+      bind:
+        file: data.json
+      stdout_regex: '^math\ncode\n$'
+  - id: jq-select
+    desc: Keep only the array items that match a condition, one per line
+    cmd: jq -c '.[] | select(.age > 30)' {{file}}
+    verify:
+      mode: exec
+      setup: printf '[{"name":"Ada","age":36},{"name":"Bob","age":25},{"name":"Eve","age":41}]\n' > people.json
+      bind:
+        file: people.json
+      stdout_regex: '^\{"name":"Ada","age":36\}\n\{"name":"Eve","age":41\}\n$'
+  - id: jq-arg
+    desc: Look up an item by a value passed from the shell
+    cmd: jq --arg who {{name}} '.[] | select(.name == $who) | .age' {{file}}
+    verify:
+      mode: exec
+      setup: printf '[{"name":"Ada","age":36},{"name":"Bob","age":25}]\n' > people.json
+      bind:
+        name: Bob
+        file: people.json
+      stdout_regex: '\A25\n\Z'
+  - id: jq-keys
+    desc: List the keys of an object on one line
+    cmd: jq -c 'keys' {{file}}
+    verify:
+      mode: exec
+      setup: printf '{"name":"Ada","age":36,"tags":[]}\n' > data.json
+      bind:
+        file: data.json
+      stdout_regex: '^\["age","name","tags"\]\n$'
+  - id: jq-length
+    desc: Count the items of an array
+    cmd: jq '.tags | length' {{file}}
+    verify:
+      mode: exec
+      setup: printf '{"tags":["math","code"]}\n' > data.json
+      bind:
+        file: data.json
+      stdout_regex: '^2\n$'
+related:
+  - grep
+  - sed
+  - awk
+  - cut

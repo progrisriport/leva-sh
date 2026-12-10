@@ -1,0 +1,114 @@
+schema: 1
+kind: command
+name: printf
+section: "1"
+summary: Print text and values with exact control over format, padding, numbers and newlines.
+explain: >-
+  printf takes a format string and then arguments, and prints the format with each % item
+  replaced by the next argument. Unlike echo it adds no newline of its own, so end the format
+  with \n. If there are more arguments than % items the whole format is used again, which
+  makes printf '%s\n' a b c print three lines. Use %s for text, %d for integers, %f for
+  decimals, %x and %o for hexadecimal and octal, and add a width, - or 0 flags and a
+  precision, as in %-10s or %05.1f. Always put the format in single quotes.
+intents:
+  - print a formatted string
+  - print without a trailing newline
+  - pad numbers with zeros
+  - align text in columns
+  - print a number in hexadecimal
+  - format a decimal number
+  - print each argument on its own line
+  - portable alternative to echo
+tags:
+  - text
+  - formatting
+  - shell
+notes:
+  - kind: zsh-bash
+    text: >-
+      In zsh, printf is a builtin, and typing printf in Terminal runs it rather than
+      /usr/bin/printf. The builtin also takes -v name to store the result in a variable and
+      %q to quote an argument. It evaluates numeric arguments as arithmetic expressions, while
+      the program reads them as C constants. The examples here use features both share.
+  - kind: macos
+    text: >-
+      /usr/bin/printf no longer prints the character code of a word given to a numeric format,
+      as old BSD versions did. To get the code of a character, start the argument with a
+      quote: printf '%d\n' "'A" prints 65. If the format itself begins with a dash, write --
+      before it, or printf reads it as an option.
+examples:
+  - id: printf-basic
+    desc: Print a value followed by a newline
+    cmd: 'printf ''%s\n'' {{text}}'
+    verify:
+      mode: exec
+      bind:
+        text: hello
+      stdout_regex: '^hello\n$'
+  - id: printf-reuse
+    desc: Reuse the format for every extra argument, one line each
+    cmd: 'printf ''%s\n'' {{first}} {{second}} {{third}}'
+    verify:
+      mode: exec
+      bind:
+        first: a
+        second: b
+        third: c
+      stdout_regex: '^a\nb\nc\n$'
+  - id: printf-pairs
+    desc: Consume two arguments per round of the format
+    cmd: 'printf ''%s=%s\n'' {{key1}} {{value1}} {{key2}} {{value2}}'
+    verify:
+      mode: exec
+      bind:
+        key1: a
+        value1: '1'
+        key2: b
+        value2: '2'
+      stdout_regex: '^a=1\nb=2\n$'
+  - id: printf-pad
+    desc: Pad one field to the left and another to the right
+    cmd: 'printf ''%-10s|%5s|\n'' {{left}} {{right}}'
+    verify:
+      mode: exec
+      bind:
+        left: ab
+        right: cd
+      stdout_regex: '^ab {8}\|   cd\|\n$'
+  - id: printf-decimals
+    desc: Round a number to two decimals
+    cmd: 'printf ''%.2f\n'' {{number}}'
+    verify:
+      mode: exec
+      bind:
+        number: '31.7456'
+      stdout_regex: '^31\.75\n$'
+  - id: printf-zero-pad
+    desc: Pad a number with zeros to 3 digits
+    cmd: 'printf ''%03d\n'' {{number}}'
+    verify:
+      mode: exec
+      bind:
+        number: '7'
+      stdout_regex: '^007\n$'
+  - id: printf-hex
+    desc: Print a number in hexadecimal
+    cmd: 'printf ''%x\n'' {{number}}'
+    verify:
+      mode: exec
+      bind:
+        number: '255'
+      stdout_regex: '^ff\n$'
+  - id: printf-no-newline
+    desc: Print text with no newline at the end
+    cmd: 'printf ''%s'' {{text}}'
+    verify:
+      mode: exec
+      bind:
+        text: hello
+      stdout_regex: '^hello\Z'
+related:
+  - echo
+  - cat
+  - tee
+  - column

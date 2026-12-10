@@ -1,0 +1,100 @@
+schema: 1
+kind: command
+name: echo
+section: "1"
+summary: Print its arguments separated by spaces, plain text or the value of variables.
+explain: >-
+  echo writes its arguments to standard output, with one space between them and a newline at
+  the end. It is the quick way to show a message, to see what a variable holds, or to feed a
+  short string into a pipe or a file with a redirection. The -n option drops the final
+  newline. Expansions such as $HOME or $(date) are done by the shell before echo runs, so
+  quote them if the value contains spaces you want to keep. For anything that needs
+  precise formatting, prefer printf.
+intents:
+  - print text in the terminal
+  - show the value of a variable
+  - write a line to a file
+  - append a line to a file
+  - print without a newline
+  - show the path variable
+tags:
+  - text
+  - shell
+  - output
+notes:
+  - kind: zsh-bash
+    text: >-
+      Typing echo in zsh runs its builtin, not /bin/echo. The zsh builtin reads backslash
+      sequences such as \n and \t by default and accepts -e and -E, where -E turns them off.
+      The bash builtin prints them as typed unless given -e. The page of the program documents
+      only -n and a trailing \c, and warns that the builtin echo of sh does not accept -n. Use
+      printf when the output must be identical everywhere.
+  - kind: safety
+    text: >-
+      A single > in echo text > file replaces the whole file at once, without asking. Use >> to
+      add a line at the end.
+examples:
+  - id: echo-text
+    desc: Print a message
+    cmd: echo {{text}}
+    verify:
+      mode: exec
+      bind:
+        text: hello world
+      stdout_regex: '^hello world\n$'
+  - id: echo-no-newline
+    desc: Print without the final newline
+    cmd: echo -n {{text}}
+    verify:
+      mode: exec
+      bind:
+        text: hello
+      stdout_regex: '^hello\Z'
+  - id: echo-variable
+    desc: Show the value of a variable, here your home folder
+    cmd: echo "$HOME"
+    verify:
+      mode: exec
+      stdout_regex: '/home\n$'
+  - id: echo-path
+    desc: Show the program search path
+    cmd: 'echo "path: $PATH"'
+    verify:
+      mode: exec
+      stdout_regex: '^path: /usr/bin'
+  - id: echo-substitution
+    desc: Put the output of another command inside the message
+    cmd: echo "there are $(ls {{directory}} | wc -l) files"
+    verify:
+      mode: exec
+      setup: mkdir d && touch d/a d/b d/c
+      bind:
+        directory: d
+      stdout_regex: '^there are +3 files\n$'
+  - id: echo-redirect
+    desc: Write a line to a file, replacing its contents
+    cmd: echo {{text}} > {{file}} && cat {{file}}
+    danger: replaces the whole file if it already exists, without asking
+    verify:
+      mode: exec
+      bind:
+        text: hello
+        file: out.txt
+      stdout_regex: '^hello\n$'
+      files_exist:
+        - out.txt
+  - id: echo-append
+    desc: Add a line at the end of a file
+    cmd: echo {{text}} >> {{file}} && cat {{file}}
+    verify:
+      mode: exec
+      setup: echo first > log.txt
+      bind:
+        text: second
+        file: log.txt
+      stdout_regex: '^first\nsecond\n$'
+related:
+  - printf
+  - cat
+  - tee
+  - env

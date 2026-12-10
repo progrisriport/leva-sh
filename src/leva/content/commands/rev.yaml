@@ -1,0 +1,76 @@
+schema: 1
+kind: command
+name: rev
+section: "1"
+summary: Reverse the characters of every line of a file or of piped input.
+explain: >-
+  rev copies its input to the output and flips each line back to front, so the last character
+  comes first. It reads the files you name, or standard input when there are none, and takes
+  no options. It does not reverse the order of the lines. A handy trick is to reverse, cut
+  the first field, then reverse again, which gives the last field of lines whose separator
+  appears an unknown number of times.
+intents:
+  - reverse a string
+  - reverse each line of a file
+  - flip text backwards
+  - get the last field of a line
+  - get the file extension from a name
+  - mirror a word
+tags:
+  - text
+  - strings
+notes:
+  - kind: bsd-gnu
+    text: >-
+      To reverse the order of the lines rather than the characters, Linux users reach for tac,
+      which macOS does not ship. Use tail -r instead: it prints a file last line first.
+examples:
+  - id: rev-file
+    desc: Reverse every line of a file
+    cmd: rev {{file}}
+    verify:
+      mode: exec
+      setup: printf 'abc\nhello\n' > words.txt
+      bind:
+        file: words.txt
+      stdout_regex: '^cba\nolleh\n$'
+  - id: rev-stdin
+    desc: Reverse a word from standard input
+    cmd: echo {{word}} | rev
+    verify:
+      mode: exec
+      bind:
+        word: hello
+      stdout_regex: '^olleh\n$'
+  - id: rev-last-field
+    desc: Get the last part of a path with rev, cut and rev again
+    cmd: echo {{path}} | rev | cut -d / -f 1 | rev
+    verify:
+      mode: exec
+      bind:
+        path: /usr/local/bin/tool
+      stdout_regex: '^tool\n$'
+  - id: rev-pipe
+    desc: Reverse a list of file names
+    cmd: ls {{directory}} | rev
+    verify:
+      mode: exec
+      setup: mkdir d && touch d/ab.txt d/cd.md
+      bind:
+        directory: d
+      stdout_regex: '^txt\.ba\ndm\.dc\n$'
+  - id: rev-multiple
+    desc: Reverse the lines of several files in one go
+    cmd: rev {{first}} {{second}}
+    verify:
+      mode: exec
+      setup: printf 'ab\n' > one.txt && printf 'cd\n' > two.txt
+      bind:
+        first: one.txt
+        second: two.txt
+      stdout_regex: '^ba\ndc\n$'
+related:
+  - cut
+  - tr
+  - tail
+  - sort
