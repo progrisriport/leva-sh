@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 
+from rich.cells import cell_len
 from rich.text import Text
 from textual.widget import Widget
 
@@ -18,6 +19,19 @@ def format_keys(pairs: Iterable[tuple[str, str]]) -> str:
     return PAIR_SEPARATOR.join(f"{key} {description}" for key, description in pairs)
 
 
+def fit_keys(pairs: Sequence[tuple[str, str]], width: int) -> str:
+    """Join the leading `pairs` that fit whole in `width` columns.
+
+    A pair that would be cut is left out with everything after it; only a first pair wider
+    than `width` is cropped, so the footer is never empty on a screen that has keys.
+    """
+    for count in range(len(pairs), 0, -1):
+        keys = format_keys(pairs[:count])
+        if cell_len(keys) <= width:
+            return keys
+    return format_keys(pairs[:1])[:width]
+
+
 class FooterBar(Widget):
     """Footer: a `─` rule at full width and the visible key bindings as "key desc" pairs."""
 
@@ -28,10 +42,9 @@ class FooterBar(Widget):
         self.screen.bindings_updated_signal.unsubscribe(self)
 
     def render(self) -> Text:
-        """Paint the rule, then the keys cropped to the width (never wrapped)."""
+        """Paint the rule, then the key pairs that fit the width (never wrapped)."""
         width = self.size.width
-        keys = Text(format_keys(self._pairs()), style=STYLE_SECONDARY, no_wrap=True)
-        keys.truncate(width, overflow="crop")
+        keys = Text(fit_keys(self._pairs(), width), style=STYLE_SECONDARY, no_wrap=True)
         return Text("\n").join([Text(RULE * width, style=STYLE_BORDER), keys])
 
     def _bindings_changed(self, _screen: object) -> None:

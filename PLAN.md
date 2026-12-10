@@ -840,7 +840,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
   - Unit-test the formatter; update snapshots and review the diff.
 - Accept: `uv run pytest tests/tui -q`; `make check`.
 
-- [ ] T-8.R Phase 8 review (RC + design-system checklist "Applicare" 1–6 on every screen)
+- [x] T-8.R Phase 8 review (RC + design-system checklist "Applicare" 1–6 on every screen)
 - Accept: review note; `make check`.
 
 ### Phase 9 — CLI and doctor

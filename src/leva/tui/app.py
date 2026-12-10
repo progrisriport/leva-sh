@@ -38,7 +38,8 @@ INDEX_MISSING = "index missing"
 REBUILD_HINT = "run leva --rebuild"
 SYSTEM_CHANGED_HINT: Final = "system changed: press r twice to rebuild"
 
-_DISABLED_WHILE_BUILDING: Final = frozenset({"focus_search", "help", "about", "rebuild"})
+# Nothing but quitting makes sense while a build runs or the size guard shows.
+_ROUTE_ACTIONS: Final = frozenset({"focus_search", "help", "about", "rebuild"})
 
 
 def built_message(report: BuildReport) -> str:
@@ -211,8 +212,14 @@ class LevaApp(App[int]):
         action: str,
         parameters: tuple[object, ...],  # noqa: ARG002 - signature fixed by Textual
     ) -> bool | None:
-        """Disable the keys that would leave a running build (`/`, `?`, `a`, `r`)."""
-        return not (action in _DISABLED_WHILE_BUILDING and self._ingest_running())
+        """Disable the keys that do nothing on this screen, so the footer does not list them.
+
+        `/`, `?`, `a` and `r` would leave a running build or the size guard; `/` also needs a
+        home to go to (there is none under an error screen).
+        """
+        if action == "focus_search" and self._home is None:
+            return False
+        return not (action in _ROUTE_ACTIONS and (self._ingest_running() or self._narrow_on_top()))
 
     async def on_ingest_screen_finished(self, message: IngestScreen.Finished) -> None:
         message.stop()

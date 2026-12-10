@@ -391,3 +391,13 @@ def test_help_documents_the_manual_keys() -> None:
 
     assert "manual" in groups
     assert ("[ ]", "previous, next section") in groups["manual"]
+
+
+async def test_manual_scrollbars_are_one_cell_thick(library: Library) -> None:
+    app = card_app(library, opened(library, "git"))
+    async with app.run_test(size=MEDIUM) as pilot:
+        await pilot.press("5")
+        await pilot.pause()
+        manual = manual_of(app)
+        assert manual.styles.scrollbar_size_horizontal == 1
+        assert manual.styles.scrollbar_size_vertical == 1

@@ -527,3 +527,10 @@
 - New tests in `tests/tui/test_examples_copy.py`: focus moves inside `select_tab` (red 3/3 without the fix), and `2 down c` in one press copies the second example.
 - Under load after the fix: `tests/tui` 306 passed 4 runs out of 4.
 - Left from the night: T-10.2, T-10.4, T-10.6 stopped at the usage limit (diffs in `.ralph/logs/1209-1131*-unfinished.diff`), stale branch `ralph/failed/T-10.1-1209092357` (T-10.1 merged later as `a92ee86`).
+
+## 2026-12-10T21:42:30Z T-8.R Phase 8 review — DONE
+- Interactive session. `docs/design/leva-sh/reviews/phase-8.md`, D-076. T-8.11 stays out (blocked by U-2).
+- F-1 the help screen could not scroll (keys cut off at 120x40 and below); F-2 footers cut mid-word, now whole pairs only (`fit_keys`); F-3 dead keys in the size guard and error footers, size guard message now in a box; F-4 one-column scrollbars everywhere.
+- New tests in `test_app_shell.py`, `test_widgets_chrome.py`, `test_manual_view.py`; the key tests were seen red without the fixes. Two new snapshots (`test_help`), nine updated (card at 70x30, error, size guard).
+- Open for T-11.x: N-2 (no quit/help hint while the search box has the focus), N-3 (tab titles cut in the preview below about 125 columns), N-5 (`?` is text in the help filter).
+- `make check` green (2485 passed, 461 deselected; tui 98.4%, overall 99.4%).

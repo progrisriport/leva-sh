@@ -176,6 +176,14 @@ def test_about(
 
 
 @pytest.mark.parametrize("size", SIZES, ids=SIZE_IDS)
+def test_help(
+    snap_compare: Any, fixture_index: Path, tmp_path: Path, size: tuple[int, int]
+) -> None:
+    app = make_app(fixture_index, tmp_path, StartTarget("card", "git"))
+    assert snap_compare(app, terminal_size=size, run_before=pressing("question_mark"))
+
+
+@pytest.mark.parametrize("size", SIZES, ids=SIZE_IDS)
 def test_error_index_missing(
     snap_compare: Any, fixture_index: Path, tmp_path: Path, size: tuple[int, int]
 ) -> None:

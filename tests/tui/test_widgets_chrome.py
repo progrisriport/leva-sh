@@ -24,6 +24,7 @@ from leva.tui.widgets import (
     HeaderBox,
     StatusLine,
     Tone,
+    fit_keys,
     format_keys,
 )
 from tests.support.tui import HostApp
@@ -177,6 +178,18 @@ async def test_footer_keys_are_cropped_never_wrapped() -> None:
         assert len(rows) == 2
         assert rows[1].strip() != ""
         assert len(rows[1]) <= 6
+
+
+def test_fit_keys_drops_the_pairs_that_do_not_fit_whole() -> None:
+    pairs = [("/", "search"), ("?", "help"), ("q", "quit")]
+    assert fit_keys(pairs, 26) == "/ search   ? help   q quit"
+    assert fit_keys(pairs, 25) == "/ search   ? help"
+    assert fit_keys(pairs, 16) == "/ search"
+
+
+def test_fit_keys_crops_the_first_pair_when_not_even_that_fits() -> None:
+    assert fit_keys([("/", "search"), ("?", "help")], 5) == "/ sea"
+    assert fit_keys([], 5) == ""
 
 
 async def test_footer_uses_secondary_for_keys_and_border_for_the_rule() -> None:

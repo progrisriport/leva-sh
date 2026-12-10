@@ -20,7 +20,7 @@ from leva.tui.widgets.card_view import (
     is_own_card,
 )
 from leva.tui.widgets.example_list import TLDR_LABEL, ExampleList, example_prompt
-from leva.tui.widgets.footer import FooterBar, format_keys
+from leva.tui.widgets.footer import FooterBar, fit_keys, format_keys
 from leva.tui.widgets.header import TAGLINE, HeaderBox
 from leva.tui.widgets.manual_view import NO_MANUAL, ManualView, manual_lines
 from leva.tui.widgets.related_list import RelatedList, no_entry_message
@@ -62,6 +62,7 @@ __all__ = [
     "crumb_labels",
     "example_prompt",
     "facts_line",
+    "fit_keys",
     "format_keys",
     "is_own_card",
     "manual_lines",

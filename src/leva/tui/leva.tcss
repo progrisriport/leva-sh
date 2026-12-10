@@ -35,7 +35,8 @@ Tab { background: ansi_default; color: #7A7A7A; text-style: none;
 }
 TabbedContent, TabPane, ContentSwitcher { background: ansi_default; }
 
-VerticalScroll { background: ansi_default; scrollbar-size-vertical: 1; }
+VerticalScroll { background: ansi_default; }
+VerticalScroll, OptionList, ManualView { scrollbar-size: 1 1; }
 
 Toast { background: ansi_default; border: solid #3A3A3A; color: #D4D4D4;
     border-title-color: #E8B84B;
@@ -105,3 +106,8 @@ CardView #no-manual { height: auto; margin-top: 1; }
 
 /* About screen (T-8.10). */
 AboutScreen #about-body { height: auto; padding: 0 1; }
+
+/* Help, error and size-guard screens. */
+HelpScreen #keys-scroll { height: 1fr; }
+HelpScreen #keys-body { height: auto; padding: 0 1; }
+ErrorScreen #error-text, NarrowScreen #size-message { height: auto; padding: 0 1; }

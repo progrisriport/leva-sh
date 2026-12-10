@@ -45,7 +45,9 @@ class NarrowScreen(LevaScreen):
         self._message = size_message(width, height)
 
     def compose_body(self) -> ComposeResult:
-        yield Static(self._message, id="size-message", markup=False)
+        box = Static(self._message, id="size-message", classes="box", markup=False)
+        box.border_title = "Terminal"
+        yield box
 
     def update_size(self, width: int, height: int) -> None:
         """Show the message that fits the new size."""

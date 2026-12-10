@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from typing import ClassVar, Final, TypeAlias
+from typing import ClassVar, Final, Literal, TypeAlias
 
 from rich.text import Text
 from textual import on
 from textual.app import ComposeResult
 from textual.binding import Binding, BindingType
+from textual.containers import VerticalScroll
 from textual.widgets import Input, Static
 
 from leva.tui.screens.base import LevaScreen
@@ -104,10 +105,18 @@ def _render(groups: tuple[KeyGroup, ...]) -> Text:
 
 
 class HelpScreen(LevaScreen):
-    """Key reference: a filter box over a box listing the groups; Esc closes it."""
+    """Key reference: a filter box over a box listing the groups; Esc closes it.
+
+    The list is taller than most terminals: the keys that scroll it work from the filter box.
+    """
 
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding("escape", "close", "close", key_display="Esc"),
+        # Priority: the focused Input binds these keys itself, hidden (D-063).
+        Binding("down", "scroll_keys('down')", "scroll", key_display="↑↓", priority=True),
+        Binding("up", "scroll_keys('up')", "Scroll up", show=False, priority=True),
+        Binding("pagedown", "scroll_keys('page_down')", "Page down", show=False, priority=True),
+        Binding("pageup", "scroll_keys('page_up')", "Page up", show=False, priority=True),
     ]
 
     def __init__(self, *, status_duration: float = DEFAULT_DURATION) -> None:
@@ -124,7 +133,8 @@ class HelpScreen(LevaScreen):
         yield box
         keys = Static(_render(KEY_GROUPS), id="keys-body", classes="box", markup=False)
         keys.border_title = "Keys"
-        yield keys
+        with VerticalScroll(id="keys-scroll", can_focus=False):
+            yield keys
 
     def on_mount(self) -> None:
         self.query_one("#help-filter", Input).focus()
@@ -133,6 +143,17 @@ class HelpScreen(LevaScreen):
     def _filter_changed(self, event: Input.Changed) -> None:
         event.stop()
         self.query_one("#keys-body", Static).update(_render(filter_groups(KEY_GROUPS, event.value)))
+
+    def action_scroll_keys(self, move: Literal["down", "up", "page_down", "page_up"]) -> None:
+        """Scroll the key list by one line or one page."""
+        keys = self.query_one("#keys-scroll", VerticalScroll)
+        scroll = {
+            "down": keys.scroll_down,
+            "up": keys.scroll_up,
+            "page_down": keys.scroll_page_down,
+            "page_up": keys.scroll_page_up,
+        }[move]
+        scroll(animate=False)
 
     def action_close(self) -> None:
         self.app.pop_screen()

@@ -246,6 +246,31 @@ async def test_question_mark_toggles_the_help_screen(library: Library, tmp_path:
         assert isinstance(app.screen, SearchScreen)
 
 
+async def test_the_help_scrolls_to_its_last_key_while_the_filter_has_the_focus(
+    library: Library, tmp_path: Path
+) -> None:
+    app = make_app(lambda: library, StartTarget("search", "tar"), tmp_path=tmp_path)
+    async with app.run_test(size=(60, 12)) as pilot:
+        await pilot.pause()
+        help_screen = await _open_help(app, pilot)
+        body = help_screen.query_one("#body")
+        scroll = help_screen.query_one("#keys-scroll")
+        assert body.region.contains_region(scroll.region)
+        assert scroll.max_scroll_y > 0
+        assert "↑↓" in _footer_keys(app)
+        await pilot.press("down")
+        assert scroll.scroll_y == 1
+        await pilot.press("up")
+        assert scroll.scroll_y == 0
+        for _ in range(scroll.max_scroll_y):
+            await pilot.press("pagedown")
+        await pilot.pause()
+        assert scroll.scroll_y == scroll.max_scroll_y
+        assert app.focused is help_screen.query_one("#help-filter")
+        await pilot.press("pageup")
+        assert scroll.scroll_y < scroll.max_scroll_y
+
+
 def _help_text(screen: HelpScreen) -> str:
     return "\n".join(str(widget.render()) for widget in screen.query("#keys-body").results(Static))
 
@@ -341,9 +366,14 @@ async def test_keys_do_nothing_on_the_narrow_screen(library: Library, tmp_path: 
     app = make_app(lambda: library, tmp_path=tmp_path)
     async with app.run_test(size=(50, 20)) as pilot:
         await pilot.pause()
-        await pilot.press("question_mark", "slash")
+        await pilot.press("question_mark", "slash", "a", "r", "r")
         await pilot.pause()
         assert isinstance(app.screen, NarrowScreen)
+        assert app.screen.status.message == ""
+        assert _footer_keys(app) == ["q"]
+        box = app.screen.query_one("#size-message", Static)
+        assert box.has_class("box")
+        assert box.border_title == "Terminal"
 
 
 @pytest.mark.parametrize(
@@ -437,6 +467,7 @@ async def test_needs_build_shows_the_error_screen_and_skips_the_library(
         assert "index missing" in text
         assert "run leva --rebuild" in text
         assert app.library is None
+        assert _footer_keys(app) == ["?", "a", "q"]  # no home, so `/` has nowhere to go
         await pilot.press("q")
     assert calls == []
     assert app.return_value == 0
