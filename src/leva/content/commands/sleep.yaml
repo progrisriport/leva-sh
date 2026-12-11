@@ -1,0 +1,64 @@
+schema: 1
+kind: command
+name: sleep
+section: "1"
+summary: Wait for a given time before going on, in seconds, minutes, hours or days.
+explain: >-
+  sleep does nothing for the time you give it and then ends. It is useful in scripts, to wait
+  before retrying or to pause between steps, and on the command line to run something later.
+  A plain number means seconds; add m for minutes, h for hours or d for days. Decimals work,
+  and several times are added together.
+intents:
+  - wait a few seconds
+  - pause a script
+  - run a command later
+  - repeat a command every few seconds
+  - delay a command
+tags:
+  - shell
+  - time
+notes:
+  - kind: macos
+    text: >-
+      Press Ctrl+T while sleep is running to see how many seconds are left.
+  - kind: bsd-gnu
+    text: >-
+      Units, decimals and several values also work with GNU sleep, but they are not part
+      of the standard: a script that must run everywhere should use whole seconds.
+examples:
+  - id: sleep-seconds
+    desc: Wait, then run another command
+    cmd: sleep {{seconds}} && echo done
+    verify:
+      mode: exec
+      bind:
+        seconds: '0.1'
+      stdout_regex: '^done\n'
+  - id: sleep-minutes
+    desc: Wait five minutes
+    cmd: sleep 5m
+    verify:
+      mode: static
+  - id: sleep-sum
+    desc: Wait for an hour and a half
+    cmd: sleep 1h 30m
+    verify:
+      mode: static
+  - id: sleep-background
+    desc: Run something later and keep using the terminal
+    cmd: (sleep 10m; echo later) &
+    verify:
+      mode: static
+  - id: sleep-loop
+    desc: Pause between the steps of a loop
+    cmd: for n in 1 2 3; do echo step $n; sleep {{seconds}}; done
+    verify:
+      mode: exec
+      bind:
+        seconds: '0.1'
+      stdout_regex: '^step 1\nstep 2\nstep 3\n'
+related:
+  - time
+  - date
+  - caffeinate
+  - crontab

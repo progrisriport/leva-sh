@@ -1,0 +1,73 @@
+schema: 1
+kind: command
+name: crontab
+section: "1"
+summary: Run commands automatically on a schedule, such as every night or every hour.
+explain: >-
+  crontab edits your list of scheduled commands. Each line has five time fields and then a
+  command: minute, hour, day of the month, month and weekday, with a star meaning any. So 30
+  7 * * 1 runs at 7:30 every Monday. Scheduled commands run without a terminal and with few
+  environment variables, so use full paths in them.
+intents:
+  - run a command every day
+  - schedule a script
+  - run something at a certain time
+  - list scheduled jobs
+  - stop a scheduled job
+  - cron job
+tags:
+  - automation
+  - system
+notes:
+  - kind: macos
+    text: >-
+      cron works on macOS, but launchd has taken over its job and is more flexible; its
+      jobs are managed with launchctl.
+  - kind: safety
+    text: >-
+      crontab -r deletes all your jobs at once, and its key is next to the one for -e.
+      Save a copy with crontab -l first.
+examples:
+  - id: crontab-list
+    desc: List your scheduled commands
+    cmd: crontab -l
+    verify:
+      mode: static
+  - id: crontab-edit
+    desc: Edit your scheduled commands
+    cmd: crontab -e
+    verify:
+      mode: static
+  - id: crontab-edit-nano
+    desc: Edit them with nano instead of the default editor
+    cmd: EDITOR=nano crontab -e
+    verify:
+      mode: static
+  - id: crontab-backup
+    desc: Save your scheduled commands to a file
+    cmd: crontab -l > {{file}}
+    danger: replaces the file if it already exists, without asking
+    verify:
+      mode: static
+  - id: crontab-load
+    desc: Load scheduled commands from a file
+    cmd: crontab {{file}}
+    danger: replaces all your current scheduled commands with those in the file
+    verify:
+      mode: static
+  - id: crontab-remove
+    desc: Delete all your scheduled commands
+    cmd: crontab -r
+    danger: deletes every scheduled command you have, without asking and with no undo
+    verify:
+      mode: static
+  - id: crontab-user
+    desc: List the scheduled commands of another user
+    cmd: sudo crontab -u {{user}} -l
+    verify:
+      mode: static
+related:
+  - launchctl
+  - sleep
+  - date
+  - caffeinate

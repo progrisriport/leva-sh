@@ -1,0 +1,73 @@
+schema: 1
+kind: command
+name: lsof
+section: "8"
+summary: List open files and network connections, and the programs that are using them.
+explain: >-
+  lsof shows which programs have which files open. On a Mac a network connection counts as an
+  open file too, so it also answers the question of which program is using a port. Without
+  options the list is huge, so ask about one file, one program or one port. The COMMAND and
+  PID columns tell you who is using it; pass the PID to kill if you need to stop it. Several
+  conditions widen the list, because lsof shows what matches any of them; add -a to see only
+  what matches all.
+intents:
+  - which program is using a port
+  - what is listening on a port
+  - port already in use
+  - which program has a file open
+  - cannot eject disk because it is in use
+  - which files does a program have open
+  - show network connections
+tags:
+  - network
+  - files
+  - processes
+notes:
+  - kind: macos
+    text: >-
+      lsof shows only what you are allowed to see, mostly your own programs. Run it with
+      sudo to see those of other users and of the system.
+examples:
+  - id: lsof-port
+    desc: See which program is using a port
+    cmd: lsof -i :{{port}}
+    verify:
+      mode: static
+  - id: lsof-listening
+    desc: List the programs waiting for TCP connections
+    cmd: lsof -nP -i TCP -s TCP:LISTEN
+    verify:
+      mode: static
+  - id: lsof-port-pid
+    desc: Print only the process number behind a port
+    cmd: lsof -t -i :{{port}}
+    verify:
+      mode: static
+  - id: lsof-file
+    desc: See which program has a file open
+    cmd: lsof {{file}}
+    verify:
+      mode: static
+  - id: lsof-process
+    desc: See where a running program is working, by process number
+    cmd: lsof -a -d cwd -p {{pid}}
+    verify:
+      mode: exec
+      bind:
+        pid: '$$'
+      stdout_regex: '^\S+ +\d+ .* cwd +DIR .*/home\n'
+  - id: lsof-command
+    desc: List the files open in a program, by name
+    cmd: lsof -c {{command}}
+    verify:
+      mode: static
+  - id: lsof-volume
+    desc: See what is using a folder and everything in it
+    cmd: lsof +D {{directory}}
+    verify:
+      mode: static
+related:
+  - ps
+  - kill
+  - netstat
+  - top

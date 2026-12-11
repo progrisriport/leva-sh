@@ -1,0 +1,82 @@
+schema: 1
+kind: command
+name: cal
+section: "1"
+summary: Show a calendar of a month or a whole year in the terminal.
+explain: >-
+  cal prints the calendar of the current month. Give it a year for all twelve months, or a
+  month and a year for just one. A single number is always read as a year, so use -m to ask
+  for a month of this year. Its sibling ncal prints the weeks as columns and can also show
+  week numbers and the date of Easter.
+intents:
+  - show a calendar
+  - calendar of a month
+  - calendar of the whole year
+  - which week number is it
+  - when is easter
+tags:
+  - time
+notes:
+  - kind: macos
+    text: >-
+      cal always starts the week on Sunday. ncal lists the days from Monday down, so use
+      it if your week starts on Monday.
+examples:
+  - id: cal-month
+    desc: Show the current month
+    cmd: cal
+    verify:
+      mode: exec
+      stdout_regex: '^Su Mo Tu We Th Fr Sa'
+  - id: cal-month-year
+    desc: Show one month of a given year
+    cmd: cal {{month}} {{year}}
+    verify:
+      mode: exec
+      bind:
+        month: '2'
+        year: '2024'
+      stdout_regex: '^ +February 2024'
+  - id: cal-year
+    desc: Show a whole year
+    cmd: cal {{year}}
+    verify:
+      mode: exec
+      bind:
+        year: '2024'
+      stdout_regex: '^ +2024 *\n(.*\n)+ +October +November +December'
+  - id: cal-this-year-month
+    desc: Show a month of this year
+    cmd: cal -m {{month}}
+    verify:
+      mode: exec
+      bind:
+        month: '12'
+      stdout_regex: '^ +December 20\d\d'
+  - id: cal-three
+    desc: Show last month, this month and the next one
+    cmd: cal -3
+    verify:
+      mode: exec
+      stdout_regex: '^Su Mo Tu We Th Fr Sa +Su Mo Tu We Th Fr Sa +Su Mo Tu We Th Fr Sa'
+  - id: cal-weeks
+    desc: Show a month with its week numbers
+    cmd: ncal -w {{month}} {{year}}
+    verify:
+      mode: exec
+      bind:
+        month: '2'
+        year: '2024'
+      stdout_regex: '^ +5 +6 +7 +8 +9 *$'
+  - id: cal-easter
+    desc: Find the date of Easter
+    cmd: ncal -e {{year}}
+    verify:
+      mode: exec
+      bind:
+        year: '2024'
+      stdout_regex: '^March 31 2024'
+related:
+  - date
+  - ncal
+  - time

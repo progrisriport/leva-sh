@@ -557,3 +557,11 @@
 - Reviewer fixes: `sysctl -d hw.memsize` prints no description on macOS, and the old regex `[A-Za-z]` matched only the echoed name; the example now uses `net.inet.ip.ttl` and requires text after `name: `. Note kinds tightened: killall's bsd-gnu note compared with System V, now names the psmisc letters that differ (`-s` signal vs dry run, `-I` ignore case vs confirm, `-r` vs `-m`); pkill's bsd-gnu note held page facts, now the `-a` difference (full command line on Linux, ancestors here) and the page facts moved to `macos`; caffeinate's `$!` note was `zsh-bash` though both shells agree, now `macos`. `caffeinate -dim` made exec.
 - For T-10.R: many macOS sysctl variables have empty `-d` descriptions; an exec regex must prove the option's effect, not just match the echoed argument (check every `bind` value is not what the regex matches).
 - Acceptance: `make verify CMD=<entry>` exit 0 for all ten; live attach test passed; `tests/integration/test_content_real.py` 3 passed; `make check` green.
+
+## 2026-12-11T10:23:15+01:00 T-10.7 Batch 10: log, date, cal, time, sleep, which, whereis, type, env, crontab, lsof — DONE
+- Interactive session, no Ralph. Eleven curated files, 69 examples, all pass `make verify`.
+- Cumulative stats: 690 examples, exec 516 (74.8%), static 174 (25.2%), skip 0.
+- `type` attaches to the zsh builtin entry, `which` and `time` to their man pages; the shell versions are explained in notes.
+- `crontab` is static only (exec denylist); `log` is static only (slow, output depends on the Mac).
+- `lsof` port examples are static; only `-p $$` runs in the sandbox.
+- Attachment live tests green (11 passed); make check green (2485 passed, overall 99.4%).

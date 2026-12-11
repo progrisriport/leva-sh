@@ -1,0 +1,83 @@
+schema: 1
+kind: command
+name: log
+section: "1"
+summary: Search and follow the system log, where macOS and its apps record what they do.
+explain: >-
+  macOS keeps one central log that the system and most apps write to. Use log show to search
+  what already happened, and log stream to watch messages as they arrive, until you press
+  Ctrl+C. There are a great many messages, so always narrow them down: --last limits the
+  time, --predicate keeps only the messages that match a condition. Only normal messages are
+  shown unless you add --info or --debug.
+intents:
+  - read the system log
+  - why did my mac crash
+  - see error messages from an app
+  - watch log messages live
+  - what happened at a certain time
+  - debug an app that fails
+tags:
+  - system
+  - troubleshooting
+notes:
+  - kind: zsh-bash
+    text: >-
+      zsh has a builtin that is also called log. macOS turns it off in /etc/zshrc, which
+      only interactive shells read, so in a zsh script write /usr/bin/log to be sure you
+      get this command.
+  - kind: macos
+    text: >-
+      A predicate can use the full syntax, such as process == "Finder", or a short one,
+      such as p=Finder. Inside a predicate, process is the program's name, subsystem the
+      part of the system that wrote the message and messageType its level. Run log help
+      shorthand for the short keys.
+  - kind: safety
+    text: >-
+      log erase deletes the stored log messages, and log config changes how the whole
+      system logs.
+examples:
+  - id: log-recent
+    desc: Show the messages of the last five minutes
+    cmd: log show --last 5m
+    verify:
+      mode: static
+  - id: log-stream
+    desc: Watch new messages as they arrive
+    cmd: log stream
+    verify:
+      mode: static
+  - id: log-process
+    desc: Show the last hour of one app
+    cmd: log show --last 1h --predicate 'process == "{{process}}"'
+    verify:
+      mode: static
+  - id: log-stream-process
+    desc: Watch one app, including its debug messages
+    cmd: log stream --level debug --predicate 'process == "{{process}}"'
+    verify:
+      mode: static
+  - id: log-errors
+    desc: Show only the errors since the Mac started
+    cmd: log show --last boot --predicate 'type=error'
+    verify:
+      mode: static
+  - id: log-text
+    desc: Find messages that contain some text
+    cmd: log show --last 1h --predicate 'eventMessage CONTAINS "{{text}}"'
+    verify:
+      mode: static
+  - id: log-between
+    desc: Show the messages between two moments, such as 2026-01-31 09:00:00
+    cmd: log show --start "{{start}}" --end "{{end}}"
+    verify:
+      mode: static
+  - id: log-collect
+    desc: Save the last hour to an archive you can open in Console
+    cmd: sudo log collect --last 1h --output {{file}}
+    verify:
+      mode: static
+related:
+  - ps
+  - top
+  - system_profiler
+  - launchctl

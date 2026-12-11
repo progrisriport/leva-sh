@@ -1,0 +1,95 @@
+schema: 1
+kind: command
+name: date
+section: "1"
+summary: Show the current date and time in any format, or calculate and convert dates.
+explain: >-
+  On its own, date prints the current date and time. Add a format after a plus sign to choose
+  what you get: %Y is the year, %m the month, %d the day, %H, %M and %S the time, %A the
+  weekday. The -v option moves the date forward or back, and -j with -f reads a date you give
+  instead of the current one. Always use -j when you pass a date, because without it date
+  tries to set the clock.
+intents:
+  - what day is it
+  - show the current date and time
+  - put today's date in a file name
+  - add days to a date
+  - convert a unix timestamp to a date
+  - what weekday was a date
+  - time in another city
+  - when was a file last modified
+tags:
+  - time
+  - system
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The GNU option -d, as in date -d tomorrow, is not available here. Use -v for
+      calculations, such as date -v +1d, and -j -f to read a date written in a given
+      format. GNU reads -d @0 as a timestamp, macOS uses -r 0. With -f, parts of the date
+      that the format does not mention are taken from the current time.
+examples:
+  - id: date-iso
+    desc: Print today's date as year, month and day
+    cmd: date +%Y-%m-%d
+    verify:
+      mode: exec
+      stdout_regex: '^20\d\d-[01]\d-[0-3]\d\n'
+  - id: date-timestamp
+    desc: Print the date and time in a form that suits a file name
+    cmd: date +%Y%m%d-%H%M%S
+    verify:
+      mode: exec
+      stdout_regex: '^20\d{6}-\d{6}\n'
+  - id: date-utc
+    desc: Print the current time in UTC, in ISO 8601 format
+    cmd: date -u -Iseconds
+    verify:
+      mode: exec
+      stdout_regex: '^20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00\n'
+  - id: date-zone
+    desc: Print the time in another time zone
+    cmd: TZ={{zone}} date +%Z
+    verify:
+      mode: exec
+      bind:
+        zone: 'Asia/Tokyo'
+      stdout_regex: '^JST\n'
+  - id: date-epoch
+    desc: Turn a Unix timestamp into a date
+    cmd: date -u -r {{seconds}} +%Y-%m-%d
+    verify:
+      mode: exec
+      bind:
+        seconds: '1000000000'
+      stdout_regex: '^2001-09-09\n'
+  - id: date-add
+    desc: Find the date one week after another one
+    cmd: date -j -v +7d -f %Y-%m-%d {{date}} +%Y-%m-%d
+    verify:
+      mode: exec
+      bind:
+        date: '2024-02-25'
+      stdout_regex: '^2024-03-03\n'
+  - id: date-weekday
+    desc: Find the weekday of a date
+    cmd: date -j -f %Y-%m-%d {{date}} +%A
+    verify:
+      mode: exec
+      bind:
+        date: '2024-03-10'
+      stdout_regex: '^Sunday\n'
+  - id: date-file
+    desc: Show when a file was last modified
+    cmd: date -r {{file}} +%Y-%m-%d
+    verify:
+      mode: exec
+      setup: touch -t 202403101200 notes.txt
+      bind:
+        file: 'notes.txt'
+      stdout_regex: '^2024-03-10\n'
+related:
+  - cal
+  - touch
+  - stat
+  - time

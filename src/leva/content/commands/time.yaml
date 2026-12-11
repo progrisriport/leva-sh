@@ -1,0 +1,75 @@
+schema: 1
+kind: command
+name: time
+section: "1"
+summary: Measure how long a command takes to run.
+explain: >-
+  Put time in front of a command to run it as usual and then see how long it took. The real
+  or total figure is the time you waited; user and sys are the time the processor worked on
+  it. If real is much larger than the other two, the command spent its time waiting, for
+  example for the disk or the network. The result goes to standard error, apart from the
+  normal output of the command; use -o to write it to a file.
+intents:
+  - how long does a command take
+  - measure execution time
+  - benchmark a script
+  - how much memory does a command use
+  - why is my script slow
+tags:
+  - performance
+  - shell
+notes:
+  - kind: zsh-bash
+    text: >-
+      In zsh and bash, time is a word of the shell itself: it can time a whole pipeline,
+      but it does not know most of the options below. Write /usr/bin/time to get the
+      program described here.
+examples:
+  - id: time-command
+    desc: Time a command
+    cmd: time sleep 1
+    verify:
+      mode: static
+  - id: time-posix
+    desc: Print each figure on its own line, in seconds
+    cmd: /usr/bin/time -p sleep 0.1 2>&1
+    verify:
+      mode: exec
+      stdout_regex: '^real 0\.[1-9]\d*\nuser [\d.]+\nsys [\d.]+\n'
+  - id: time-human
+    desc: Print the times with units
+    cmd: /usr/bin/time -h sleep 0.1 2>&1
+    verify:
+      mode: exec
+      stdout_regex: '^\s+0\.\d+s real\s+[\d.]+s user\s+[\d.]+s sys'
+  - id: time-memory
+    desc: Show memory use and other details too
+    cmd: /usr/bin/time -l sleep 0.1 2>&1
+    verify:
+      mode: exec
+      stdout_regex: '^ +[1-9]\d* +maximum resident set size'
+  - id: time-save
+    desc: Save the timing to a file
+    cmd: /usr/bin/time -o {{file}} sleep 0.1 && cat {{file}}
+    danger: replaces the file if it already exists, without asking
+    verify:
+      mode: exec
+      bind:
+        file: 'times.txt'
+      stdout_regex: '^ +0\.\d+ real +[\d.]+ user'
+      files_exist:
+        - times.txt
+  - id: time-append
+    desc: Add the timing to the end of a file
+    cmd: /usr/bin/time -a -o {{file}} sleep 0.1 && cat {{file}}
+    verify:
+      mode: exec
+      setup: echo first run > times.txt
+      bind:
+        file: 'times.txt'
+      stdout_regex: '^first run\n +0\.\d+ real'
+related:
+  - sleep
+  - top
+  - ps
+  - date

@@ -1,0 +1,60 @@
+schema: 1
+kind: command
+name: whereis
+section: "1"
+summary: Find the program file and the manual page of a command.
+explain: >-
+  whereis looks for a command in the standard system folders and in your PATH, and prints
+  both the program and its manual page. Use -b for programs only, or -m for manual pages
+  only. Unlike which, it does not tell you which copy would run: it searches the system
+  folders first, whatever the order of your PATH.
+intents:
+  - where is a program and its manual
+  - find the man page file of a command
+  - locate a program
+  - does a command have a manual
+tags:
+  - files
+  - shell
+notes:
+  - kind: bsd-gnu
+    text: >-
+      On Linux, whereis also looks for source code with -s; here there is no such option.
+examples:
+  - id: whereis-both
+    desc: Find a program and its manual page
+    cmd: whereis {{program}}
+    verify:
+      mode: exec
+      bind:
+        program: 'ls'
+      stdout_regex: '^ls: /bin/ls /usr/share/man/man1/ls\.1'
+  - id: whereis-binary
+    desc: Find only the program
+    cmd: whereis -b {{program}}
+    verify:
+      mode: exec
+      bind:
+        program: 'ls'
+      stdout_regex: '^ls: /bin/ls\n'
+  - id: whereis-manual
+    desc: Find only the manual page
+    cmd: whereis -m {{program}}
+    verify:
+      mode: exec
+      bind:
+        program: 'ls'
+      stdout_regex: '^ls: /usr/share/man/man1/ls\.1'
+  - id: whereis-quiet
+    desc: Print only the path, for use in a script
+    cmd: whereis -q -b {{program}}
+    verify:
+      mode: exec
+      bind:
+        program: 'ls'
+      stdout_regex: '\A/bin/ls\n'
+related:
+  - which
+  - type
+  - find
+  - man

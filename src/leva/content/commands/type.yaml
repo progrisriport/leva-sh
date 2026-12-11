@@ -1,0 +1,76 @@
+schema: 1
+kind: command
+name: type
+summary: 'Tell what a command name really is: a program, an alias, a function or a shell builtin.'
+explain: >-
+  The same name can be an alias, a function, a builtin of the shell or a program on disk, and
+  the shell picks one in that order. type tells you which one you would get, so it explains
+  why a command behaves in a way you did not expect. With -a it lists everything that has
+  that name. It is part of the shell, so it knows your aliases and functions.
+intents:
+  - is this command an alias
+  - what does this command run
+  - is it a builtin or a program
+  - show the definition of an alias
+  - why does a command behave differently
+tags:
+  - shell
+notes:
+  - kind: zsh-bash
+    text: >-
+      For a one-word answer, such as alias or builtin, zsh uses type -w and bash uses
+      type -t. With -p, zsh prints a sentence with the path, bash only the path.
+examples:
+  - id: type-name
+    desc: See what a name stands for
+    cmd: type {{name}}
+    verify:
+      mode: exec
+      bind:
+        name: 'ls'
+      stdout_regex: '^ls is /bin/ls\n'
+  - id: type-several
+    desc: Check several names at once
+    cmd: type {{name1}} {{name2}}
+    verify:
+      mode: exec
+      bind:
+        name1: 'cd'
+        name2: 'if'
+      stdout_regex: '^cd is a shell builtin\nif is a reserved word\n'
+  - id: type-all
+    desc: List everything with that name
+    cmd: type -a {{name}}
+    verify:
+      mode: exec
+      bind:
+        name: 'echo'
+      stdout_regex: '^echo is a shell builtin\necho is /bin/echo\n'
+  - id: type-kind
+    desc: Print only the kind of command (zsh)
+    cmd: type -w {{name}}
+    verify:
+      mode: exec
+      bind:
+        name: 'cd'
+      stdout_regex: '^cd: builtin\n'
+  - id: type-program
+    desc: Find the program, ignoring aliases and builtins
+    cmd: type -p {{name}}
+    verify:
+      mode: exec
+      bind:
+        name: 'echo'
+      stdout_regex: '^echo is /bin/echo\n'
+  - id: type-pattern
+    desc: List the commands whose name matches a pattern (zsh)
+    cmd: type -m '{{pattern}}'
+    verify:
+      mode: exec
+      bind:
+        pattern: 'zip*'
+      stdout_regex: '^zipinfo is /usr/bin/zipinfo\n'
+related:
+  - which
+  - whereis
+  - echo

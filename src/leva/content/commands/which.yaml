@@ -1,0 +1,77 @@
+schema: 1
+kind: command
+name: which
+section: "1"
+summary: Show the full path of the program that runs when you type a command.
+explain: >-
+  which looks for a command in the folders of your PATH, in order, and prints the first
+  match. Use it to find out where a program is installed, or which copy you get when there
+  are several, for example one from macOS and one from Homebrew. With -a it lists every copy
+  it finds. If it finds nothing, the command is not installed or its folder is not in your
+  PATH.
+intents:
+  - where is a program installed
+  - path of a command
+  - is a program installed
+  - which version of a command runs
+  - find duplicate commands
+tags:
+  - shell
+  - files
+notes:
+  - kind: zsh-bash
+    text: >-
+      In zsh, which is a builtin that also knows about aliases, functions and builtins,
+      so it can answer with a definition instead of a path. Bash has no such builtin and
+      runs /usr/bin/which, which only looks in your PATH.
+  - kind: zsh-bash
+    text: >-
+      The -s option means different things: /usr/bin/which prints nothing and only sets
+      the exit status, while the zsh builtin also shows where symbolic links lead.
+examples:
+  - id: which-path
+    desc: Show where a program is
+    cmd: which {{program}}
+    verify:
+      mode: exec
+      bind:
+        program: 'ls'
+      stdout_regex: '^/bin/ls\n'
+  - id: which-several
+    desc: Look for several programs at once
+    cmd: which {{program1}} {{program2}}
+    verify:
+      mode: exec
+      bind:
+        program1: 'ls'
+        program2: 'grep'
+      stdout_regex: '^/bin/ls\n/usr/bin/grep\n'
+  - id: which-all
+    desc: List every match, not just the first
+    cmd: which -a {{program}}
+    verify:
+      mode: exec
+      bind:
+        program: 'echo'
+      stdout_regex: 'built-in command\n/bin/echo\n'
+  - id: which-path-only
+    desc: Look only for files, ignoring aliases and builtins
+    cmd: /usr/bin/which {{program}}
+    verify:
+      mode: exec
+      bind:
+        program: 'echo'
+      stdout_regex: '^/bin/echo\n'
+  - id: which-test
+    desc: Check in a script whether a program is installed
+    cmd: /usr/bin/which -s {{program}} && echo installed
+    verify:
+      mode: exec
+      bind:
+        program: 'ls'
+      stdout_regex: '\Ainstalled\n'
+related:
+  - whereis
+  - type
+  - find
+  - env
