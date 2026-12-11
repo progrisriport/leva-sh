@@ -1,0 +1,80 @@
+schema: 1
+kind: command
+name: make
+section: "1"
+summary: Run the build steps written in a Makefile, redoing only what has changed.
+explain: >-
+  A Makefile lists targets, such as a program to build, with the files each depends on and
+  the commands that produce it. make reads it and runs only the commands whose files have
+  changed since last time. Without arguments it builds the first target. Many projects use
+  targets called test, install and clean.
+intents:
+  - build a project
+  - run a makefile
+  - compile only what changed
+  - see what make would do
+  - build faster with more cores
+  - no rule to make target
+tags:
+  - development
+notes:
+  - kind: macos
+    text: >-
+      macOS ships an old version of GNU make, 3.81, so a Makefile written for a newer one
+      may fail. make comes with the Command Line Tools: if it is missing, run
+      xcode-select --install.
+  - kind: safety
+    text: >-
+      A Makefile can run any command. Use -n to read what it would do before you run one
+      you do not know.
+examples:
+  - id: make-default
+    desc: Build the first target
+    cmd: make
+    verify:
+      mode: exec
+      setup: 'printf ''all: out.txt\nout.txt:\n\ttouch out.txt\nclean:\n\trm -f out.txt\n\techo cleaned\n'' > Makefile'
+      stdout_regex: '\Atouch out\.txt\n'
+  - id: make-target
+    desc: Build one target
+    cmd: make {{target}}
+    verify:
+      mode: exec
+      setup: 'printf ''all: out.txt\nout.txt:\n\ttouch out.txt\nclean:\n\trm -f out.txt\n\techo cleaned\n'' > Makefile'
+      bind:
+        target: 'clean'
+      stdout_regex: '^cleaned\n'
+  - id: make-dry
+    desc: Show the commands without running them
+    cmd: make -n && ls
+    verify:
+      mode: exec
+      setup: 'printf ''all: out.txt\nout.txt:\n\ttouch out.txt\nclean:\n\trm -f out.txt\n\techo cleaned\n'' > Makefile'
+      stdout_regex: '\Atouch out\.txt\nMakefile\n\Z'
+  - id: make-jobs
+    desc: Run up to four commands at the same time
+    cmd: make -j 4
+    verify:
+      mode: exec
+      setup: 'printf ''all: out.txt\nout.txt:\n\ttouch out.txt\nclean:\n\trm -f out.txt\n\techo cleaned\n'' > Makefile'
+      stdout_regex: '\Atouch out\.txt\n'
+  - id: make-folder
+    desc: Build a project in another folder
+    cmd: make -C {{folder}}
+    verify:
+      mode: exec
+      setup: 'mkdir app; cd app; printf ''all: out.txt\nout.txt:\n\ttouch out.txt\nclean:\n\trm -f out.txt\n\techo cleaned\n'' > Makefile'
+      bind:
+        folder: 'app'
+      stdout_regex: '^touch out\.txt\n'
+  - id: make-force
+    desc: Build everything again, even what has not changed
+    cmd: make -B
+    verify:
+      mode: exec
+      setup: 'printf ''all: out.txt\nout.txt:\n\ttouch out.txt\nclean:\n\trm -f out.txt\n\techo cleaned\n'' > Makefile && make'
+      stdout_regex: '\Atouch out\.txt\n'
+related:
+  - clang
+  - git
+  - xcode-select

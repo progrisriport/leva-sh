@@ -1,0 +1,65 @@
+schema: 1
+kind: command
+name: strings
+section: "1"
+summary: Print the readable text hidden in a program or other binary file.
+explain: >-
+  Programs and other binary files contain pieces of text among the machine code: messages,
+  addresses, names. strings prints the ones that are at least four characters long. It is a
+  quick way to guess what an unknown file is or does.
+intents:
+  - read text inside a binary file
+  - what is this file
+  - find text in a program
+  - inspect an unknown program
+tags:
+  - files
+  - development
+notes:
+  - kind: macos
+    text: >-
+      In a compiled program, strings skips the section with the machine code unless you
+      add -a, and - makes it look at every byte of the file.
+examples:
+  - id: strings-show
+    desc: Show the text in a file
+    cmd: strings {{file}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c && clang hello.c -o hello
+      bind:
+        file: 'hello'
+      stdout_regex: '^hello world\n'
+  - id: strings-longer
+    desc: Show only text of at least ten characters
+    cmd: strings -n 10 {{file}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c && clang hello.c -o hello
+      bind:
+        file: 'hello'
+      stdout_regex: '\A(.{10,}\n)*hello world\n(.{10,}\n)*\Z'
+  - id: strings-search
+    desc: Look for a word
+    cmd: strings {{file}} | grep {{text}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c && clang hello.c -o hello
+      bind:
+        file: 'hello'
+        text: 'world'
+      stdout_regex: '^hello world\n'
+  - id: strings-position
+    desc: Show where each text is in the file
+    cmd: strings -t x {{file}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c && clang hello.c -o hello
+      bind:
+        file: 'hello'
+      stdout_regex: '^ *[0-9a-f]+ hello world\n'
+related:
+  - file
+  - grep
+  - otool
+  - hexdump

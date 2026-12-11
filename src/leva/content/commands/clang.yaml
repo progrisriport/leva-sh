@@ -1,0 +1,89 @@
+schema: 1
+kind: command
+name: clang
+section: "1"
+summary: Compile C, C++ and Objective-C programs.
+explain: >-
+  clang turns source code into a program. Give it one or more source files and a name for the
+  result with -o; otherwise it is called a.out. Add -Wall to be warned about likely mistakes,
+  -g to be able to use a debugger, or -O2 to make the program faster.
+intents:
+  - compile a c program
+  - compile c++
+  - show compiler warnings
+  - make a program run faster
+  - check c code for errors
+tags:
+  - development
+  - c
+notes:
+  - kind: macos
+    text: >-
+      On macOS, gcc and cc run clang too. For C++ use clang++, which adds the C++
+      library. If it is missing, run xcode-select --install.
+examples:
+  - id: clang-build
+    desc: Compile a program and run it
+    cmd: clang {{file}} -o {{program}} && ./{{program}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c
+      bind:
+        file: 'hello.c'
+        program: 'hello'
+      stdout_regex: '\Ahello world\n'
+  - id: clang-warnings
+    desc: Compile with all the common warnings
+    cmd: clang -Wall -Wextra {{file}} -o {{program}} 2>&1
+    verify:
+      mode: exec
+      setup: echo 'int main(void){int x; return 0;}' > a.c
+      bind:
+        file: 'a.c'
+        program: 'a'
+      stdout_regex: 'warning: unused variable ''x'''
+  - id: clang-fast
+    desc: Compile a faster program
+    cmd: clang -O2 {{file}} -o {{program}} && ./{{program}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c
+      bind:
+        file: 'hello.c'
+        program: 'hello'
+      stdout_regex: '\Ahello world\n'
+  - id: clang-debug
+    desc: Compile for the debugger
+    cmd: clang -g {{file}} -o {{program}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c
+      bind:
+        file: 'hello.c'
+        program: 'hello'
+      files_exist:
+        - hello
+  - id: clang-object
+    desc: Compile without linking, to an object file
+    cmd: clang -c {{file}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c
+      bind:
+        file: 'hello.c'
+      files_exist:
+        - hello.o
+  - id: clang-check
+    desc: Look for errors without producing a program
+    cmd: clang -fsyntax-only {{file}} && echo fine
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c
+      bind:
+        file: 'hello.c'
+      stdout_regex: '\Afine\n'
+related:
+  - make
+  - lldb
+  - swift
+  - xcode-select

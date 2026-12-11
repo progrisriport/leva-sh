@@ -1,0 +1,59 @@
+schema: 1
+kind: command
+name: otool-classic
+section: "1"
+summary: Look inside a program or library, for example to see which libraries it needs.
+explain: >-
+  otool shows the parts of a compiled program. The most useful option is -L, which lists the
+  libraries a program loads: handy when a program does not start because one is missing.
+  otool-classic is its full name; you can type just otool.
+intents:
+  - which libraries does a program use
+  - library not loaded error
+  - disassemble a program
+  - inspect a binary
+tags:
+  - development
+notes:
+  - kind: macos
+    text: >-
+      otool does on a Mac what ldd, readelf and objdump do on Linux.
+examples:
+  - id: otool-classic-libraries
+    desc: List the libraries a program needs
+    cmd: otool -L {{program}}
+    verify:
+      mode: exec
+      bind:
+        program: '/bin/ls'
+      stdout_regex: '^/bin/ls:\n(.*\n)*\t/usr/lib/libSystem\.B\.dylib '
+  - id: otool-classic-header
+    desc: Show the header, with the type of processor
+    cmd: otool -h -v {{program}}
+    verify:
+      mode: exec
+      bind:
+        program: '/bin/ls'
+      stdout_regex: '^ *MH_MAGIC_64 +\S+ '
+  - id: otool-classic-load
+    desc: Show how the program is loaded, with the macOS version it needs
+    cmd: otool -l {{program}} | grep -A 4 LC_BUILD_VERSION
+    verify:
+      mode: exec
+      bind:
+        program: '/bin/ls'
+      stdout_regex: '^ +minos \d'
+  - id: otool-classic-code
+    desc: Show the machine code in readable form
+    cmd: otool -t -V {{program}} | head
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c && clang hello.c -o hello
+      bind:
+        program: 'hello'
+      stdout_regex: '^_main:\n'
+related:
+  - nm
+  - lipo
+  - strings
+  - codesign

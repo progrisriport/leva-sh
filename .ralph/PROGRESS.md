@@ -591,3 +591,9 @@
 - `sips` and `textutil` write through the system temp folder, which the sandbox forbids: their examples that save a file are static.
 - Cumulative stats: 899 examples, exec 553 (61.5%), static 346 (38.5%), skip 0. The target is >= 60%: the next batches need mostly exec examples.
 - Gate run once together with T-10.10 (same results).
+
+## 2026-12-11T11:04:55+01:00 T-10.12 Batch 15: make, clang, cc, ld, lldb, otool, nm, strings, lipo — DONE
+- Interactive session, no Ralph. Nine curated files, 38 examples, all pass `make verify`.
+- `otool` is only an alias of the `otool-classic` page, so its file is `otool-classic.yaml` (D-061). `lldb` is static: it crashed in the sandbox.
+- Cumulative stats: 937 examples, exec 587 (62.6%), static 350 (37.4%), skip 0.
+- Gate run once together with T-10.13: live attach tests 11 passed, make check 2485 passed, overall 99.4%.

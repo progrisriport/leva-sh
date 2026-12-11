@@ -1,0 +1,48 @@
+schema: 1
+kind: command
+name: lldb
+section: "1"
+summary: Run a program step by step to find out why it misbehaves.
+explain: >-
+  lldb is the debugger: it starts a program, stops it where you ask and lets you look at the
+  values inside. Compile with -g first, so that it can show your source code. At its prompt,
+  use run to start, b main to stop at a function, n to go to the next line, p name to print a
+  variable, bt to see where you are after a crash and quit to leave.
+intents:
+  - debug a program
+  - why does my program crash
+  - find a segmentation fault
+  - step through code
+  - attach to a running program
+tags:
+  - development
+notes:
+  - kind: macos
+    text: >-
+      lldb takes the place of gdb, which macOS does not include. macOS does not let it
+      attach to Apple's own apps.
+examples:
+  - id: lldb-start
+    desc: Open a program in the debugger
+    cmd: lldb {{program}}
+    verify:
+      mode: static
+  - id: lldb-arguments
+    desc: Debug a program with its arguments
+    cmd: lldb -- {{program}} {{arguments}}
+    verify:
+      mode: static
+  - id: lldb-crash
+    desc: Run a program and show where it crashes
+    cmd: lldb -b -o run -k bt {{program}}
+    verify:
+      mode: static
+  - id: lldb-attach
+    desc: Attach to a running program by process number
+    cmd: lldb -p {{pid}}
+    verify:
+      mode: static
+related:
+  - clang
+  - swift
+  - nm

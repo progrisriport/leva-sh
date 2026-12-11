@@ -1,0 +1,66 @@
+schema: 1
+kind: command
+name: lipo
+section: "1"
+summary: See or change which processors a program is made for.
+explain: >-
+  A Mac program can contain a version for Apple chips, called arm64, and one for Intel,
+  called x86_64; with both it is a universal program. lipo tells which ones a file has, takes
+  one out or joins two into one. It never changes the original.
+intents:
+  - is this app for apple silicon or intel
+  - is a program universal
+  - make a universal binary
+  - remove the intel part of a program
+tags:
+  - development
+notes:
+  - kind: macos
+    text: >-
+      A program that has only x86_64 runs on an Apple chip through Rosetta. arm64e is a
+      variant of arm64 that Apple uses for its own programs.
+examples:
+  - id: lipo-archs
+    desc: Print the processors a program supports
+    cmd: lipo -archs {{file}}
+    verify:
+      mode: exec
+      bind:
+        file: '/bin/ls'
+      stdout_regex: '\Ax86_64 arm64e'
+  - id: lipo-info
+    desc: Show them in a sentence
+    cmd: lipo -info {{file}}
+    verify:
+      mode: exec
+      bind:
+        file: '/bin/ls'
+      stdout_regex: '^Architectures in the fat file: /bin/ls are: x86_64 '
+  - id: lipo-thin
+    desc: Keep only one version
+    cmd: lipo {{file}} -thin {{processor}} -output {{copy}} && lipo -archs {{copy}}
+    danger: replaces the file if it already exists, without asking
+    verify:
+      mode: exec
+      bind:
+        file: '/bin/ls'
+        processor: 'x86_64'
+        copy: 'small'
+      stdout_regex: '\Ax86_64 ?\n'
+  - id: lipo-join
+    desc: Join two versions into a universal program
+    cmd: lipo -create {{file1}} {{file2}} -output {{result}} && lipo -archs {{result}}
+    danger: replaces the file if it already exists, without asking
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c && clang -arch x86_64 hello.c -o intel && clang -arch arm64 hello.c -o apple
+      bind:
+        file1: 'intel'
+        file2: 'apple'
+        result: 'both'
+      stdout_regex: '\Ax86_64 arm64 ?\n'
+related:
+  - file
+  - otool
+  - clang
+  - codesign

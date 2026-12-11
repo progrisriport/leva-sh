@@ -1,0 +1,52 @@
+schema: 1
+kind: command
+name: cc
+section: "1"
+summary: Compile C programs with the system's compiler, which on a Mac is clang.
+explain: >-
+  cc is the traditional name of the C compiler, kept so that the same commands and Makefiles
+  work on every Unix system. On macOS it runs clang and takes the same options.
+intents:
+  - compile a c program
+  - which c compiler do i have
+  - run the c compiler
+tags:
+  - development
+  - c
+notes:
+  - kind: macos
+    text: >-
+      gcc is also clang on a Mac, unless you install the real one, for example with
+      Homebrew.
+examples:
+  - id: cc-build
+    desc: Compile a program and run it
+    cmd: cc {{file}} -o {{program}} && ./{{program}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c
+      bind:
+        file: 'hello.c'
+        program: 'hello'
+      stdout_regex: '\Ahello world\n'
+  - id: cc-several
+    desc: Compile a program made of several files
+    cmd: cc {{file1}} {{file2}} -o {{program}} && ./{{program}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nvoid hi(void){puts("hello world");}\n' > hi.c; echo 'void hi(void); int main(void){hi(); return 0;}' > main.c
+      bind:
+        file1: 'main.c'
+        file2: 'hi.c'
+        program: 'app'
+      stdout_regex: '\Ahello world\n'
+  - id: cc-version
+    desc: Show which compiler it is
+    cmd: cc --version
+    verify:
+      mode: exec
+      stdout_regex: '^Apple clang version \d'
+related:
+  - clang
+  - make
+  - ld

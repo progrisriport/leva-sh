@@ -1,0 +1,64 @@
+schema: 1
+kind: command
+name: nm
+section: "1"
+summary: List the functions and variables inside a compiled file.
+explain: >-
+  Every function and global variable of a compiled program has a name, called a symbol. nm
+  lists them with a letter that says what each one is: T is code in this file, D is data, U
+  is something that has to come from elsewhere. It is useful when the linker complains about
+  an undefined symbol.
+intents:
+  - list functions in a library
+  - find an undefined symbol
+  - which file defines a function
+  - see symbols of a program
+tags:
+  - development
+notes:
+  - kind: macos
+    text: >-
+      C names appear with an underscore in front on macOS, so main becomes _main. C++
+      names are encoded: add | c++filt to read them.
+examples:
+  - id: nm-all
+    desc: List all the symbols
+    cmd: nm {{file}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c && clang -c hello.c
+      bind:
+        file: 'hello.o'
+      stdout_regex: '^[0-9a-f]+ T _main\n +U _puts\n'
+  - id: nm-undefined
+    desc: List only those that come from elsewhere
+    cmd: nm -u {{file}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c && clang -c hello.c
+      bind:
+        file: 'hello.o'
+      stdout_regex: '\A_puts\n'
+  - id: nm-defined
+    desc: List only those defined here
+    cmd: nm -U {{file}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c && clang -c hello.c
+      bind:
+        file: 'hello.o'
+      stdout_regex: '\A[0-9a-f]+ T _main\n'
+  - id: nm-names
+    desc: Print only the names
+    cmd: nm -j {{file}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c && clang -c hello.c
+      bind:
+        file: 'hello.o'
+      stdout_regex: '^_main\n_puts\n'
+related:
+  - otool
+  - strings
+  - ld
+  - clang

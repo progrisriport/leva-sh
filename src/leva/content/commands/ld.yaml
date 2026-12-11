@@ -1,0 +1,56 @@
+schema: 1
+kind: command
+name: ld
+section: "1"
+summary: Link object files and libraries into a program.
+explain: >-
+  Linking is the last step of building a program: ld takes the object files that a compiler
+  produced, adds the libraries and writes the finished program. You rarely run it yourself,
+  because clang does it for you. You meet its name mostly in error messages.
+intents:
+  - link object files
+  - undefined symbols for architecture
+  - library not found when compiling
+  - what is the linker
+tags:
+  - development
+notes:
+  - kind: macos
+    text: >-
+      The message undefined symbols for architecture usually means that a source file or
+      a library is missing from the command, and library not found that the linker does
+      not know where a library is: pass its folder to clang with -L.
+examples:
+  - id: ld-version
+    desc: Show the version of the linker
+    cmd: ld -v 2>&1
+    verify:
+      mode: exec
+      stdout_regex: '^@\(#\)PROGRAM:ld '
+  - id: ld-link
+    desc: Link an object file into a program
+    cmd: ld {{object}} -o {{program}} -lSystem -syslibroot "$(xcrun --show-sdk-path)" && ./{{program}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c && clang -c hello.c
+      bind:
+        object: 'hello.o'
+        program: 'hello'
+      stdout_regex: '\Ahello world\n'
+  - id: ld-combine
+    desc: Join object files into one
+    cmd: ld -r {{object1}} {{object2}} -o {{result}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c && clang -c hello.c && echo 'int two(void){return 2;}' > two.c && clang -c two.c
+      bind:
+        object1: 'hello.o'
+        object2: 'two.o'
+        result: 'all.o'
+      files_exist:
+        - all.o
+related:
+  - clang
+  - nm
+  - otool
+  - make
