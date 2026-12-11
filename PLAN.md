@@ -896,7 +896,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
 - [x] T-10.7 Batch 10: log, date, cal, time, sleep, which, whereis, type, env, crontab, lsof
 - [x] T-10.8 Batch 11: curl, ping, traceroute, netstat, ifconfig, networksetup, dig, nslookup, host
 - [x] T-10.9 Batch 12: ssh, ssh-keygen, ssh-add, sftp, nc, route, arp, scutil, openssl
-- [ ] T-10.10 Batch 13: say, screencapture, plutil, osascript, mdfind, mdls, mdutil, softwareupdate, tmutil
+- [x] T-10.10 Batch 13: say, screencapture, plutil, osascript, mdfind, mdls, mdutil, softwareupdate, tmutil
 - [ ] T-10.11 Batch 14: dscl, spctl, codesign, security, xcode-select, xcrun, sips, textutil, qlmanage
 - [ ] T-10.12 Batch 15: make, clang, cc, ld, lldb, otool, nm, strings, lipo
 - [ ] T-10.13 Batch 16: python3, ruby, perl, swift, swiftc, xcodebuild, man, apropos, whatis

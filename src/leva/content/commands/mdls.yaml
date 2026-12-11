@@ -1,0 +1,55 @@
+schema: 1
+kind: command
+name: mdls
+section: "1"
+summary: Show what Spotlight knows about a file, such as its type, author or image size.
+explain: >-
+  macOS collects information about each file, beyond its name and size: the kind of document,
+  where it was downloaded from, the camera that took a photo. mdls prints all of it, one
+  attribute per line. The names that begin with kMDItem are the ones you can use in an mdfind
+  search.
+intents:
+  - see file metadata
+  - where was a file downloaded from
+  - what type is this file
+  - get the size of an image
+  - show details of a photo
+tags:
+  - files
+  - metadata
+notes:
+  - kind: macos
+    text: >-
+      mdls exists only on macOS. A value of (null) means that Spotlight has no such
+      information, for example because the file is in a folder it does not index.
+examples:
+  - id: mdls-all
+    desc: Show everything known about a file
+    cmd: mdls {{file}}
+    verify:
+      mode: static
+  - id: mdls-type
+    desc: Show the type of a file
+    cmd: mdls -name kMDItemContentType {{file}}
+    verify:
+      mode: exec
+      setup: echo '<p>hi</p>' > page.html
+      bind:
+        file: 'page.html'
+      stdout_regex: '^kMDItemContentType += "public\.html"'
+  - id: mdls-origin
+    desc: Show where a file was downloaded from
+    cmd: mdls -name kMDItemWhereFroms {{file}}
+    verify:
+      mode: static
+  - id: mdls-image
+    desc: Show the width and height of an image
+    cmd: mdls -name kMDItemPixelWidth -name kMDItemPixelHeight {{file}}
+    verify:
+      mode: static
+related:
+  - mdfind
+  - mdutil
+  - stat
+  - xattr
+  - file

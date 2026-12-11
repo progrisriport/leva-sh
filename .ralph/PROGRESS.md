@@ -580,3 +580,8 @@
 - `openssl`: the only index entry is the Homebrew one (OpenSSL 4.1); the sandbox runs `/usr/bin/openssl` (LibreSSL 3.3.6), so the exec examples are proven on LibreSSL only. A `macos` note names both. Static `openssl enc` fails (`enc` is not an indexed subcommand), so encrypt/decrypt are exec with `-pass file:`.
 - Cumulative stats: 801 examples, exec 535 (66.8%), static 266 (33.2%), skip 0.
 - Attachment live tests green (11 passed); make check green (2485 passed, overall 99.4%).
+
+## 2026-12-11T10:51:30+01:00 T-10.10 Batch 13: say, screencapture, plutil, osascript, mdfind, mdls, mdutil, softwareupdate, tmutil — DONE
+- Interactive session, no Ralph. Nine curated files, 54 examples, all pass `make verify`. Only `plutil` and one `mdls` example run; the rest is on the exec denylist or opens the desktop.
+- Cumulative stats: 855 examples, exec 542 (63.4%), static 313 (36.6%), skip 0.
+- Gate run once together with T-10.11: live attach tests 11 passed, make check 2485 passed, overall 99.4%.

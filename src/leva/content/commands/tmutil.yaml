@@ -1,0 +1,76 @@
+schema: 1
+kind: command
+name: tmutil
+section: "8"
+summary: Control Time Machine backups from the terminal.
+explain: >-
+  tmutil starts and stops Time Machine backups, lists the ones you have and chooses what to
+  leave out. It also manages local snapshots, the temporary copies that macOS keeps on the
+  Mac's own disk and that can take up a lot of space.
+intents:
+  - start a time machine backup
+  - list my backups
+  - when was the last backup
+  - exclude a folder from the backup
+  - delete local snapshots
+  - free space taken by snapshots
+tags:
+  - backup
+  - disk
+notes:
+  - kind: macos
+    text: >-
+      Some of these commands work only if the terminal has Full Disk Access, in System
+      Settings under Privacy & Security.
+  - kind: safety
+    text: >-
+      A deleted snapshot cannot be recovered. Make sure you have a real backup on another
+      disk first.
+examples:
+  - id: tmutil-start
+    desc: Start a backup now
+    cmd: tmutil startbackup
+    verify:
+      mode: static
+  - id: tmutil-stop
+    desc: Stop the backup in progress
+    cmd: tmutil stopbackup
+    verify:
+      mode: static
+  - id: tmutil-latest
+    desc: Show the last backup
+    cmd: tmutil latestbackup
+    verify:
+      mode: static
+  - id: tmutil-list
+    desc: List all the backups
+    cmd: tmutil listbackups
+    verify:
+      mode: static
+  - id: tmutil-exclude
+    desc: Leave a folder out of the backups
+    cmd: tmutil addexclusion {{folder}}
+    danger: the folder is no longer backed up
+    verify:
+      mode: static
+  - id: tmutil-include
+    desc: Put a folder back in the backups
+    cmd: tmutil removeexclusion {{folder}}
+    verify:
+      mode: static
+  - id: tmutil-snapshots
+    desc: List the local snapshots
+    cmd: tmutil listlocalsnapshots /
+    verify:
+      mode: static
+  - id: tmutil-delete-snapshot
+    desc: Delete the local snapshots of a date, such as 2026-01-31-093000
+    cmd: sudo tmutil deletelocalsnapshots {{date}}
+    danger: deletes the snapshots permanently, no undo
+    verify:
+      mode: static
+related:
+  - diskutil
+  - rsync
+  - ditto
+  - df

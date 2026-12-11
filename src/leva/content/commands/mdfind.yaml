@@ -1,0 +1,60 @@
+schema: 1
+kind: command
+name: mdfind
+section: "1"
+summary: Search files by name or content with the Spotlight index.
+explain: >-
+  mdfind asks Spotlight, the search of macOS, so it answers in a moment even on a full disk.
+  It looks inside documents as well as at their names; use -name for names only, and -onlyin
+  to search in one folder. It finds only what Spotlight has indexed, so system files and
+  excluded folders do not appear: for those use find.
+intents:
+  - search files fast
+  - find a file by its content
+  - spotlight from the terminal
+  - find all pdf files
+  - find a document
+tags:
+  - files
+  - search
+notes:
+  - kind: macos
+    text: >-
+      mdfind exists only on macOS. If results are missing, check the index with mdutil -s
+      /.
+examples:
+  - id: mdfind-content
+    desc: Find files that contain a text or have it in their name
+    cmd: mdfind "{{text}}"
+    verify:
+      mode: static
+  - id: mdfind-name
+    desc: Search only the names
+    cmd: mdfind -name {{name}}
+    verify:
+      mode: static
+  - id: mdfind-folder
+    desc: Search in one folder
+    cmd: mdfind -onlyin {{folder}} "{{text}}"
+    verify:
+      mode: static
+  - id: mdfind-type
+    desc: Find all the PDF files
+    cmd: mdfind "kMDItemContentType == 'com.adobe.pdf'"
+    verify:
+      mode: static
+  - id: mdfind-count
+    desc: Count the results
+    cmd: mdfind -count "{{text}}"
+    verify:
+      mode: static
+  - id: mdfind-live
+    desc: Keep counting as files change
+    cmd: mdfind -live "{{text}}"
+    verify:
+      mode: static
+related:
+  - find
+  - mdls
+  - mdutil
+  - grep

@@ -1,0 +1,64 @@
+schema: 1
+kind: command
+name: softwareupdate
+section: "8"
+summary: Check for and install macOS updates from the terminal.
+explain: >-
+  softwareupdate does the work of the Software Update page in System Settings. Use -l to list
+  what is available, then install one item by writing its label exactly as the list shows it.
+  It can also download the full installer of macOS.
+intents:
+  - check for macos updates
+  - install macos updates
+  - update the mac from the terminal
+  - download the macos installer
+  - install rosetta
+tags:
+  - system
+  - updates
+notes:
+  - kind: macos
+    text: >-
+      Everything except -l asks for an administrator's password. On a Mac with an Apple
+      chip, installing a system update may also ask for the password of the owner of the
+      Mac.
+  - kind: safety
+    text: >-
+      Save your work before you use -R: it quits your apps and restarts the Mac if an
+      update needs it.
+examples:
+  - id: softwareupdate-list
+    desc: List the available updates
+    cmd: softwareupdate -l
+    verify:
+      mode: static
+  - id: softwareupdate-one
+    desc: Install one update by its label
+    cmd: sudo softwareupdate -i "{{label}}"
+    verify:
+      mode: static
+  - id: softwareupdate-all
+    desc: Install all the updates, restarting if needed
+    cmd: sudo softwareupdate -i -a -R
+    danger: quits your apps and restarts the Mac if an update needs it
+    verify:
+      mode: static
+  - id: softwareupdate-download
+    desc: Download an update without installing it
+    cmd: sudo softwareupdate -d "{{label}}"
+    verify:
+      mode: static
+  - id: softwareupdate-installers
+    desc: List the macOS installers you can download
+    cmd: softwareupdate --list-full-installers
+    verify:
+      mode: static
+  - id: softwareupdate-installer
+    desc: Download the installer of a macOS version
+    cmd: sudo softwareupdate --fetch-full-installer --full-installer-version {{version}}
+    verify:
+      mode: static
+related:
+  - sw_vers
+  - system_profiler
+  - brew

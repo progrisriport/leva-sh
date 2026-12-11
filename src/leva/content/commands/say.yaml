@@ -1,0 +1,57 @@
+schema: 1
+kind: command
+name: say
+section: "1"
+summary: Make the Mac speak a text aloud, or save the speech to an audio file.
+explain: >-
+  say reads a text with one of the voices of macOS. It is handy at the end of a long command,
+  to hear when it has finished. With -f it reads a file, and with -o it saves the speech
+  instead of playing it.
+intents:
+  - make the mac talk
+  - read a text aloud
+  - tell me when a command has finished
+  - save speech to an audio file
+  - list the voices
+tags:
+  - audio
+notes:
+  - kind: macos
+    text: >-
+      say exists only on macOS. Put quotes around the ? in say -v '?', or zsh tries to
+      read it as a file name pattern.
+examples:
+  - id: say-text
+    desc: Speak a sentence
+    cmd: say "{{text}}"
+    verify:
+      mode: static
+  - id: say-done
+    desc: Speak when a command ends
+    cmd: '{{command}}; say done'
+    verify:
+      mode: static
+  - id: say-voice
+    desc: Use another voice
+    cmd: say -v {{voice}} "{{text}}"
+    verify:
+      mode: static
+  - id: say-voices
+    desc: List the voices you can use
+    cmd: say -v '?'
+    verify:
+      mode: static
+  - id: say-file
+    desc: Read a text file aloud
+    cmd: say -f {{file}}
+    verify:
+      mode: static
+  - id: say-save
+    desc: Save the speech to an audio file
+    cmd: say -o {{audio}}.aiff -f {{file}}
+    danger: replaces the file if it already exists, without asking
+    verify:
+      mode: static
+related:
+  - afplay
+  - osascript

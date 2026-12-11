@@ -1,0 +1,65 @@
+schema: 1
+kind: command
+name: osascript
+section: "1"
+summary: Run AppleScript or JavaScript to control apps and macOS itself.
+explain: >-
+  osascript runs scripts that tell apps what to do: quit, open a page, show a message, change
+  the volume. Write a short script after -e, inside single quotes, or give the name of a
+  file. What you can ask depends on the app, because each one decides which commands it
+  understands.
+intents:
+  - show a notification from the terminal
+  - control an app from the terminal
+  - change the volume
+  - quit an app from the terminal
+  - show a dialog
+  - run an applescript
+tags:
+  - automation
+  - desktop
+notes:
+  - kind: macos
+    text: >-
+      The first time a script controls another app, macOS asks for your permission. You
+      can change it later in System Settings, under Privacy & Security, Automation.
+  - kind: safety
+    text: >-
+      A script can do almost anything that you can do. Do not run one you do not
+      understand.
+examples:
+  - id: osascript-notification
+    desc: Show a notification
+    cmd: osascript -e 'display notification "{{text}}" with title "{{title}}"'
+    verify:
+      mode: static
+  - id: osascript-dialog
+    desc: Show a message with buttons
+    cmd: osascript -e 'display dialog "{{text}}"'
+    verify:
+      mode: static
+  - id: osascript-volume
+    desc: Set the volume, from 0 to 100
+    cmd: osascript -e 'set volume output volume {{number}}'
+    verify:
+      mode: static
+  - id: osascript-quit
+    desc: Ask an app to quit
+    cmd: osascript -e 'tell application "{{app}}" to quit'
+    verify:
+      mode: static
+  - id: osascript-file
+    desc: Run a script saved in a file
+    cmd: osascript {{file}}
+    verify:
+      mode: static
+  - id: osascript-javascript
+    desc: Run a script written in JavaScript
+    cmd: osascript -l JavaScript {{file}}
+    verify:
+      mode: static
+related:
+  - open
+  - say
+  - defaults
+  - shortcuts

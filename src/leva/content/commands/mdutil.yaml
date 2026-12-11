@@ -1,0 +1,55 @@
+schema: 1
+kind: command
+name: mdutil
+section: "1"
+summary: Check and manage the Spotlight index, for example to rebuild it.
+explain: >-
+  Spotlight keeps an index of your files on each disk. mdutil shows whether the index is on,
+  turns it on or off and rebuilds it, which is the usual cure when Spotlight does not find
+  files that exist. A disk is named by the folder where it is mounted: / is the Mac's own
+  disk.
+intents:
+  - spotlight does not find files
+  - rebuild the spotlight index
+  - turn off spotlight
+  - is spotlight indexing
+  - stop indexing an external disk
+tags:
+  - search
+  - disk
+notes:
+  - kind: macos
+    text: >-
+      Rebuilding the index can take hours on a full disk. Meanwhile searches are
+      incomplete and the Mac may be slower.
+examples:
+  - id: mdutil-status
+    desc: Show whether a disk is indexed
+    cmd: mdutil -s {{disk}}
+    verify:
+      mode: static
+  - id: mdutil-status-all
+    desc: Show it for all the disks
+    cmd: mdutil -a -s
+    verify:
+      mode: static
+  - id: mdutil-rebuild
+    desc: Erase the index and build it again
+    cmd: sudo mdutil -E {{disk}}
+    danger: erases the search index; Spotlight finds less until it is rebuilt
+    verify:
+      mode: static
+  - id: mdutil-off
+    desc: Turn off indexing for a disk
+    cmd: sudo mdutil -i off {{disk}}
+    verify:
+      mode: static
+  - id: mdutil-on
+    desc: Turn it back on
+    cmd: sudo mdutil -i on {{disk}}
+    verify:
+      mode: static
+related:
+  - mdfind
+  - mdls
+  - diskutil

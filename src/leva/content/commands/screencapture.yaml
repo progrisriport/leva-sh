@@ -1,0 +1,73 @@
+schema: 1
+kind: command
+name: screencapture
+section: "1"
+summary: Take a screenshot or record the screen from the terminal.
+explain: >-
+  screencapture does what the keyboard shortcuts for screenshots do, with more control. Give
+  it a file name and it saves the whole screen there; with -i you select an area with the
+  mouse, and with -c the image goes to the clipboard. It can also wait a few seconds first,
+  or record a video.
+intents:
+  - take a screenshot
+  - screenshot of a window
+  - screenshot of a part of the screen
+  - copy a screenshot to the clipboard
+  - screenshot after a delay
+  - record the screen
+tags:
+  - images
+  - desktop
+notes:
+  - kind: macos
+    text: >-
+      The first time, macOS asks you to let the terminal record the screen, in System
+      Settings under Privacy & Security. Without that permission other apps' windows may
+      be missing from the picture.
+examples:
+  - id: screencapture-screen
+    desc: Save a picture of the whole screen
+    cmd: screencapture {{file}}.png
+    danger: replaces the file if it already exists, without asking
+    verify:
+      mode: static
+  - id: screencapture-select
+    desc: Select an area with the mouse
+    cmd: screencapture -i {{file}}.png
+    danger: replaces the file if it already exists, without asking
+    verify:
+      mode: static
+  - id: screencapture-window
+    desc: Click a window to capture it
+    cmd: screencapture -w {{file}}.png
+    danger: replaces the file if it already exists, without asking
+    verify:
+      mode: static
+  - id: screencapture-clipboard
+    desc: Copy the selected area to the clipboard
+    cmd: screencapture -i -c
+    verify:
+      mode: static
+  - id: screencapture-delay
+    desc: Wait ten seconds first, to prepare the screen
+    cmd: screencapture -T 10 {{file}}.png
+    danger: replaces the file if it already exists, without asking
+    verify:
+      mode: static
+  - id: screencapture-area
+    desc: Capture an area, as left, top, width and height
+    cmd: screencapture -R 0,0,800,600 {{file}}.png
+    danger: replaces the file if it already exists, without asking
+    verify:
+      mode: static
+  - id: screencapture-video
+    desc: Record the screen for ten seconds
+    cmd: screencapture -v -V 10 {{file}}.mov
+    danger: replaces the file if it already exists, without asking
+    verify:
+      mode: static
+related:
+  - sips
+  - qlmanage
+  - pbcopy
+  - osascript

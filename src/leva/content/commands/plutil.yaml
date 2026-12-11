@@ -1,0 +1,91 @@
+schema: 1
+kind: command
+name: plutil
+section: "1"
+summary: Read, check, convert and edit property lists, the settings files of macOS.
+explain: >-
+  Many settings on a Mac are stored in property lists, files that end in .plist and are often
+  in a form you cannot read in an editor. plutil prints them, checks that they are correct,
+  converts them to XML or JSON and back, and changes single values. To reach a value inside
+  another one, join the names with a dot.
+intents:
+  - read a plist file
+  - convert a plist to xml
+  - convert a plist to json
+  - check if a plist is valid
+  - change a value in a plist
+tags:
+  - settings
+  - files
+notes:
+  - kind: macos
+    text: >-
+      plutil exists only on macOS. To change the settings of an app, defaults is the
+      safer tool, because macOS may overwrite a file that you edit directly.
+  - kind: safety
+    text: >-
+      -convert, -replace, -insert and -remove change the file itself. Add -o with another
+      name to leave the original alone.
+examples:
+  - id: plutil-print
+    desc: Show a property list
+    cmd: plutil -p {{file}}
+    verify:
+      mode: exec
+      setup: echo '{"name":"Leva","app":{"size":3}}' > data.plist && plutil -convert xml1 data.plist
+      bind:
+        file: 'data.plist'
+      stdout_regex: '"name" => "Leva"'
+  - id: plutil-check
+    desc: Check that a property list is correct
+    cmd: plutil -lint {{file}}
+    verify:
+      mode: exec
+      setup: echo '{"name":"Leva","app":{"size":3}}' > data.plist && plutil -convert xml1 data.plist
+      bind:
+        file: 'data.plist'
+      stdout_regex: '^data\.plist: OK\n'
+  - id: plutil-json
+    desc: Show it as JSON
+    cmd: plutil -convert json -r -o - {{file}}
+    verify:
+      mode: exec
+      setup: echo '{"name":"Leva","app":{"size":3}}' > data.plist && plutil -convert xml1 data.plist
+      bind:
+        file: 'data.plist'
+      stdout_regex: '^  "name" : "Leva"'
+  - id: plutil-xml
+    desc: Convert it to XML, to edit it
+    cmd: plutil -convert xml1 {{file}} && cat {{file}}
+    danger: rewrites the file in the new format
+    verify:
+      mode: exec
+      setup: echo '{"name":"Leva","app":{"size":3}}' > data.plist && plutil -convert xml1 data.plist && plutil -convert binary1 data.plist
+      bind:
+        file: 'data.plist'
+      stdout_regex: '\A<\?xml '
+  - id: plutil-get
+    desc: Print one value
+    cmd: plutil -extract {{key}} raw {{file}}
+    verify:
+      mode: exec
+      setup: echo '{"name":"Leva","app":{"size":3}}' > data.plist && plutil -convert xml1 data.plist
+      bind:
+        key: 'app.size'
+        file: 'data.plist'
+      stdout_regex: '\A3\n'
+  - id: plutil-set
+    desc: Change one value
+    cmd: plutil -replace {{key}} -string "{{value}}" {{file}} && plutil -p {{file}}
+    danger: overwrites the old value in the file
+    verify:
+      mode: exec
+      setup: echo '{"name":"Leva","app":{"size":3}}' > data.plist && plutil -convert xml1 data.plist
+      bind:
+        key: 'name'
+        value: 'Roma'
+        file: 'data.plist'
+      stdout_regex: '"name" => "Roma"'
+related:
+  - defaults
+  - jq
