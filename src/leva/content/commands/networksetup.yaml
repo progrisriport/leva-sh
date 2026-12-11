@@ -1,0 +1,81 @@
+schema: 1
+kind: command
+name: networksetup
+section: "8"
+summary: 'Change the Mac''s network settings from the terminal: Wi-Fi, DNS, IP address and proxies.'
+explain: >-
+  networksetup does what the Network page of System Settings does, and its changes last after
+  a restart. Most options want the name of a network service, such as Wi-Fi, in quotes if it
+  contains spaces; list the names with -listallnetworkservices. The options about Wi-Fi
+  itself want the device instead, usually en0.
+intents:
+  - turn wifi on or off
+  - change the dns server
+  - what is my dns server
+  - set a fixed ip address
+  - go back to automatic ip address
+  - list network services
+  - restart the wifi
+tags:
+  - network
+  - wifi
+  - settings
+notes:
+  - kind: macos
+    text: >-
+      networksetup exists only on macOS. To find which device is the Wi-Fi, use
+      -listallhardwareports.
+  - kind: safety
+    text: >-
+      A wrong address, DNS server or proxy can leave the Mac without internet. Note the
+      current values first, with -getinfo and -getdnsservers.
+examples:
+  - id: networksetup-services
+    desc: List the network services
+    cmd: networksetup -listallnetworkservices
+    verify:
+      mode: static
+  - id: networksetup-info
+    desc: Show the IP address and the router of a service
+    cmd: networksetup -getinfo "{{service}}"
+    verify:
+      mode: static
+  - id: networksetup-wifi-off
+    desc: Turn the Wi-Fi off
+    cmd: networksetup -setairportpower {{device}} off
+    danger: cuts the Wi-Fi connection, including a remote session that uses it
+    verify:
+      mode: static
+  - id: networksetup-wifi-on
+    desc: Turn the Wi-Fi on
+    cmd: networksetup -setairportpower {{device}} on
+    verify:
+      mode: static
+  - id: networksetup-dns
+    desc: Show the DNS servers set by hand
+    cmd: networksetup -getdnsservers "{{service}}"
+    verify:
+      mode: static
+  - id: networksetup-set-dns
+    desc: Use a different DNS server
+    cmd: networksetup -setdnsservers "{{service}}" {{address}}
+    danger: replaces the DNS servers of the service; a wrong address stops websites from loading
+    verify:
+      mode: static
+  - id: networksetup-reset-dns
+    desc: Go back to the automatic DNS servers
+    cmd: networksetup -setdnsservers "{{service}}" empty
+    danger: removes the DNS servers you set by hand
+    verify:
+      mode: static
+  - id: networksetup-dhcp
+    desc: Get the IP address automatically again
+    cmd: networksetup -setdhcp "{{service}}"
+    danger: removes the fixed IP address you set by hand
+    verify:
+      mode: static
+related:
+  - ifconfig
+  - scutil
+  - ipconfig
+  - ping

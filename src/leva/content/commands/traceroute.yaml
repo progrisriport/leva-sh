@@ -1,0 +1,56 @@
+schema: 1
+kind: command
+name: traceroute
+section: "8"
+summary: Show the route that packets take to reach a host, one router at a time.
+explain: >-
+  On the way to a server your data passes through many routers. traceroute lists them in
+  order, with the time each one takes to answer, so you can see where a connection slows down
+  or stops. Each line shows three times, because it tries three times. Asterisks mean that a
+  router did not answer, which is common and not a fault in itself. If you see only
+  asterisks, try -I, which sends the same kind of packets as ping instead of UDP.
+intents:
+  - where does my connection get stuck
+  - trace the path to a server
+  - which router is slow
+  - find a network problem
+  - how many hops to a server
+tags:
+  - network
+  - troubleshooting
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The defaults and some options differ from the Linux program: for example, TCP
+      probes are -P tcp here, while -T asks for them there.
+examples:
+  - id: traceroute-host
+    desc: Show the route to a host
+    cmd: traceroute {{host}}
+    verify:
+      mode: static
+  - id: traceroute-numeric
+    desc: Skip the names of the routers, which is faster
+    cmd: traceroute -n {{host}}
+    verify:
+      mode: static
+  - id: traceroute-fast
+    desc: Try once per router, with a wait of two seconds
+    cmd: traceroute -q 1 -w 2 {{host}}
+    verify:
+      mode: static
+  - id: traceroute-icmp
+    desc: Use ping packets when you see only asterisks
+    cmd: traceroute -I {{host}}
+    verify:
+      mode: static
+  - id: traceroute-max
+    desc: Stop after a number of routers
+    cmd: traceroute -m {{number}} {{host}}
+    verify:
+      mode: static
+related:
+  - ping
+  - netstat
+  - dig
+  - route

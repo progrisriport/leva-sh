@@ -1,0 +1,47 @@
+schema: 1
+kind: command
+name: host
+section: "1"
+summary: Find the IP address of a domain name in one short answer, or the other way round.
+explain: >-
+  host is the simplest of the DNS tools. Give it a name and it prints its IP addresses and
+  mail servers, one sentence per line; give it an IP address and it looks for the name. Use
+  -t to ask for just one kind of record.
+intents:
+  - what is the ip of a domain
+  - find the domain of an ip address
+  - quick dns lookup
+  - find the mail server of a domain
+tags:
+  - network
+  - dns
+notes:
+  - kind: macos
+    text: >-
+      host asks the DNS servers directly. Apps use the macOS resolver, so they can get a
+      different answer.
+examples:
+  - id: host-name
+    desc: Find the addresses of a name
+    cmd: host {{domain}}
+    verify:
+      mode: static
+  - id: host-address
+    desc: Find the name of an IP address
+    cmd: host {{address}}
+    verify:
+      mode: static
+  - id: host-type
+    desc: Look up one kind of record, such as MX or TXT
+    cmd: host -t {{type}} {{domain}}
+    verify:
+      mode: static
+  - id: host-server
+    desc: Ask a specific DNS server
+    cmd: host {{domain}} {{server}}
+    verify:
+      mode: static
+related:
+  - dig
+  - nslookup
+  - ping

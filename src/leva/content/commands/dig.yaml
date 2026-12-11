@@ -1,0 +1,61 @@
+schema: 1
+kind: command
+name: dig
+section: "1"
+summary: Ask the DNS which IP address or other records belong to a domain name.
+explain: >-
+  The DNS is the directory that turns names such as example.com into IP addresses. dig asks
+  it and shows the full answer; add +short to see only the result. After the name you can
+  write the kind of record you want: A or AAAA for addresses, MX for mail servers, TXT for
+  text notes, NS for name servers. Write @ and an address to ask a specific DNS server.
+intents:
+  - what is the ip address of a website
+  - check dns records
+  - find the mail server of a domain
+  - has my dns change spread
+  - which domain has this ip address
+  - ask a different dns server
+tags:
+  - network
+  - dns
+notes:
+  - kind: macos
+    text: >-
+      dig asks the DNS servers directly. Safari and other apps use the macOS resolver,
+      which can give a different answer, for example because of the hosts file or a VPN.
+examples:
+  - id: dig-lookup
+    desc: Look up a domain, with all the details
+    cmd: dig {{domain}}
+    verify:
+      mode: static
+  - id: dig-short
+    desc: Print only the IP address
+    cmd: dig +short {{domain}}
+    verify:
+      mode: static
+  - id: dig-type
+    desc: Look up a kind of record, such as MX or TXT
+    cmd: dig +short {{domain}} {{type}}
+    verify:
+      mode: static
+  - id: dig-server
+    desc: Ask a specific DNS server
+    cmd: dig @{{server}} {{domain}}
+    verify:
+      mode: static
+  - id: dig-reverse
+    desc: Find the name that belongs to an IP address
+    cmd: dig +short -x {{address}}
+    verify:
+      mode: static
+  - id: dig-trace
+    desc: Follow the search from the root servers down
+    cmd: dig +trace {{domain}}
+    verify:
+      mode: static
+related:
+  - host
+  - nslookup
+  - ping
+  - scutil

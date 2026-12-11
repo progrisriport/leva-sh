@@ -1,0 +1,74 @@
+schema: 1
+kind: command
+name: netstat
+section: "1"
+summary: Show network connections, routes and traffic counters.
+explain: >-
+  netstat gives a view of the network activity of your Mac. Without options it lists the open
+  connections; -a adds the ports that are waiting for one. With -r it shows the routes,
+  including the router your Mac uses, and with -i the traffic of each network interface. Add
+  -n to see numbers instead of names, which is also faster.
+intents:
+  - show network connections
+  - which ports are open
+  - what is the address of my router
+  - how much data was sent and received
+  - show the routing table
+  - watch network traffic
+tags:
+  - network
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The usual Linux command netstat -tulpn does not work here: -p wants the name of a
+      protocol, such as tcp, and it does not show the program. To learn which program
+      uses a port, use lsof -i.
+examples:
+  - id: netstat-connections
+    desc: List all TCP connections and waiting ports
+    cmd: netstat -an -p tcp
+    verify:
+      mode: static
+  - id: netstat-listening
+    desc: List only the ports waiting for a connection
+    cmd: netstat -an -p tcp | grep LISTEN
+    verify:
+      mode: static
+  - id: netstat-routes
+    desc: Show the routes, with the router on the default line
+    cmd: netstat -nr -f inet
+    verify:
+      mode: exec
+      stdout_regex: '^Internet:\nDestination +Gateway +Flags +Netif'
+  - id: netstat-interfaces
+    desc: Show the traffic of every network interface
+    cmd: netstat -in
+    verify:
+      mode: exec
+      stdout_regex: '^Name +Mtu +Network +Address +Ipkts Ierrs +Opkts Oerrs'
+  - id: netstat-bytes
+    desc: Show the bytes received and sent by one interface
+    cmd: netstat -b -I {{interface}}
+    verify:
+      mode: exec
+      bind:
+        interface: 'lo0'
+      stdout_regex: '^Name .* Ibytes .* Obytes .*\nlo0 '
+  - id: netstat-watch
+    desc: Show the traffic every second, until you press Ctrl+C
+    cmd: netstat -w 1
+    verify:
+      mode: static
+  - id: netstat-statistics
+    desc: Show the statistics of a protocol
+    cmd: netstat -s -p {{protocol}}
+    verify:
+      mode: exec
+      bind:
+        protocol: 'udp'
+      stdout_regex: '^udp:\n[ \t]+\d+ datagrams? received'
+related:
+  - lsof
+  - ifconfig
+  - route
+  - nettop

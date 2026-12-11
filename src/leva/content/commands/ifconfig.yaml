@@ -1,0 +1,75 @@
+schema: 1
+kind: command
+name: ifconfig
+section: "8"
+summary: Show or change the settings of the network interfaces, such as their IP addresses.
+explain: >-
+  An interface is a way to reach a network: on most Macs en0 is the Wi-Fi and lo0 is the Mac
+  talking to itself. Without options, ifconfig shows all of them. In the output, inet is the
+  IP address, ether the hardware (MAC) address, and status tells you whether the interface is
+  in use. Changes need administrator rights and are lost at the next restart.
+intents:
+  - what is my ip address
+  - find my mac address
+  - list the network interfaces
+  - turn a network interface off and on
+  - is my ethernet cable connected
+tags:
+  - network
+  - system
+notes:
+  - kind: macos
+    text: >-
+      For just the IP address of the Wi-Fi, ipconfig getifaddr en0 is shorter. To make a
+      change that lasts, use networksetup or System Settings.
+  - kind: bsd-gnu
+    text: >-
+      On Linux, the ip command has largely replaced ifconfig. macOS does not include it.
+examples:
+  - id: ifconfig-all
+    desc: Show all the interfaces
+    cmd: ifconfig
+    verify:
+      mode: exec
+      stdout_regex: '^lo0: flags=.*LOOPBACK(.*\n)+en0: flags='
+  - id: ifconfig-one
+    desc: Show one interface
+    cmd: ifconfig {{interface}}
+    verify:
+      mode: exec
+      bind:
+        interface: 'lo0'
+      stdout_regex: '\Alo0: flags=.*\n(.*\n)*\tinet 127\.0\.0\.1 '
+  - id: ifconfig-names
+    desc: List only the names of the interfaces
+    cmd: ifconfig -l
+    verify:
+      mode: exec
+      stdout_regex: '\Alo0 .*\ben0\b.*\n\Z'
+  - id: ifconfig-ip
+    desc: List your IP addresses
+    cmd: ifconfig | grep 'inet '
+    verify:
+      mode: exec
+      stdout_regex: '^\tinet 127\.0\.0\.1 netmask'
+  - id: ifconfig-mac
+    desc: Show the hardware address of an interface
+    cmd: ifconfig {{interface}} ether
+    verify:
+      mode: static
+  - id: ifconfig-down
+    desc: Turn an interface off
+    cmd: sudo ifconfig {{interface}} down
+    danger: cuts the network connection, including a remote session that uses it
+    verify:
+      mode: static
+  - id: ifconfig-up
+    desc: Turn an interface back on
+    cmd: sudo ifconfig {{interface}} up
+    verify:
+      mode: static
+related:
+  - networksetup
+  - ipconfig
+  - netstat
+  - ping

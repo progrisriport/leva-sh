@@ -1,0 +1,82 @@
+schema: 1
+kind: command
+name: curl
+section: "1"
+summary: Download files and talk to web servers from the terminal.
+explain: >-
+  curl fetches whatever is at a web address and prints it in the terminal. Use -o to save it
+  under a name you choose, or -O to keep the name it has on the server. It does not follow
+  redirects unless you add -L, so a download that turns out empty or very small usually needs
+  it. It can also send data, which makes it the usual tool for trying out a web API.
+intents:
+  - download a file from the internet
+  - save a web page
+  - resume a download
+  - check if a website is up
+  - send a post request
+  - test an api
+  - see the headers of a website
+tags:
+  - network
+  - download
+  - web
+notes:
+  - kind: macos
+    text: >-
+      curl is the download tool that comes with macOS; wget is not included. In zsh, put
+      quotes around an address that contains ? or &, because the shell gives those
+      characters a meaning of its own.
+  - kind: safety
+    text: >-
+      Piping a download straight into a shell, as in curl ... | sh, runs code that you
+      have not seen. Save it and read it first. And -k turns off the check that you are
+      really talking to that server.
+examples:
+  - id: curl-show
+    desc: Print a page in the terminal
+    cmd: curl -L "{{url}}"
+    verify:
+      mode: static
+  - id: curl-save
+    desc: Download to a file with the name you choose
+    cmd: curl -L -o {{file}} "{{url}}"
+    danger: replaces the file if it already exists, without asking
+    verify:
+      mode: static
+  - id: curl-save-same-name
+    desc: Download a file and keep its name
+    cmd: curl -L -O "{{url}}"
+    danger: replaces a file of the same name in this folder, without asking
+    verify:
+      mode: static
+  - id: curl-resume
+    desc: Continue a download that was interrupted
+    cmd: curl -L -C - -O "{{url}}"
+    verify:
+      mode: static
+  - id: curl-headers
+    desc: Show only the headers of the answer
+    cmd: curl -I "{{url}}"
+    verify:
+      mode: static
+  - id: curl-status
+    desc: Print only the status code, such as 200 or 404
+    cmd: curl -s -o /dev/null -w '%{http_code}\n' "{{url}}"
+    verify:
+      mode: static
+  - id: curl-post-form
+    desc: Send the fields of a form
+    cmd: curl -d "{{field}}={{value}}" "{{url}}"
+    verify:
+      mode: static
+  - id: curl-post-json
+    desc: Send JSON data to an API
+    cmd: 'curl --json ''{"{{field}}": "{{value}}"}'' "{{url}}"'
+    verify:
+      mode: static
+related:
+  - jq
+  - ping
+  - dig
+  - scp
+  - nc

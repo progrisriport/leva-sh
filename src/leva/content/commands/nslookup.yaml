@@ -1,0 +1,45 @@
+schema: 1
+kind: command
+name: nslookup
+section: "1"
+summary: Look up the IP address of a domain name, or the name of an IP address.
+explain: >-
+  nslookup asks a DNS server about a name and prints the answer, after a line that says which
+  server it asked. Put the address of another DNS server at the end to ask that one, or
+  -query=mx before the name to find the mail servers. Without arguments it opens a prompt
+  where you can make several lookups; leave it with exit. For more detail, or for scripts,
+  dig is the better tool.
+intents:
+  - find the ip address of a website
+  - find the name of an ip address
+  - which dns server am i using
+  - test a dns server
+  - find the mail server of a domain
+tags:
+  - network
+  - dns
+notes:
+  - kind: macos
+    text: >-
+      nslookup asks the DNS servers directly. Apps use the macOS resolver, so they can
+      get a different answer.
+examples:
+  - id: nslookup-name
+    desc: Find the IP address of a name
+    cmd: nslookup {{domain}}
+    verify:
+      mode: static
+  - id: nslookup-address
+    desc: Find the name of an IP address
+    cmd: nslookup {{address}}
+    verify:
+      mode: static
+  - id: nslookup-server
+    desc: Ask a specific DNS server
+    cmd: nslookup {{domain}} {{server}}
+    verify:
+      mode: static
+related:
+  - dig
+  - host
+  - ping

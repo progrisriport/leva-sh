@@ -565,3 +565,11 @@
 - `crontab` is static only (exec denylist); `log` is static only (slow, output depends on the Mac).
 - `lsof` port examples are static; only `-p $$` runs in the sandbox.
 - Attachment live tests green (11 passed); make check green (2485 passed, overall 99.4%).
+
+## 2026-12-11T10:34:08+01:00 T-10.8 Batch 11: curl, ping, traceroute, netstat, ifconfig, networksetup, dig, nslookup, host — DONE
+- Interactive session, no Ralph. Nine curated files, 53 examples, all pass `make verify`.
+- Mostly static: seven of the nine are on the exec denylist (network). Only local `netstat` and `ifconfig` examples run.
+- `netstat -an -p tcp` prints nothing when run by the verifier (cause unknown), so it is static.
+- `nslookup -query=<type>` is only in `explain`: the static check reads `-query` as `-q` and the page has no such flag.
+- Cumulative stats: 743 examples, exec 524 (70.5%), static 219 (29.5%), skip 0. Batch 12 is also network tools: expect exec to fall further (target >= 60%).
+- Attachment live tests green (11 passed); make check green (2485 passed, overall 99.4%).

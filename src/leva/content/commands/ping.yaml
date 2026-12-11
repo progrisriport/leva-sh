@@ -1,0 +1,61 @@
+schema: 1
+kind: command
+name: ping
+section: "8"
+summary: Check whether a computer or website answers over the network, and how fast.
+explain: >-
+  ping sends small packets to a host and shows how long each answer takes, in milliseconds.
+  It goes on until you press Ctrl+C, unless you set a number of packets with -c. At the end
+  it tells you how many packets were lost. No answer does not always mean the host is down:
+  many servers and firewalls ignore ping on purpose.
+intents:
+  - is my internet working
+  - check if a server is up
+  - measure network latency
+  - is a website down
+  - am i losing packets
+  - test the connection to the router
+tags:
+  - network
+  - troubleshooting
+notes:
+  - kind: bsd-gnu
+    text: >-
+      Some letters mean other things on Linux: here -t is the total time in seconds and
+      -m the time to live, while there -t is the time to live. The wait for each answer,
+      -W, is in milliseconds here and in seconds there.
+  - kind: macos
+    text: >-
+      Options that begin with --apple, and -b to choose the interface to send from, exist
+      only on Apple systems.
+examples:
+  - id: ping-host
+    desc: Check whether a host answers, until you press Ctrl+C
+    cmd: ping {{host}}
+    verify:
+      mode: static
+  - id: ping-count
+    desc: Send four packets and stop
+    cmd: ping -c 4 {{host}}
+    verify:
+      mode: static
+  - id: ping-once
+    desc: Stop at the first answer, or after ten seconds
+    cmd: ping -o -t 10 {{host}}
+    verify:
+      mode: static
+  - id: ping-summary
+    desc: Show only the summary at the end
+    cmd: ping -q -c 20 {{host}}
+    verify:
+      mode: static
+  - id: ping-alert
+    desc: Make a sound when a packet gets no answer
+    cmd: ping -A {{host}}
+    verify:
+      mode: static
+related:
+  - traceroute
+  - dig
+  - curl
+  - netstat
