@@ -1,0 +1,69 @@
+schema: 1
+kind: command
+name: ssh-add
+section: "1"
+summary: Load SSH keys into the agent, so you type their passphrase only once.
+explain: >-
+  The SSH agent is a program that runs in the background and keeps your unlocked keys in
+  memory. ssh-add hands a key to it: you type the passphrase once, and from then on ssh, scp
+  and git use the key without asking. Without arguments it loads the keys that have the
+  standard names. The agent forgets the keys when you restart the Mac.
+intents:
+  - stop asking for my ssh passphrase
+  - add an ssh key to the agent
+  - save the ssh passphrase in the keychain
+  - list the loaded ssh keys
+  - remove an ssh key from the agent
+tags:
+  - network
+  - security
+notes:
+  - kind: macos
+    text: >-
+      The --apple-use-keychain and --apple-load-keychain options are Apple's own: the
+      first saves the passphrase in your keychain, the second loads the keys whose
+      passphrase is there. Older guides use -K and -A, which are the former names.
+  - kind: bsd-gnu
+    text: >-
+      On Linux you often have to start the agent yourself with ssh-agent. macOS starts it
+      for you.
+examples:
+  - id: ssh-add-add
+    desc: Load a key
+    cmd: ssh-add {{key}}
+    verify:
+      mode: static
+  - id: ssh-add-keychain
+    desc: Load a key and save its passphrase in the keychain
+    cmd: ssh-add --apple-use-keychain {{key}}
+    verify:
+      mode: static
+  - id: ssh-add-load
+    desc: Load the keys whose passphrase is in the keychain
+    cmd: ssh-add --apple-load-keychain
+    verify:
+      mode: static
+  - id: ssh-add-list
+    desc: List the loaded keys
+    cmd: ssh-add -l
+    verify:
+      mode: static
+  - id: ssh-add-time
+    desc: Load a key for one hour only
+    cmd: ssh-add -t 1h {{key}}
+    verify:
+      mode: static
+  - id: ssh-add-remove
+    desc: Remove one key from the agent
+    cmd: ssh-add -d {{key}}
+    verify:
+      mode: static
+  - id: ssh-add-remove-all
+    desc: Remove all the keys from the agent
+    cmd: ssh-add -D
+    verify:
+      mode: static
+related:
+  - ssh
+  - ssh-keygen
+  - security

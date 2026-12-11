@@ -1,0 +1,72 @@
+schema: 1
+kind: command
+name: scutil
+section: "8"
+summary: See the DNS, proxy and VPN settings in use, and read or change the name of the Mac.
+explain: >-
+  scutil shows the network settings that macOS is really using at this moment, whatever their
+  origin: the Wi-Fi, a VPN or a company profile. Use --dns for the DNS servers, --proxy for
+  the proxies and --nc for the VPNs. It also reads and sets the three names of the Mac: the
+  one for people, the one on the local network and the one used in the terminal.
+intents:
+  - which dns servers am i using
+  - what is the name of my mac
+  - rename my mac from the terminal
+  - is a vpn connected
+  - is a website reachable
+  - is a proxy in use
+tags:
+  - network
+  - settings
+  - system
+notes:
+  - kind: macos
+    text: >-
+      ComputerName is the name you see in System Settings, LocalHostName the one that
+      others use on your network, with .local at the end, and HostName the one the
+      terminal shows. HostName is often not set.
+  - kind: macos
+    text: >-
+      If dig finds a site but Safari does not, compare with scutil --dns: it shows the
+      settings that apps use, which dig ignores.
+examples:
+  - id: scutil-dns
+    desc: Show the DNS settings in use
+    cmd: scutil --dns
+    verify:
+      mode: static
+  - id: scutil-proxy
+    desc: Show the proxy settings in use
+    cmd: scutil --proxy
+    verify:
+      mode: static
+  - id: scutil-reach
+    desc: Check whether the network can reach a host
+    cmd: scutil -r {{host}}
+    verify:
+      mode: static
+  - id: scutil-vpn
+    desc: List the VPNs and whether they are connected
+    cmd: scutil --nc list
+    verify:
+      mode: static
+  - id: scutil-name
+    desc: Show the name of the Mac
+    cmd: scutil --get ComputerName
+    verify:
+      mode: static
+  - id: scutil-set-name
+    desc: Change the name of the Mac
+    cmd: sudo scutil --set ComputerName "{{name}}"
+    verify:
+      mode: static
+  - id: scutil-set-local
+    desc: Change its name on the local network
+    cmd: sudo scutil --set LocalHostName {{name}}
+    verify:
+      mode: static
+related:
+  - networksetup
+  - dig
+  - ifconfig
+  - ping

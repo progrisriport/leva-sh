@@ -573,3 +573,10 @@
 - `nslookup -query=<type>` is only in `explain`: the static check reads `-query` as `-q` and the page has no such flag.
 - Cumulative stats: 743 examples, exec 524 (70.5%), static 219 (29.5%), skip 0. Batch 12 is also network tools: expect exec to fall further (target >= 60%).
 - Attachment live tests green (11 passed); make check green (2485 passed, overall 99.4%).
+
+## 2026-12-11T10:44:46+01:00 T-10.9 Batch 12: ssh, ssh-keygen, ssh-add, sftp, nc, route, arp, scutil, openssl — DONE
+- Interactive session, no Ralph. Nine curated files, 58 examples, all pass `make verify`.
+- `ssh-keygen -R` is static: ssh-keygen finds the home through the user database, not `$HOME`, so it would look at the real `~/.ssh`.
+- `openssl`: the only index entry is the Homebrew one (OpenSSL 4.1); the sandbox runs `/usr/bin/openssl` (LibreSSL 3.3.6), so the exec examples are proven on LibreSSL only. A `macos` note names both. Static `openssl enc` fails (`enc` is not an indexed subcommand), so encrypt/decrypt are exec with `-pass file:`.
+- Cumulative stats: 801 examples, exec 535 (66.8%), static 266 (33.2%), skip 0.
+- Attachment live tests green (11 passed); make check green (2485 passed, overall 99.4%).

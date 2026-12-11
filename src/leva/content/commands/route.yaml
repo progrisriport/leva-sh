@@ -1,0 +1,64 @@
+schema: 1
+kind: command
+name: route
+section: "8"
+summary: Show or change the route that network traffic takes out of your Mac.
+explain: >-
+  For every address your Mac decides which interface and which router to send the data
+  through. route get tells you what it would choose for one address; the word default means
+  all the addresses with no route of their own, so it shows your router. The other commands
+  change the table, need administrator rights and are rarely necessary at home. To see all
+  the routes, use netstat -nr.
+intents:
+  - what is the ip address of my router
+  - which interface is my traffic using
+  - is my traffic going through the vpn
+  - add a network route
+  - find the default gateway
+tags:
+  - network
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The Linux forms route -n and ip route do not work here. Use netstat -nr to list the
+      routes and route get default for the gateway.
+  - kind: safety
+    text: >-
+      route flush removes all the routes that pass through a router, and deleting the
+      default one cuts the internet connection.
+examples:
+  - id: route-gateway
+    desc: Show your router and the interface in use
+    cmd: route -n get default
+    verify:
+      mode: static
+  - id: route-host
+    desc: Show how traffic to an address leaves the Mac
+    cmd: route -n get {{address}}
+    verify:
+      mode: exec
+      bind:
+        address: '127.0.0.1'
+      stdout_regex: '^ +interface: lo0\n'
+  - id: route-monitor
+    desc: Watch changes to the routes, until you press Ctrl+C
+    cmd: route -n monitor
+    verify:
+      mode: static
+  - id: route-add
+    desc: Send the traffic of a network through a router
+    cmd: sudo route -n add -net {{network}} {{gateway}}
+    danger: traffic to that network stops working if the router is wrong
+    verify:
+      mode: static
+  - id: route-delete
+    desc: Remove a route
+    cmd: sudo route -n delete -net {{network}}
+    danger: cuts the connection to that network if it has no other route
+    verify:
+      mode: static
+related:
+  - netstat
+  - ifconfig
+  - traceroute
+  - networksetup

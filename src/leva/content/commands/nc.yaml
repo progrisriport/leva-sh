@@ -1,0 +1,73 @@
+schema: 1
+kind: command
+name: nc
+section: "1"
+summary: Open a raw network connection, or check whether a port of a computer is open.
+explain: >-
+  nc, also called netcat, connects to a port of another computer and sends it whatever you
+  type, printing what comes back. The most common use is a quick test: -z only checks whether
+  the port accepts connections, and -v says so in words. With -l it waits for a connection
+  instead, so two computers can exchange text or a file.
+intents:
+  - check if a port is open
+  - test a connection to a server
+  - listen on a port
+  - send a file over the network
+  - scan ports
+  - is a service running on a server
+tags:
+  - network
+  - troubleshooting
+notes:
+  - kind: bsd-gnu
+    text: >-
+      To wait on a port, write nc -l 8080: here -l cannot be used with -p, while some
+      Linux versions require both. And -G sets how many seconds to try to connect, an
+      option Linux does not have.
+  - kind: safety
+    text: >-
+      Nothing that goes through nc is encrypted, and while it listens anybody who can
+      reach your Mac can connect. Scan only computers that are yours.
+examples:
+  - id: nc-test
+    desc: Check whether a port is open
+    cmd: nc -v -z {{host}} {{port}}
+    verify:
+      mode: static
+  - id: nc-test-timeout
+    desc: Check a port, giving up after three seconds
+    cmd: nc -v -z -G 3 {{host}} {{port}}
+    verify:
+      mode: static
+  - id: nc-range
+    desc: Check a range of ports
+    cmd: nc -v -z {{host}} {{first}}-{{last}}
+    verify:
+      mode: static
+  - id: nc-connect
+    desc: Connect to a port and talk to it
+    cmd: nc {{host}} {{port}}
+    verify:
+      mode: static
+  - id: nc-listen
+    desc: Wait for a connection on a port
+    cmd: nc -l {{port}}
+    verify:
+      mode: static
+  - id: nc-receive
+    desc: Receive a file
+    cmd: nc -l {{port}} > {{file}}
+    danger: replaces the file if it already exists, without asking
+    verify:
+      mode: static
+  - id: nc-send
+    desc: Send a file to a computer that is waiting for it
+    cmd: nc {{host}} {{port}} < {{file}}
+    verify:
+      mode: static
+related:
+  - ping
+  - lsof
+  - curl
+  - ssh
+  - netstat

@@ -1,0 +1,112 @@
+schema: 1
+kind: command
+name: openssl
+section: "1"
+summary: Work with certificates, encryption, checksums and random passwords.
+explain: >-
+  openssl is a toolbox for cryptography: the first word after it says which tool you want.
+  The most useful are rand for random values, dgst for checksums, enc for encrypting files,
+  x509 for reading certificates and s_client for testing the secure connection of a website.
+intents:
+  - generate a random password
+  - when does a website certificate expire
+  - encrypt a file with a password
+  - decrypt a file
+  - create a self-signed certificate
+  - read a certificate
+  - test an https connection
+tags:
+  - security
+  - encryption
+notes:
+  - kind: macos
+    text: >-
+      The openssl that comes with macOS, /usr/bin/openssl, is a different edition called
+      LibreSSL. If you have installed the one from Homebrew, it may be the one that runs:
+      check with openssl version, because some options differ.
+  - kind: safety
+    text: >-
+      When you encrypt a file, there is no way to recover it without the password.
+      Decrypt it as a test before you delete the original. Leave out -pass to have
+      openssl ask for the password.
+examples:
+  - id: openssl-password
+    desc: Make a random password
+    cmd: openssl rand -base64 {{bytes}}
+    verify:
+      mode: exec
+      bind:
+        bytes: '24'
+      stdout_regex: '^[A-Za-z0-9+/]{32}\n'
+  - id: openssl-hex
+    desc: Make a random key in hexadecimal
+    cmd: openssl rand -hex {{bytes}}
+    verify:
+      mode: exec
+      bind:
+        bytes: '16'
+      stdout_regex: '^[0-9a-f]{32}\n'
+  - id: openssl-checksum
+    desc: Compute the SHA-256 checksum of a file
+    cmd: openssl dgst -sha256 {{file}}
+    verify:
+      mode: exec
+      setup: echo hi > notes.txt
+      bind:
+        file: 'notes.txt'
+      stdout_regex: '= 98ea6e4f216f2fb4b69fff9b3a44842c38686ca685f3f55dc48c5d3fb1107be4\n'
+  - id: openssl-encrypt
+    desc: Encrypt a file with the password stored in another file
+    cmd: openssl enc -aes-256-cbc -pbkdf2 -salt -in {{file}} -out {{encrypted}} -pass file:{{password_file}}
+    danger: replaces the file if it already exists, without asking
+    verify:
+      mode: exec
+      setup: echo hi > notes.txt && echo secret > pw.txt
+      bind:
+        file: 'notes.txt'
+        encrypted: 'notes.enc'
+        password_file: 'pw.txt'
+      files_exist:
+        - notes.enc
+  - id: openssl-decrypt
+    desc: Decrypt a file encrypted that way and print it
+    cmd: openssl enc -d -aes-256-cbc -pbkdf2 -in {{encrypted}} -pass file:{{password_file}}
+    verify:
+      mode: exec
+      setup: echo hi > notes.txt && echo secret > pw.txt && openssl enc -aes-256-cbc -pbkdf2 -salt -in notes.txt -out notes.enc -pass file:pw.txt
+      bind:
+        encrypted: 'notes.enc'
+        password_file: 'pw.txt'
+      stdout_regex: '\Ahi\n\Z'
+  - id: openssl-certificate
+    desc: Show who a certificate is for and when it expires
+    cmd: openssl x509 -in {{file}} -noout -subject -enddate
+    verify:
+      mode: exec
+      setup: openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 30 -subj /CN=example.test
+      bind:
+        file: 'cert.pem'
+      stdout_regex: '^subject= ?/?CN ?= ?example\.test\nnotAfter=.+ GMT\n'
+  - id: openssl-website
+    desc: Show when the certificate of a website expires
+    cmd: openssl s_client -connect {{host}}:443 -servername {{host}} < /dev/null | openssl x509 -noout -enddate
+    verify:
+      mode: static
+  - id: openssl-self-signed
+    desc: Create a self-signed certificate for tests
+    cmd: openssl req -x509 -newkey rsa:2048 -nodes -keyout {{key}} -out {{cert}} -days 365 -subj /CN={{name}}
+    danger: replaces the two files if they already exist, without asking
+    verify:
+      mode: exec
+      bind:
+        key: 'key.pem'
+        cert: 'cert.pem'
+        name: 'localhost'
+      files_exist:
+        - key.pem
+        - cert.pem
+related:
+  - shasum
+  - ssh-keygen
+  - security
+  - base64

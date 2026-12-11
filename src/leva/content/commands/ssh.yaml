@@ -1,0 +1,75 @@
+schema: 1
+kind: command
+name: ssh
+section: "1"
+summary: Open a terminal on another computer over an encrypted connection.
+explain: >-
+  ssh logs you in to another computer and lets you use its terminal as if you were sitting in
+  front of it. Write user@host, where host is a name or an IP address; leave the session with
+  exit. Add a command at the end to run only that and come back. With a key made by
+  ssh-keygen you can log in without typing the password of the account. It can also carry
+  other connections safely, for example to reach a database on the server from your Mac.
+intents:
+  - connect to a server
+  - log in to another computer
+  - run a command on a server
+  - access a remote machine
+  - use an ssh key
+  - reach a service behind a server
+  - why does ssh not connect
+tags:
+  - network
+  - remote
+notes:
+  - kind: macos
+    text: >-
+      To connect to a Mac, first turn on Remote Login on it, in System Settings under
+      General, Sharing. It is off by default.
+  - kind: safety
+    text: >-
+      The first time you connect, ssh shows the fingerprint of the server and asks if you
+      trust it. If later it warns that the identification has changed, stop and find out
+      why: the server may have been reinstalled, or someone may be in between.
+examples:
+  - id: ssh-login
+    desc: Log in to another computer
+    cmd: ssh {{user}}@{{host}}
+    verify:
+      mode: static
+  - id: ssh-command
+    desc: Run one command there and come back
+    cmd: ssh {{user}}@{{host}} '{{command}}'
+    verify:
+      mode: static
+  - id: ssh-port
+    desc: Connect to a port other than the usual 22
+    cmd: ssh -p {{port}} {{user}}@{{host}}
+    verify:
+      mode: static
+  - id: ssh-key
+    desc: Log in with a given key file
+    cmd: ssh -i {{key}} {{user}}@{{host}}
+    verify:
+      mode: static
+  - id: ssh-jump
+    desc: Pass through another server to reach one behind it
+    cmd: ssh -J {{user}}@{{gateway}} {{user}}@{{host}}
+    verify:
+      mode: static
+  - id: ssh-tunnel
+    desc: Reach a port of the server as if it were on your Mac
+    cmd: ssh -N -L {{local_port}}:localhost:{{remote_port}} {{user}}@{{host}}
+    verify:
+      mode: static
+  - id: ssh-debug
+    desc: See why a connection fails
+    cmd: ssh -v {{user}}@{{host}}
+    verify:
+      mode: static
+related:
+  - ssh-keygen
+  - ssh-add
+  - scp
+  - sftp
+  - rsync
+  - nc

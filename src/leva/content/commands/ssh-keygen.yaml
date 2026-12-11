@@ -1,0 +1,80 @@
+schema: 1
+kind: command
+name: ssh-keygen
+section: "1"
+summary: Create and manage the keys that let you log in with SSH without a password.
+explain: >-
+  An SSH key is a pair of files: a private one that stays on your Mac, and a public one,
+  ending in .pub, that you give to the servers or websites you want to enter. ssh-keygen
+  makes the pair and asks where to save it and for a passphrase, which protects the private
+  key if someone steals it. The same program shows the fingerprint of a key, changes its
+  passphrase and removes old servers from the list of known ones.
+intents:
+  - create an ssh key
+  - make a key for github
+  - show the fingerprint of a key
+  - change the passphrase of a key
+  - fix remote host identification has changed
+  - get the public key from a private key
+tags:
+  - network
+  - security
+notes:
+  - kind: safety
+    text: >-
+      Never send anyone the private key, the file without .pub. Anybody who has it, and
+      its passphrase if it has one, can log in as you.
+  - kind: macos
+    text: >-
+      To have the Mac remember the passphrase, add the key with ssh-add
+      --apple-use-keychain.
+examples:
+  - id: ssh-keygen-create
+    desc: Create a new key
+    cmd: ssh-keygen -t ed25519 -C "{{comment}}"
+    verify:
+      mode: static
+  - id: ssh-keygen-create-file
+    desc: Create a key in a given file, with no passphrase
+    cmd: ssh-keygen -t ed25519 -N '' -f {{file}}
+    verify:
+      mode: exec
+      bind:
+        file: 'mykey'
+      stdout_regex: '^Your public key has been saved in mykey\.pub\n'
+      files_exist:
+        - mykey
+        - mykey.pub
+  - id: ssh-keygen-fingerprint
+    desc: Show the fingerprint of a key
+    cmd: ssh-keygen -l -f {{file}}
+    verify:
+      mode: exec
+      setup: ssh-keygen -q -t ed25519 -N '' -C me@mac -f mykey
+      bind:
+        file: 'mykey.pub'
+      stdout_regex: '^256 SHA256:\S+ me@mac \(ED25519\)\n'
+  - id: ssh-keygen-public
+    desc: Get the public key back from the private one
+    cmd: ssh-keygen -y -f {{file}}
+    verify:
+      mode: exec
+      setup: ssh-keygen -q -t ed25519 -N '' -C me@mac -f mykey
+      bind:
+        file: 'mykey'
+      stdout_regex: '\Assh-ed25519 AAAA\S+ me@mac\n'
+  - id: ssh-keygen-passphrase
+    desc: Change the passphrase of a key
+    cmd: ssh-keygen -p -f {{file}}
+    verify:
+      mode: static
+  - id: ssh-keygen-forget
+    desc: Forget a server whose identification has changed
+    cmd: ssh-keygen -R {{host}}
+    verify:
+      mode: static
+related:
+  - ssh
+  - ssh-add
+  - scp
+  - openssl

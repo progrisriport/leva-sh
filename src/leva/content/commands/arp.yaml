@@ -1,0 +1,54 @@
+schema: 1
+kind: command
+name: arp
+section: "8"
+summary: List the devices your Mac has talked to on the local network.
+explain: >-
+  On a local network, computers find each other by hardware address, also called MAC address.
+  ARP is the method that links it to the IP address, and arp shows the pairs your Mac
+  remembers. It only knows the devices it has exchanged data with recently, so ping one first
+  if it is missing.
+intents:
+  - see devices on my network
+  - find the mac address of a device
+  - who is connected to my wifi
+  - clear the arp cache
+  - find the ip address of a printer
+tags:
+  - network
+notes:
+  - kind: macos
+    text: >-
+      The list is not a full scan of the network: devices that have not spoken with your
+      Mac do not appear. Lines marked incomplete are devices that did not answer.
+examples:
+  - id: arp-all
+    desc: List the devices your Mac knows about
+    cmd: arp -a
+    verify:
+      mode: static
+  - id: arp-numeric
+    desc: List them without looking up names, which is faster
+    cmd: arp -a -n
+    verify:
+      mode: static
+  - id: arp-host
+    desc: Show the hardware address of one device
+    cmd: arp {{address}}
+    verify:
+      mode: static
+  - id: arp-interface
+    desc: List the devices on one interface
+    cmd: arp -a -i {{interface}}
+    verify:
+      mode: static
+  - id: arp-clear
+    desc: Forget all the devices, to rebuild the list
+    cmd: sudo arp -d -a
+    verify:
+      mode: static
+related:
+  - ping
+  - ifconfig
+  - netstat
+  - route

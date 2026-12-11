@@ -1,0 +1,64 @@
+schema: 1
+kind: command
+name: sftp
+section: "1"
+summary: Copy files to and from another computer interactively, over SSH.
+explain: >-
+  sftp connects to another computer in the same way as ssh, and then gives you a prompt where
+  you move around and copy files. Use ls and cd to look around there, lls and lcd to do the
+  same on your Mac, get to download, put to upload, and exit to leave. To copy a file whose
+  name you already know, scp is quicker.
+intents:
+  - transfer files to a server
+  - download files from a server
+  - upload a folder to a server
+  - browse files on a remote computer
+tags:
+  - network
+  - files
+  - remote
+notes:
+  - kind: safety
+    text: >-
+      get and put replace a file that has the same name at the destination, without
+      asking.
+  - kind: macos
+    text: >-
+      To accept connections of this kind, a Mac needs Remote Login turned on, in System
+      Settings under General, Sharing.
+examples:
+  - id: sftp-connect
+    desc: Connect to a computer
+    cmd: sftp {{user}}@{{host}}
+    verify:
+      mode: static
+  - id: sftp-folder
+    desc: Connect and start in a given folder
+    cmd: sftp {{user}}@{{host}}:{{folder}}
+    verify:
+      mode: static
+  - id: sftp-port
+    desc: Connect to a port other than the usual 22
+    cmd: sftp -P {{port}} {{user}}@{{host}}
+    verify:
+      mode: static
+  - id: sftp-key
+    desc: Connect with a given key file
+    cmd: sftp -i {{key}} {{user}}@{{host}}
+    verify:
+      mode: static
+  - id: sftp-recursive
+    desc: Let get and put copy whole folders
+    cmd: sftp -r {{user}}@{{host}}
+    verify:
+      mode: static
+  - id: sftp-batch
+    desc: Run the commands written in a file
+    cmd: sftp -b {{file}} {{user}}@{{host}}
+    verify:
+      mode: static
+related:
+  - scp
+  - ssh
+  - rsync
+  - ssh-keygen
