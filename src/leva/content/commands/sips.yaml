@@ -1,0 +1,72 @@
+schema: 1
+kind: command
+name: sips
+section: "1"
+summary: Resize, convert and rotate images from the terminal.
+explain: >-
+  sips works on pictures without opening an app: it changes their size and format, rotates or
+  crops them, and shows their dimensions. Give it several files to treat them all at once.
+  Unless you add --out, it changes the original.
+intents:
+  - resize an image
+  - convert png to jpg
+  - convert heic to jpg
+  - rotate a photo
+  - get the size of an image
+  - resize many images at once
+tags:
+  - images
+  - files
+notes:
+  - kind: macos
+    text: >-
+      sips exists only on macOS. It reads most formats, among them HEIC, the one the
+      iPhone uses for photos.
+  - kind: safety
+    text: >-
+      Without --out the original picture is replaced, and the lost quality does not come
+      back.
+examples:
+  - id: sips-size
+    desc: Show the width and height of an image
+    cmd: sips -g pixelWidth -g pixelHeight {{file}}
+    verify:
+      mode: exec
+      bind:
+        file: '/System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/Accounts.icns'
+      stdout_regex: 'pixelWidth: 1024\n +pixelHeight: 1024\n'
+  - id: sips-resize
+    desc: Make a copy at most 800 pixels wide or tall
+    cmd: sips -Z 800 {{file}} --out {{copy}}
+    danger: replaces the file if it already exists, without asking
+    verify:
+      mode: static
+  - id: sips-convert
+    desc: Convert an image to JPEG
+    cmd: sips -s format jpeg {{file}} --out {{copy}}.jpg
+    danger: replaces the file if it already exists, without asking
+    verify:
+      mode: static
+  - id: sips-quality
+    desc: Make a lighter JPEG, with a quality from 0 to 100
+    cmd: sips -s format jpeg -s formatOptions 60 {{file}} --out {{copy}}.jpg
+    danger: replaces the file if it already exists, without asking
+    verify:
+      mode: static
+  - id: sips-rotate
+    desc: Rotate a picture to the right
+    cmd: sips -r 90 {{file}} --out {{copy}}
+    danger: replaces the file if it already exists, without asking
+    verify:
+      mode: static
+  - id: sips-many
+    desc: Shrink all the JPEG files of this folder
+    cmd: sips -Z 1200 *.jpg
+    danger: changes the original pictures; keep a copy of them
+    verify:
+      mode: static
+related:
+  - screencapture
+  - qlmanage
+  - mdls
+  - file

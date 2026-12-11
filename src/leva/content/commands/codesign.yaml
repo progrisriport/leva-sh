@@ -1,0 +1,69 @@
+schema: 1
+kind: command
+name: codesign
+section: "1"
+summary: Check who signed an app, whether it was changed, or sign your own.
+explain: >-
+  A code signature says who made a program and proves that nobody has changed it since.
+  codesign shows the signature, verifies it and creates one. When you verify a program and
+  all is well, it prints nothing unless you add -v.
+intents:
+  - who signed an app
+  - check if an app was modified
+  - verify an app signature
+  - sign an app
+  - see the entitlements of an app
+tags:
+  - security
+  - development
+notes:
+  - kind: macos
+    text: >-
+      The details go to standard error, so to search them with grep write 2>&1 before the
+      pipe. A dash as the identity makes a signature with no name, called ad hoc, which
+      is enough to run a program on your own Mac.
+examples:
+  - id: codesign-show
+    desc: Show the signature of a program
+    cmd: codesign -d -v {{path}} 2>&1
+    verify:
+      mode: exec
+      bind:
+        path: '/bin/ls'
+      stdout_regex: '^Identifier=com\.apple\.ls\n'
+  - id: codesign-signer
+    desc: Show who signed it
+    cmd: codesign -d -vv {{path}} 2>&1 | grep Authority
+    verify:
+      mode: exec
+      bind:
+        path: '/bin/ls'
+      stdout_regex: '^Authority=macOS Software Signing\n'
+  - id: codesign-verify
+    desc: Check that a program was not changed
+    cmd: codesign --verify -v {{path}} 2>&1
+    verify:
+      mode: exec
+      bind:
+        path: '/bin/ls'
+      stdout_regex: '^/bin/ls: valid on disk\n'
+  - id: codesign-app
+    desc: Check an app and everything inside it
+    cmd: codesign --verify --deep --strict -v {{app}}
+    verify:
+      mode: static
+  - id: codesign-sign
+    desc: Sign a program for use on your own Mac
+    cmd: codesign -s - -f {{path}} && codesign -d -v {{path}} 2>&1
+    danger: replaces the signature the program has
+    verify:
+      mode: exec
+      setup: cp /bin/ls tool
+      bind:
+        path: 'tool'
+      stdout_regex: '^Signature=adhoc\n'
+related:
+  - spctl
+  - security
+  - xattr
+  - otool

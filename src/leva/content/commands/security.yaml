@@ -1,0 +1,71 @@
+schema: 1
+kind: command
+name: security
+section: "1"
+summary: Read and manage the keychain, where macOS keeps passwords and certificates.
+explain: >-
+  The keychain is the safe where macOS and your apps store passwords, keys and certificates.
+  security lets you look things up in it, add and delete them from the terminal, which is
+  useful for keeping passwords out of scripts. macOS may ask for your permission before it
+  shows a password.
+intents:
+  - find a saved password
+  - get a wifi password
+  - store a password in the keychain
+  - use a keychain password in a script
+  - list my certificates
+  - lock the keychain
+tags:
+  - security
+  - passwords
+notes:
+  - kind: macos
+    text: >-
+      security exists only on macOS. Wi-Fi passwords are saved under the name of the
+      network, and showing one asks for an administrator's password.
+  - kind: safety
+    text: >-
+      The password is printed in plain text on the screen. When you add one, leave -w at
+      the end with nothing after it, so that it is asked for and does not stay in the
+      history of your shell.
+examples:
+  - id: security-find
+    desc: Print a saved password by the name of the service
+    cmd: security find-generic-password -s "{{service}}" -w
+    verify:
+      mode: static
+  - id: security-wifi
+    desc: Print the password of a Wi-Fi network
+    cmd: security find-generic-password -D "AirPort network password" -a "{{network}}" -w
+    verify:
+      mode: static
+  - id: security-website
+    desc: Show the entry saved for a website
+    cmd: security find-internet-password -s {{host}}
+    verify:
+      mode: static
+  - id: security-add
+    desc: Save a password, which it asks you to type
+    cmd: security add-generic-password -a {{user}} -s "{{service}}" -w
+    verify:
+      mode: static
+  - id: security-delete
+    desc: Delete a saved password
+    cmd: security delete-generic-password -s "{{service}}"
+    danger: deletes the saved password permanently
+    verify:
+      mode: static
+  - id: security-identities
+    desc: List the identities you can sign code with
+    cmd: security find-identity -v -p codesigning
+    verify:
+      mode: static
+  - id: security-lock
+    desc: Lock the keychain
+    cmd: security lock-keychain
+    verify:
+      mode: static
+related:
+  - ssh-add
+  - codesign
+  - openssl

@@ -1,0 +1,47 @@
+schema: 1
+kind: command
+name: spctl
+section: "8"
+summary: Check whether Gatekeeper lets an app run.
+explain: >-
+  Gatekeeper is the part of macOS that checks apps from the internet before they open. spctl
+  tells you whether it is on and what it thinks of an app: accepted, with the reason, or
+  rejected. Use it to understand why macOS refuses to open something.
+intents:
+  - why will an app not open
+  - is an app safe
+  - is gatekeeper on
+  - check if an app is notarized
+  - app is from an unidentified developer
+tags:
+  - security
+  - apps
+notes:
+  - kind: macos
+    text: >-
+      Recent versions of macOS no longer let spctl change the rules. To open an app that
+      was blocked, go to System Settings, Privacy & Security.
+  - kind: safety
+    text: >-
+      Gatekeeper protects you from harmful apps. Being accepted means that the developer
+      is known to Apple, not that the app is good.
+examples:
+  - id: spctl-status
+    desc: Check whether Gatekeeper is on
+    cmd: spctl --status
+    verify:
+      mode: static
+  - id: spctl-app
+    desc: Check whether an app is allowed to run
+    cmd: spctl --assess --verbose {{app}}
+    verify:
+      mode: static
+  - id: spctl-installer
+    desc: Check an installer package
+    cmd: spctl --assess --verbose --type install {{file}}
+    verify:
+      mode: static
+related:
+  - codesign
+  - xattr
+  - security

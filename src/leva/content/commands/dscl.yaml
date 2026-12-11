@@ -1,0 +1,64 @@
+schema: 1
+kind: command
+name: dscl
+section: "1"
+summary: Read and manage the Mac's users and groups.
+explain: >-
+  macOS keeps its users and groups in a directory, arranged like folders: /Users holds the
+  accounts and /Groups the groups. dscl reads and changes it. The dot after dscl means this
+  Mac, and then comes a command such as -list, -read or -search.
+intents:
+  - list the users of the mac
+  - show details of a user
+  - what is my default shell
+  - list the groups
+  - find a user by id
+tags:
+  - users
+  - system
+notes:
+  - kind: macos
+    text: >-
+      -list shows many names that begin with an underscore: they are accounts that the
+      system uses for itself. On Linux the same facts are in /etc/passwd, which on a Mac
+      does not list the normal users.
+  - kind: safety
+    text: >-
+      dscl can also create, change and delete accounts. A mistake can stop you from
+      logging in: for that, prefer System Settings.
+examples:
+  - id: dscl-users
+    desc: List the users
+    cmd: dscl . -list /Users
+    verify:
+      mode: static
+  - id: dscl-people
+    desc: List the users, without the system ones
+    cmd: dscl . -list /Users | grep -v '^_'
+    verify:
+      mode: static
+  - id: dscl-read
+    desc: Show all the details of a user
+    cmd: dscl . -read /Users/{{user}}
+    verify:
+      mode: static
+  - id: dscl-shell
+    desc: Show the default shell of a user
+    cmd: dscl . -read /Users/{{user}} UserShell
+    verify:
+      mode: static
+  - id: dscl-groups
+    desc: List the groups
+    cmd: dscl . -list /Groups
+    verify:
+      mode: static
+  - id: dscl-search
+    desc: Find the user with a given number
+    cmd: dscl . -search /Users UniqueID {{number}}
+    verify:
+      mode: static
+related:
+  - id
+  - whoami
+  - groups
+  - passwd

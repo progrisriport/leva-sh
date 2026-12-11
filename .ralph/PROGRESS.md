@@ -585,3 +585,9 @@
 - Interactive session, no Ralph. Nine curated files, 54 examples, all pass `make verify`. Only `plutil` and one `mdls` example run; the rest is on the exec denylist or opens the desktop.
 - Cumulative stats: 855 examples, exec 542 (63.4%), static 313 (36.6%), skip 0.
 - Gate run once together with T-10.11: live attach tests 11 passed, make check 2485 passed, overall 99.4%.
+
+## 2026-12-11T10:51:30+01:00 T-10.11 Batch 14: dscl, spctl, codesign, security, xcode-select, xcrun, sips, textutil, qlmanage — DONE
+- Interactive session, no Ralph. Nine curated files, 44 examples, all pass `make verify`.
+- `sips` and `textutil` write through the system temp folder, which the sandbox forbids: their examples that save a file are static.
+- Cumulative stats: 899 examples, exec 553 (61.5%), static 346 (38.5%), skip 0. The target is >= 60%: the next batches need mostly exec examples.
+- Gate run once together with T-10.10 (same results).

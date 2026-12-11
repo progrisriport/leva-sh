@@ -1,0 +1,48 @@
+schema: 1
+kind: command
+name: qlmanage
+section: "1"
+summary: Open a Quick Look preview of a file, or make a thumbnail of it.
+explain: >-
+  Quick Look is the preview you get in Finder when you press the space bar. qlmanage opens
+  the same preview from the terminal, and can also save a thumbnail of almost any kind of
+  file. If previews stop working, it can reset Quick Look.
+intents:
+  - preview a file from the terminal
+  - quick look from the terminal
+  - create a thumbnail
+  - fix quick look previews
+  - preview a pdf
+tags:
+  - files
+  - images
+notes:
+  - kind: macos
+    text: >-
+      Thumbnails are saved as PNG files, with .png added to the name of the original. A
+      preview stays open until you close its window or press Ctrl+C.
+examples:
+  - id: qlmanage-preview
+    desc: Preview a file
+    cmd: qlmanage -p {{file}}
+    verify:
+      mode: static
+  - id: qlmanage-thumbnail
+    desc: Open a thumbnail of a file
+    cmd: qlmanage -t {{file}}
+    verify:
+      mode: static
+  - id: qlmanage-size
+    desc: Open a larger thumbnail
+    cmd: qlmanage -t -s 512 {{file}}
+    verify:
+      mode: static
+  - id: qlmanage-reset
+    desc: Reset Quick Look when previews are wrong
+    cmd: qlmanage -r
+    verify:
+      mode: static
+related:
+  - open
+  - sips
+  - mdls

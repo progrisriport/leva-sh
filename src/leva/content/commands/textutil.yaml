@@ -1,0 +1,68 @@
+schema: 1
+kind: command
+name: textutil
+section: "1"
+summary: Convert documents between text, HTML, RTF and Word.
+explain: >-
+  textutil converts documents between the formats that TextEdit understands: plain text,
+  HTML, RTF, Word and OpenDocument. The result goes next to the original, with the same name
+  and a new extension. It is the quickest way to get the text out of a Word file.
+intents:
+  - convert word to text
+  - convert docx to html
+  - convert html to text
+  - convert a document
+  - join several documents
+tags:
+  - files
+  - text
+notes:
+  - kind: macos
+    text: >-
+      textutil exists only on macOS. It does not handle PDF files, and complex pages may
+      lose part of their layout.
+  - kind: safety
+    text: >-
+      The converted file replaces one of the same name, without asking.
+examples:
+  - id: textutil-text
+    desc: Convert a document to plain text
+    cmd: textutil -convert txt {{file}}
+    danger: replaces a text file of the same name, without asking
+    verify:
+      mode: static
+  - id: textutil-show
+    desc: Print the text of a document
+    cmd: textutil -stdout -convert txt {{file}}
+    verify:
+      mode: exec
+      setup: printf '<h1>Title</h1><p>Some text</p>' > page.html
+      bind:
+        file: 'page.html'
+      stdout_regex: '\ATitle\nSome text'
+  - id: textutil-word
+    desc: Convert a document to Word
+    cmd: textutil -convert docx {{file}}
+    danger: replaces a Word file of the same name, without asking
+    verify:
+      mode: static
+  - id: textutil-join
+    desc: Join documents into one
+    cmd: textutil -cat html {{file1}} {{file2}} -output {{result}}
+    danger: replaces the file if it already exists, without asking
+    verify:
+      mode: static
+  - id: textutil-info
+    desc: Show information about a document
+    cmd: textutil -info {{file}}
+    verify:
+      mode: exec
+      setup: printf '<h1>Title</h1><p>Some text</p>' > page.html
+      bind:
+        file: 'page.html'
+      stdout_regex: '^ +Type: +HTML'
+related:
+  - cat
+  - file
+  - iconv
+  - pbcopy

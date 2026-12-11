@@ -1,0 +1,49 @@
+schema: 1
+kind: command
+name: xcode-select
+section: "1"
+summary: Choose which Xcode or command line tools your Mac uses.
+explain: >-
+  Programs such as git, make and clang come either from Xcode or from the smaller Command
+  Line Tools. xcode-select shows which of the two is in use and lets you change it. With
+  --install it asks macOS to install the Command Line Tools, which is usually the first step
+  to programming on a Mac.
+intents:
+  - install the command line tools
+  - which xcode is in use
+  - switch xcode version
+  - fix invalid active developer path
+  - install git on mac
+tags:
+  - development
+notes:
+  - kind: macos
+    text: >-
+      The error invalid active developer path, often seen after a macOS update, means
+      that the tools are missing: run xcode-select --install.
+examples:
+  - id: xcode-select-path
+    desc: Show which tools are in use
+    cmd: xcode-select -p
+    verify:
+      mode: static
+  - id: xcode-select-switch
+    desc: Use another copy of Xcode
+    cmd: sudo xcode-select -s {{path}}
+    verify:
+      mode: static
+  - id: xcode-select-reset
+    desc: Go back to the default choice
+    cmd: sudo xcode-select -r
+    verify:
+      mode: static
+  - id: xcode-select-version
+    desc: Show the version of xcode-select
+    cmd: xcode-select -v
+    verify:
+      mode: static
+related:
+  - xcrun
+  - xcodebuild
+  - git
+  - clang

@@ -1,0 +1,57 @@
+schema: 1
+kind: command
+name: xcrun
+section: "1"
+summary: Find or run the developer tools that come with Xcode.
+explain: >-
+  Many developer tools are inside Xcode, in folders that are not in your PATH. xcrun looks
+  one up in the Xcode that is in use and runs it, so you do not need to know where it is.
+  With --find it only prints the path. It also tells where the SDK is, the collection of
+  files needed to build programs for macOS.
+intents:
+  - run an xcode tool
+  - where is an xcode tool
+  - path of the macos sdk
+  - command not found for a developer tool
+  - run the ios simulator from the terminal
+tags:
+  - development
+notes:
+  - kind: macos
+    text: >-
+      xcrun needs Xcode or the Command Line Tools. Some tools, such as simctl for the iOS
+      Simulator, exist only in the full Xcode.
+examples:
+  - id: xcrun-run
+    desc: Run a developer tool
+    cmd: xcrun {{tool}} --version
+    verify:
+      mode: exec
+      bind:
+        tool: 'clang'
+      stdout_regex: 'clang version \d'
+  - id: xcrun-find
+    desc: Show where a tool is
+    cmd: xcrun --find {{tool}}
+    verify:
+      mode: exec
+      bind:
+        tool: 'clang'
+      stdout_regex: '^/.+/usr/bin/clang\n'
+  - id: xcrun-sdk
+    desc: Show where the macOS SDK is
+    cmd: xcrun --show-sdk-path
+    verify:
+      mode: exec
+      stdout_regex: '^/.+/MacOSX[\d.]*\.sdk\n'
+  - id: xcrun-sdk-version
+    desc: Show the version of the SDK
+    cmd: xcrun --show-sdk-version
+    verify:
+      mode: exec
+      stdout_regex: '^\d+(\.\d+)*\n'
+related:
+  - xcode-select
+  - xcodebuild
+  - clang
+  - swift
