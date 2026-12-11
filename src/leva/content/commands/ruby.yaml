@@ -1,0 +1,70 @@
+schema: 1
+kind: command
+name: ruby
+section: "1"
+summary: Run Ruby programs, or use Ruby to handle text from the command line.
+explain: >-
+  ruby runs programs written in Ruby. With -e you can write a short program on the command
+  line, and with -n it repeats it for every line of a file, with the line in $_. To try
+  things at a prompt, use irb.
+intents:
+  - run a ruby script
+  - which ruby version do i have
+  - run ruby code from the terminal
+  - check ruby syntax
+tags:
+  - development
+  - ruby
+notes:
+  - kind: macos
+    text: >-
+      The ruby of macOS is an old version, 2.6, kept for compatibility. For projects
+      install a newer one, for example with Homebrew, rather than adding packages to this
+      one.
+examples:
+  - id: ruby-script
+    desc: Run a program
+    cmd: ruby {{file}}
+    verify:
+      mode: exec
+      setup: echo 'puts "hello"' > hello.rb
+      bind:
+        file: 'hello.rb'
+      stdout_regex: '\Ahello\n'
+  - id: ruby-command
+    desc: Run a single line of Ruby
+    cmd: ruby -e '{{code}}'
+    verify:
+      mode: exec
+      bind:
+        code: 'puts 6 * 7'
+      stdout_regex: '\A42\n'
+  - id: ruby-version
+    desc: Show the version
+    cmd: ruby -v
+    verify:
+      mode: exec
+      stdout_regex: '\Aruby \d+\.\d+'
+  - id: ruby-check
+    desc: Check a program for errors without running it
+    cmd: ruby -c {{file}}
+    verify:
+      mode: exec
+      setup: echo 'puts 1' > a.rb
+      bind:
+        file: 'a.rb'
+      stdout_regex: '^Syntax OK\n'
+  - id: ruby-lines
+    desc: Change every line of a file and print the result
+    cmd: ruby -n -e 'puts $_.upcase' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'one\ntwo\n' > list.txt
+      bind:
+        file: 'list.txt'
+      stdout_regex: '\AONE\nTWO\n'
+related:
+  - python3
+  - perl
+  - irb
+  - gem

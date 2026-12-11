@@ -900,7 +900,8 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
 - [x] T-10.11 Batch 14: dscl, spctl, codesign, security, xcode-select, xcrun, sips, textutil, qlmanage
 - [x] T-10.12 Batch 15: make, clang, cc, ld, lldb, otool, nm, strings, lipo
 - Note: otool is an alias of the otool-classic page, so its file is otool-classic.yaml (D-061).
-- [ ] T-10.13 Batch 16: python3, ruby, perl, swift, swiftc, xcodebuild, man, apropos, whatis
+- [x] T-10.13 Batch 16: python3, ruby, perl, swift, swiftc, xcodebuild, man, apropos, whatis
+- Note: apropos and whatis share the page of man, so their examples are in man.yaml (D-061).
 - [ ] T-10.14 Batch 17 (builtins): alias, unalias, export, source, set, unset, read, trap, fg, bg, wait, history, jobs
 - [ ] T-10.15 Batch 18 (builtins): pushd, popd, test, setopt, unsetopt, autoload, typeset, local, return, exit, eval, exec, ulimit, umask
 - [ ] T-10.16 Batch 19: whoami, id, groups, sudo, su, w, who, last, passwd, tput, clear, stty, script

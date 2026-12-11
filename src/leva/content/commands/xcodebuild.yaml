@@ -1,0 +1,41 @@
+schema: 1
+kind: command
+name: xcodebuild
+summary: Build and test Xcode projects from the terminal.
+explain: >-
+  xcodebuild does what the buttons of Xcode do, so that scripts can do it too. Run it in the
+  folder of the project. With -list it shows the schemes and targets you can choose from, and
+  with -scheme and a name it builds that one.
+intents:
+  - build an xcode project
+  - run xcode tests
+  - clean an xcode build
+  - xcodebuild requires xcode
+tags:
+  - development
+notes:
+  - kind: macos
+    text: >-
+      xcodebuild needs the full Xcode app. If it says that it requires Xcode although you
+      have it, the Command Line Tools are selected instead: choose Xcode with sudo
+      xcode-select -s and the path of the app.
+examples:
+  - id: xcodebuild-build
+    desc: Build the project in this folder
+    cmd: xcodebuild build
+    verify:
+      mode: static
+  - id: xcodebuild-clean
+    desc: Delete the results of earlier builds
+    cmd: xcodebuild clean
+    verify:
+      mode: static
+  - id: xcodebuild-rebuild
+    desc: Build everything from scratch
+    cmd: xcodebuild clean build
+    verify:
+      mode: static
+related:
+  - xcode-select
+  - xcrun
+  - swift

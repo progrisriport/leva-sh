@@ -1,0 +1,85 @@
+schema: 1
+kind: command
+name: python3
+summary: Run Python programs, or use Python as a calculator and toolbox.
+explain: >-
+  python3 runs a program written in Python; without arguments it opens a prompt where you can
+  try commands, which you leave with exit(). With -m it runs one of the tools that come with
+  Python: venv creates a separate place for the packages of a project, pip installs packages
+  and http.server shares the current folder in your browser.
+intents:
+  - run a python script
+  - create a virtual environment
+  - install a python package
+  - which python version do i have
+  - format json with python
+  - use python as a calculator
+tags:
+  - development
+  - python
+notes:
+  - kind: macos
+    text: >-
+      The python3 of macOS comes with the Command Line Tools and is an older version,
+      3.9. If you installed another one, for example with Homebrew, your PATH decides
+      which runs: check with which -a python3.
+  - kind: bsd-gnu
+    text: >-
+      macOS has no command called python: always write python3.
+examples:
+  - id: python3-script
+    desc: Run a program
+    cmd: python3 {{file}}
+    verify:
+      mode: exec
+      setup: echo 'print("hello")' > hello.py
+      bind:
+        file: 'hello.py'
+      stdout_regex: '\Ahello\n'
+  - id: python3-command
+    desc: Run a single line of Python
+    cmd: python3 -c '{{code}}'
+    verify:
+      mode: exec
+      bind:
+        code: 'print(7 / 2)'
+      stdout_regex: '\A3\.5\n'
+  - id: python3-version
+    desc: Show the version
+    cmd: python3 --version
+    verify:
+      mode: exec
+      stdout_regex: '\APython 3\.\d+'
+  - id: python3-venv
+    desc: Create a virtual environment, for the packages of a project
+    cmd: python3 -m venv {{folder}} && source {{folder}}/bin/activate && python3 -c 'import sys; print(sys.prefix)'
+    verify:
+      mode: exec
+      bind:
+        folder: 'env'
+      stdout_regex: '/env\n'
+      files_exist:
+        - env/bin/activate
+  - id: python3-json
+    desc: Print a JSON file neatly
+    cmd: python3 -m json.tool {{file}}
+    verify:
+      mode: exec
+      setup: echo '{"name":"Leva"}' > data.json
+      bind:
+        file: 'data.json'
+      stdout_regex: '^    "name": "Leva"\n'
+  - id: python3-check
+    desc: Check a program for errors without running it
+    cmd: python3 -m py_compile {{file}} && echo fine
+    verify:
+      mode: exec
+      setup: echo 'print(1)' > a.py
+      bind:
+        file: 'a.py'
+      stdout_regex: '\Afine\n'
+related:
+  - ruby
+  - perl
+  - jq
+  - brew

@@ -1,0 +1,40 @@
+schema: 1
+kind: command
+name: swiftc
+summary: Compile Swift files into a program.
+explain: >-
+  swiftc turns Swift source files into a program you can run, which starts faster than
+  running the source with swift. The program takes the name of the file; with several files
+  it is called main, unless you choose a name with -o. Add -O to make it faster.
+intents:
+  - compile a swift file
+  - make a program from swift code
+  - build a swift executable
+tags:
+  - development
+  - swift
+notes:
+  - kind: macos
+    text: >-
+      swiftc comes with Xcode or the Command Line Tools. For a project with many files,
+      swift build is easier.
+examples:
+  - id: swiftc-one
+    desc: Compile one file
+    cmd: swiftc {{file}}
+    verify:
+      mode: static
+  - id: swiftc-several
+    desc: Compile a program made of several files
+    cmd: swiftc {{file1}} {{file2}}
+    verify:
+      mode: static
+  - id: swiftc-all
+    desc: Compile all the Swift files of a folder
+    cmd: swiftc *.swift
+    verify:
+      mode: static
+related:
+  - swift
+  - clang
+  - xcodebuild

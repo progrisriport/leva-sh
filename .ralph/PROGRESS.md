@@ -597,3 +597,9 @@
 - `otool` is only an alias of the `otool-classic` page, so its file is `otool-classic.yaml` (D-061). `lldb` is static: it crashed in the sandbox.
 - Cumulative stats: 937 examples, exec 587 (62.6%), static 350 (37.4%), skip 0.
 - Gate run once together with T-10.13: live attach tests 11 passed, make check 2485 passed, overall 99.4%.
+
+## 2026-12-11T11:04:55+01:00 T-10.13 Batch 16: python3, ruby, perl, swift, swiftc, xcodebuild, man, apropos, whatis — DONE
+- Interactive session, no Ralph. Seven curated files, 34 examples, all pass `make verify`; `apropos` and `whatis` share the `man` page, so they are in `man.yaml` (D-061).
+- `swift`/`swiftc` are static: the compiler writes its module cache outside the sandbox. `swiftc` and `xcodebuild` have no man page here, so any flag fails the static check: their examples use none and the options are in `explain`. Xcode is not installed on this Mac.
+- Cumulative stats: 971 examples, exec 608 (62.6%), static 363 (37.4%), skip 0.
+- Gate run once together with T-10.12 (same results).

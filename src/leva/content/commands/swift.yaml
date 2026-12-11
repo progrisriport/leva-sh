@@ -1,0 +1,54 @@
+schema: 1
+kind: command
+name: swift
+section: "1"
+summary: Run Swift code and build Swift projects.
+explain: >-
+  swift runs a program written in Swift, the language of Apple's apps, without compiling it
+  first. Without arguments it opens a prompt to try things. It also manages projects made of
+  several files: swift package init creates one, swift build compiles it, swift run starts it
+  and swift test checks it.
+intents:
+  - run a swift file
+  - create a swift project
+  - build a swift package
+  - try swift in the terminal
+  - run swift tests
+tags:
+  - development
+  - swift
+notes:
+  - kind: macos
+    text: >-
+      swift comes with Xcode or the Command Line Tools. To build an app for the iPhone or
+      with windows you need the full Xcode.
+examples:
+  - id: swift-script
+    desc: Run a Swift file
+    cmd: swift {{file}}
+    verify:
+      mode: static
+  - id: swift-new
+    desc: Create a project in the current folder
+    cmd: swift package init
+    verify:
+      mode: static
+  - id: swift-build
+    desc: Compile the project
+    cmd: swift build
+    verify:
+      mode: static
+  - id: swift-run
+    desc: Compile and start the project
+    cmd: swift run
+    verify:
+      mode: static
+  - id: swift-test
+    desc: Run the tests of the project
+    cmd: swift test
+    verify:
+      mode: static
+related:
+  - swiftc
+  - xcodebuild
+  - xcode-select

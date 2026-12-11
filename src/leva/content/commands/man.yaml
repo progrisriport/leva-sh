@@ -1,0 +1,78 @@
+schema: 1
+kind: command
+name: man
+section: "1"
+summary: Read the manual of a command, or find a command by what it does.
+explain: >-
+  man opens the manual page of a command. Move with the arrows or the space bar, search with
+  / and a word, go to the next match with n and leave with q. If you do not know the name of
+  the command, apropos searches the short descriptions of all the pages for a word, and
+  whatis prints the description of one command.
+intents:
+  - how do i use a command
+  - read the manual
+  - find a command for something
+  - what does a command do
+  - search in the manual
+  - help for a command
+tags:
+  - help
+notes:
+  - kind: macos
+    text: >-
+      A name can have pages in several sections: 1 is for commands, 5 for file formats
+      and 8 for system administration. Put the number first, as in man 5 crontab, to
+      choose one.
+  - kind: zsh-bash
+    text: >-
+      The commands built into the shell have no page of their own: man cd shows a general
+      one. For zsh read man zshbuiltins; in bash, type help cd.
+examples:
+  - id: man-read
+    desc: Read the manual of a command
+    cmd: man {{command}}
+    verify:
+      mode: static
+  - id: man-section
+    desc: Read the page of a given section
+    cmd: man {{section}} {{command}}
+    verify:
+      mode: static
+  - id: man-apropos
+    desc: Find commands about a subject
+    cmd: apropos {{word}}
+    verify:
+      mode: exec
+      bind:
+        word: 'calendar'
+      stdout_regex: '^cal\(1\), ncal\(1\) +- displays a calendar'
+  - id: man-whatis
+    desc: Print in one line what a command is
+    cmd: whatis {{command}}
+    verify:
+      mode: exec
+      bind:
+        command: 'cal'
+      stdout_regex: '^cal\(1\), ncal\(1\) +- displays a calendar'
+  - id: man-where
+    desc: Show where the page is stored
+    cmd: man -w {{command}}
+    verify:
+      mode: exec
+      bind:
+        command: 'ls'
+      stdout_regex: '^/usr/share/man/man1/ls\.1'
+  - id: man-text
+    desc: Save a page as plain text
+    cmd: man {{command}} | col -b > {{file}}.txt && cat {{file}}.txt
+    danger: replaces the file if it already exists, without asking
+    verify:
+      mode: exec
+      bind:
+        command: 'sleep'
+        file: 'page'
+      stdout_regex: '^NAME\n +sleep '
+related:
+  - less
+  - whereis
+  - which

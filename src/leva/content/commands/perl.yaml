@@ -1,0 +1,93 @@
+schema: 1
+kind: command
+name: perl
+section: "1"
+summary: Run Perl programs, or search and change text in files with one line.
+explain: >-
+  perl is a language that is very good with text. On the command line it is often used as a
+  more powerful sed: -p runs a piece of code for every line and prints the line, -n does the
+  same without printing, and -i changes the file itself. Unlike sed, it behaves in the same
+  way on macOS and Linux.
+intents:
+  - find and replace in files
+  - replace text across several lines
+  - run a perl script
+  - use a regular expression on a file
+  - alternative to sed
+tags:
+  - text
+  - development
+notes:
+  - kind: safety
+    text: >-
+      With -i the file is changed at once. Write -i.bak instead, and the original is kept
+      with .bak added to its name.
+examples:
+  - id: perl-replace
+    desc: Replace a word and print the result
+    cmd: perl -pe 's/{{old}}/{{new}}/g' {{file}}
+    verify:
+      mode: exec
+      setup: echo 'a cat and a cat' > notes.txt
+      bind:
+        old: 'cat'
+        new: 'dog'
+        file: 'notes.txt'
+      stdout_regex: '\Aa dog and a dog\n'
+  - id: perl-in-place
+    desc: Replace a word in the file, keeping a copy
+    cmd: perl -i.bak -pe 's/{{old}}/{{new}}/g' {{file}} && cat {{file}}
+    danger: changes the file, and replaces an older .bak copy
+    verify:
+      mode: exec
+      setup: echo 'a cat and a cat' > notes.txt
+      bind:
+        old: 'cat'
+        new: 'dog'
+        file: 'notes.txt'
+      stdout_regex: '\Aa dog and a dog\n'
+      files_exist:
+        - notes.txt.bak
+  - id: perl-filter
+    desc: Print the lines that match a pattern
+    cmd: perl -ne 'print if /{{pattern}}/' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'line 12\nline x\n' > notes.txt
+      bind:
+        pattern: '\d+'
+        file: 'notes.txt'
+      stdout_regex: '\Aline 12\n\Z'
+  - id: perl-extract
+    desc: Print only the part that matches
+    cmd: perl -nle 'print $1 if /{{pattern}}/' {{file}}
+    verify:
+      mode: exec
+      setup: 'echo ''total: 42 euros'' > notes.txt'
+      bind:
+        pattern: 'total: (\d+)'
+        file: 'notes.txt'
+      stdout_regex: '\A42\n'
+  - id: perl-sum
+    desc: Add up the numbers in a column
+    cmd: perl -lane '$sum += $F[1]; END { print $sum }' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'a 10\nb 20\n' > data.txt
+      bind:
+        file: 'data.txt'
+      stdout_regex: '\A30\n'
+  - id: perl-script
+    desc: Run a program
+    cmd: perl {{file}}
+    verify:
+      mode: exec
+      setup: echo 'print "hello\n";' > hello.pl
+      bind:
+        file: 'hello.pl'
+      stdout_regex: '\Ahello\n'
+related:
+  - sed
+  - awk
+  - grep
+  - python3
