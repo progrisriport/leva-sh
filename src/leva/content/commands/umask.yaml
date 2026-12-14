@@ -1,0 +1,67 @@
+schema: 1
+kind: command
+name: umask
+summary: Show or set which permissions new files and folders do not get, such as 022.
+explain: >-
+  Every new file starts from full permissions minus the bits in the umask. The common 022
+  removes write access for the group and others, so new files are 644 (rw-r--r--) and new
+  folders 755. A stricter 077 keeps new files private to you. umask -S shows the same value
+  as the permissions that are allowed, which is easier to read. It applies to this shell
+  and what it starts; put it in ~/.zshrc to keep it.
+intents:
+  - default permissions for new files
+  - make new files private
+  - show the umask
+  - set default file permissions
+tags:
+  - permissions
+  - files
+  - shell
+notes:
+  - kind: zsh-bash
+    text: >-
+      In the symbolic form, as in umask u=rwx,g=rx,o=, you list the permissions that are
+      allowed, not the ones removed. Both shells print octal by default and symbolic with -S.
+examples:
+  - id: umask-show
+    desc: Show the current umask in octal
+    cmd: umask
+    verify:
+      mode: exec
+      stdout_regex: '\A[0-7]{3,4}\n'
+  - id: umask-symbolic
+    desc: Show it as the permissions that are allowed
+    cmd: umask {{mask}} && umask -S
+    verify:
+      mode: exec
+      bind:
+        mask: '022'
+      stdout_regex: '\Au=rwx,g=rx,o=rx\n'
+  - id: umask-private
+    desc: Make new files readable only by you
+    cmd: umask {{mask}} && touch {{file}} && ls -l {{file}}
+    verify:
+      mode: exec
+      bind:
+        mask: '077'
+        file: secret.txt
+      stdout_regex: '\A-rw-------[@+ ]'
+  - id: umask-folder
+    desc: See the effect on a new folder
+    cmd: umask {{mask}} && mkdir {{directory}} && ls -ld {{directory}}
+    verify:
+      mode: exec
+      bind:
+        mask: '022'
+        directory: shared
+      stdout_regex: '\Adrwxr-xr-x[@+ ]'
+  - id: umask-set-symbolic
+    desc: Set the mask by naming what is allowed
+    cmd: umask u=rwx,g=rx,o= && umask
+    verify:
+      mode: exec
+      stdout_regex: '\A0?027\n'
+related:
+  - chmod
+  - ls
+  - mkdir

@@ -1,0 +1,74 @@
+schema: 1
+kind: command
+name: exec
+summary: Replace the shell with another program, or redirect the shell's own input and output.
+explain: >-
+  exec program runs the program in place of the current shell: nothing after the line runs,
+  and when the program ends the shell is gone too. Wrapper scripts use it to hand over to the
+  real program, and exec zsh restarts your shell with fresh settings. Without a program,
+  exec applies its redirections to the shell itself, so exec > log.txt sends all further
+  output of a script to a file.
+intents:
+  - replace the shell with a program
+  - restart the shell
+  - redirect all output of a script to a file
+  - open a file descriptor
+  - run a program with a clean environment
+tags:
+  - shell
+  - scripts
+  - processes
+notes:
+  - kind: zsh-bash
+    text: >-
+      exec -c clears the environment and exec -a name sets the name the program sees as
+      argv[0]; -l starts it as a login shell. bash on macOS has -c, -l and -a as well.
+  - kind: safety
+    text: >-
+      exec in an open terminal closes it when the program ends. exec > file without >> replaces
+      the file's content.
+examples:
+  - id: exec-replace
+    desc: Hand over to another program; nothing after it runs
+    cmd: exec {{program}}; echo "never printed"
+    verify:
+      mode: exec
+      bind:
+        program: pwd
+      stdout_regex: '/home\n\Z'
+  - id: exec-redirect
+    desc: Send all further output of a script to a file
+    cmd: exec > {{file}}; echo one; echo two; cat {{file}} >&2
+    danger: replaces the content of the file
+    verify:
+      mode: exec
+      bind:
+        file: log.txt
+      files_exist:
+        - log.txt
+  - id: exec-clean-env
+    desc: Run a program with an empty environment
+    cmd: export {{name}}=hello; exec -c /usr/bin/env
+    verify:
+      mode: exec
+      bind:
+        name: GREETING
+      stdout_regex: '\A\Z'
+  - id: exec-fd
+    desc: Open a file on descriptor 3 and write to it
+    cmd: exec 3> {{file}}; echo saved >&3; exec 3>&-; cat {{file}}
+    danger: replaces the content of the file
+    verify:
+      mode: exec
+      bind:
+        file: out.txt
+      stdout_regex: '\Asaved\n'
+  - id: exec-restart
+    desc: Restart zsh to pick up changes to ~/.zshrc
+    cmd: exec zsh
+    verify:
+      mode: static
+related:
+  - eval
+  - source
+  - env

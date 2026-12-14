@@ -1,0 +1,65 @@
+schema: 1
+kind: command
+name: autoload
+summary: Load a zsh function from a file the first time you call it, such as compinit or zmv.
+explain: >-
+  autoload marks a name as a function whose body lives in a file of the same name in one of
+  the folders of $fpath. The file is read only when the function is first used, so the shell
+  starts fast. zsh ships many such functions: autoload -Uz compinit && compinit turns on
+  completion and autoload -Uz zmv gives a batch rename command. -U avoids your aliases
+  while loading and -z asks for the zsh style of function file.
+intents:
+  - enable zsh completion
+  - load a zsh function
+  - use zmv to rename files
+  - add a folder of functions
+  - lazy load a function
+tags:
+  - shell
+  - zsh
+  - functions
+notes:
+  - kind: zsh-bash
+    text: >-
+      autoload and $fpath are zsh only. bash has no lazy loading of functions; you source the
+      file that defines them.
+examples:
+  - id: autoload-own
+    desc: Load your own function from a folder in fpath
+    cmd: fpath=(~/{{directory}} $fpath); autoload -Uz {{function}} && {{function}} Ada
+    verify:
+      mode: exec
+      setup: "mkdir functions && print 'echo \"hi $1\"' > functions/greet"
+      bind:
+        directory: functions
+        function: greet
+      stdout_regex: '\Ahi Ada\n'
+  - id: autoload-marked
+    desc: Check that a name is marked for autoloading
+    cmd: autoload -Uz {{function}} && whence -w {{function}}
+    verify:
+      mode: exec
+      bind:
+        function: zmv
+      stdout_regex: '\Azmv: function\n'
+  - id: autoload-zmv
+    desc: Rename many files at once with zmv
+    cmd: autoload -Uz zmv && zmv '(*).{{old}}' '$1.{{new}}' && ls
+    danger: renames files in place; preview with zmv -n first
+    verify:
+      mode: exec
+      setup: touch a.txt b.txt
+      bind:
+        old: txt
+        new: md
+      stdout_regex: '\Aa\.md\nb\.md\n\Z'
+  - id: autoload-compinit
+    desc: Turn on tab completion, as done in ~/.zshrc
+    cmd: autoload -Uz compinit && compinit -u -D && echo "completion ready"
+    verify:
+      mode: exec
+      stdout_regex: '\Acompletion ready\n'
+related:
+  - setopt
+  - source
+  - typeset

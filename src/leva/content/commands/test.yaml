@@ -1,0 +1,97 @@
+schema: 1
+kind: command
+name: test
+section: "1"
+summary: Check a condition, such as whether a file exists or two strings are equal, and exit 0 or 1.
+explain: >-
+  test evaluates an expression and only answers with its exit status: 0 when it is true, 1
+  when it is false. It prints nothing, so you use it with if, && or ||. The same command is
+  written with square brackets, as in [ -f notes.txt ]; the spaces inside the brackets are
+  required. -f checks for a file, -d for a folder, -z for an empty string, = compares strings
+  and -eq, -lt and -gt compare numbers.
+intents:
+  - check if a file exists
+  - check if a folder exists
+  - compare two strings
+  - compare two numbers
+  - check if a variable is empty
+  - if condition in shell
+tags:
+  - shell
+  - scripts
+  - conditions
+notes:
+  - kind: zsh-bash
+    text: >-
+      In zsh and bash, test and [ are builtins; /bin/test is the program for other uses. Both
+      shells also have [[ ]], which is parsed by the shell itself: an empty variable cannot
+      remove an argument there, and it adds pattern matching. Prefer [[ ]] in zsh scripts.
+  - kind: safety
+    text: >-
+      Quote variables, as in [ -n "$name" ]: an empty unquoted variable disappears and test
+      sees a different expression, which can give the wrong answer without an error.
+examples:
+  - id: test-file
+    desc: Check whether a file exists
+    cmd: test -f {{file}} && echo "exists"
+    verify:
+      mode: exec
+      setup: touch notes.txt
+      bind:
+        file: notes.txt
+      stdout_regex: '\Aexists\n'
+  - id: test-directory
+    desc: Check whether a folder exists, with the bracket form
+    cmd: '[ -d {{directory}} ] && echo "folder" || echo "no folder"'
+    verify:
+      mode: exec
+      bind:
+        directory: missing
+      stdout_regex: '\Ano folder\n'
+  - id: test-strings
+    desc: Compare two strings
+    cmd: test "{{a}}" = "{{b}}" && echo same || echo different
+    verify:
+      mode: exec
+      bind:
+        a: apple
+        b: pear
+      stdout_regex: '\Adifferent\n'
+  - id: test-numbers
+    desc: Compare two numbers
+    cmd: '[ {{a}} -lt {{b}} ] && echo "smaller"'
+    verify:
+      mode: exec
+      bind:
+        a: '3'
+        b: '10'
+      stdout_regex: '\Asmaller\n'
+  - id: test-empty
+    desc: Check whether a variable is empty
+    cmd: 'name=""; [ -z "$name" ] && echo "empty"'
+    verify:
+      mode: exec
+      stdout_regex: '\Aempty\n'
+  - id: test-newer
+    desc: Check whether one file is newer than another
+    cmd: test {{file1}} -nt {{file2}} && echo "newer"
+    verify:
+      mode: exec
+      setup: touch -t 202001010000 old.txt && touch new.txt
+      bind:
+        file1: new.txt
+        file2: old.txt
+      stdout_regex: '\Anewer\n'
+  - id: test-status
+    desc: See the answer as an exit status
+    cmd: test -e {{file}}; echo "status $?"
+    verify:
+      mode: exec
+      bind:
+        file: nothing.txt
+      stdout_regex: '\Astatus 1\n'
+related:
+  - expr
+  - 'true'
+  - 'false'
+  - stat

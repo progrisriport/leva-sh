@@ -1,0 +1,63 @@
+schema: 1
+kind: command
+name: return
+summary: Leave a function or a sourced file early, with an exit status for the caller.
+explain: >-
+  return ends the current function and hands a status back: 0 means success, any other
+  number up to 255 means failure. The caller sees it in $? or tests it with if or &&. Without
+  a number, the status of the last command is used. return is for functions and sourced
+  files; to end a whole script use exit. Functions cannot return text this way: print the
+  text and capture it with $(...).
+intents:
+  - return a value from a function
+  - leave a function early
+  - function exit status
+  - stop a sourced script
+tags:
+  - shell
+  - scripts
+  - functions
+notes:
+  - kind: zsh-bash
+    text: >-
+      zsh reads the argument of return as an arithmetic expression, so return "x + 1" works;
+      bash takes the value as it is. Both use the status of the last command when no value is
+      given.
+examples:
+  - id: return-status
+    desc: Return a status and read it in $?
+    cmd: 'f() { return {{code}} }; f; echo "status $?"'
+    verify:
+      mode: exec
+      bind:
+        code: '3'
+      stdout_regex: '\Astatus 3\n'
+  - id: return-early
+    desc: Leave a function early when a check fails
+    cmd: 'check() { [ -f "$1" ] || return 1; echo "found $1" }; check {{file}} || echo "missing"'
+    verify:
+      mode: exec
+      bind:
+        file: nothing.txt
+      stdout_regex: '\Amissing\n'
+  - id: return-if
+    desc: Use a function as a condition
+    cmd: 'is_even() { return $(( $1 % 2 )) }; is_even {{number}} && echo even || echo odd'
+    verify:
+      mode: exec
+      bind:
+        number: '4'
+      stdout_regex: '\Aeven\n'
+  - id: return-sourced
+    desc: Stop a sourced file before its end
+    cmd: source {{file}}; echo "back"
+    verify:
+      mode: exec
+      setup: "printf 'echo start\\nreturn\\necho never\\n' > part.sh"
+      bind:
+        file: part.sh
+      stdout_regex: '\Astart\nback\n\Z'
+related:
+  - exit
+  - source
+  - test

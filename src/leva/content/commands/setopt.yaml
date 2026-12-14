@@ -1,0 +1,72 @@
+schema: 1
+kind: command
+name: setopt
+summary: Turn on a zsh option by name, such as autocd or extendedglob, or list the options that are on.
+explain: >-
+  zsh has more than a hundred named options that change how it behaves, all described in the
+  zshoptions page. setopt name turns one on and unsetopt name turns it off; setopt alone lists
+  the options that differ from the defaults. Names ignore case and underscores, so
+  EXTENDED_GLOB and extendedglob are the same. Put the options you want in ~/.zshrc.
+intents:
+  - turn on a zsh option
+  - enable extended globbing
+  - change folder by typing its name
+  - list enabled zsh options
+  - share history between terminals
+  - make cd use the folder stack
+tags:
+  - shell
+  - options
+  - zsh
+notes:
+  - kind: zsh-bash
+    text: >-
+      setopt exists only in zsh. bash sets its options with set -o name and its shell options
+      with shopt -s name, and its option names differ.
+  - kind: zsh-bash
+    text: >-
+      A wrong option name does not stop the rest of a script with setopt, but it does with
+      set -o, because set is a special builtin.
+examples:
+  - id: setopt-on
+    desc: Turn on an option
+    cmd: setopt {{option}} && [[ -o {{option}} ]] && echo "on"
+    verify:
+      mode: exec
+      bind:
+        option: autocd
+      stdout_regex: '\Aon\n'
+  - id: setopt-list
+    desc: List the options that differ from the defaults
+    cmd: setopt {{option}} && setopt
+    verify:
+      mode: exec
+      bind:
+        option: extendedglob
+      stdout_regex: '^extendedglob\n'
+  - id: setopt-glob
+    desc: Use extended patterns such as ^ to exclude files
+    cmd: setopt extendedglob && print -l ^{{pattern}}
+    verify:
+      mode: exec
+      setup: touch a.txt b.log c.txt
+      bind:
+        pattern: '*.txt'
+      stdout_regex: '\Ab\.log\n\Z'
+  - id: setopt-pattern
+    desc: Turn on every option whose name matches a pattern
+    cmd: setopt -m '{{pattern}}' && [[ -o pushdsilent ]] && echo "pushdsilent on"
+    verify:
+      mode: exec
+      bind:
+        pattern: pushd*
+      stdout_regex: '\Apushdsilent on\n'
+  - id: setopt-history
+    desc: Share the history between open terminals
+    cmd: setopt SHARE_HISTORY
+    verify:
+      mode: static
+related:
+  - unsetopt
+  - set
+  - autoload

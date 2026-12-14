@@ -1,0 +1,60 @@
+schema: 1
+kind: command
+name: eval
+summary: Join its arguments into one command line and run it, with a second round of expansion.
+explain: >-
+  eval treats its arguments as shell code: it joins them with spaces, then parses and runs
+  the result in the current shell. That lets a script run a command it built in a variable,
+  or load settings printed by another program, as in eval "$(brew shellenv)". Because the
+  text is expanded twice, quoting gets tricky. Never pass text you did not write yourself:
+  whatever it contains will run.
+intents:
+  - run a command stored in a variable
+  - run the output of a command as shell code
+  - set variables from program output
+  - build a command dynamically
+tags:
+  - shell
+  - scripts
+notes:
+  - kind: safety
+    text: >-
+      eval runs anything in its text, including commands hidden in file names or user input.
+      Prefer arrays, as in cmd=(ls -l); $cmd, or ${(P)name} in zsh, to read a variable whose
+      name is in another variable.
+examples:
+  - id: eval-string
+    desc: Run a command kept in a variable
+    cmd: cmd='{{command}}'; eval "$cmd"
+    verify:
+      mode: exec
+      setup: touch a.txt b.txt
+      bind:
+        command: ls *.txt | wc -l
+      stdout_regex: '\A[ \t]*2\n'
+  - id: eval-output
+    desc: Set variables from the output of a program
+    cmd: eval "$({{program}})"; echo "$GREETING"
+    verify:
+      mode: exec
+      setup: printf 'echo GREETING=hello\n' > settings.sh
+      bind:
+        program: zsh -f settings.sh
+      stdout_regex: '\Ahello\n'
+  - id: eval-indirect
+    desc: Assign to a variable whose name is in another variable
+    cmd: var=counter; eval "$var={{value}}"; echo "$counter"
+    verify:
+      mode: exec
+      bind:
+        value: '42'
+      stdout_regex: '\A42\n'
+  - id: eval-shellenv
+    desc: Load the environment that a tool prints, such as Homebrew
+    cmd: eval "$(/opt/homebrew/bin/brew shellenv)"
+    verify:
+      mode: static
+related:
+  - exec
+  - source
+  - set

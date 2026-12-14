@@ -612,3 +612,12 @@
 - `zsh -f` has default aliases (`run-help`, `which-command`): exec checks on `alias` output must not expect an empty list.
 - Cumulative stats: 1041 examples, exec 665 (63.9%), static 376 (36.1%), skip 0.
 - Gate run once together with T-10.15: live attach tests 11 passed, `tests/integration/test_content_real.py` 3 passed, make check green.
+
+## 2026-12-14T22:25:00+01:00 T-10.15 Batch 18 (builtins): pushd, popd, test, setopt, unsetopt, autoload, typeset, local, return, exit, eval, exec, ulimit, umask — DONE
+- Interactive session, no Ralph. Thirteen curated files, 62 examples (59 exec, 3 static, 0 skip), all pass `make verify`.
+- `local` has no file: a curated file without a section attaches to the lowest-rank entry, here `local(8)` (Postfix). Its example (`local x=inside` in a function) and a `zsh-bash` note are in `typeset.yaml`. A real `local` card needs an origin selector in the attach rule (D-055): not done, open for the user.
+- `test.yaml` carries `section: "1"` and attaches to `test(1)` (as `echo`); the exec examples run the zsh builtin, which a note explains.
+- `autoload -Uz compinit && compinit -u -D` runs in the sandbox; `zmv` renames fixtures (danger). `ls -l` permission strings are matched with `[@+ ]` after the mode, the sandbox files can carry extended attributes.
+- YAML reads a bare `true`/`false` in `related` as booleans: quote them.
+- Cumulative stats: 1103 examples, exec 724 (65.6%), static 379 (34.4%), skip 0.
+- Gate run once together with T-10.14 (same results).

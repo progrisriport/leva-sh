@@ -1,0 +1,68 @@
+schema: 1
+kind: command
+name: pushd
+summary: Go to a folder and remember the one you left, so popd can bring you back.
+explain: >-
+  pushd works like cd but keeps a stack of the folders you visited. Each pushd moves you and
+  puts the old folder on the stack; popd takes the top one off and goes back there. It is
+  handy in scripts and when you jump between a few folders. dirs -v shows the stack with
+  numbers, and pushd +2 rotates the stack to bring entry 2 to the top.
+intents:
+  - change folder and remember where i was
+  - jump between folders
+  - directory stack
+  - go to a folder and come back later
+  - show the folder stack
+tags:
+  - navigation
+  - folders
+  - shell
+notes:
+  - kind: zsh-bash
+    text: >-
+      Both shells print the stack after every pushd; zsh skips that with -q or when the
+      PUSHD_SILENT option is set. With the AUTO_PUSHD option, zsh makes every cd act as a
+      pushd, so popd works after plain cd commands too.
+examples:
+  - id: pushd-folder
+    desc: Go into a folder and keep the current one on the stack
+    cmd: pushd -q {{directory}} && pwd && dirs
+    verify:
+      mode: exec
+      setup: mkdir -p projects
+      bind:
+        directory: projects
+      stdout_regex: '/home/projects\n~/projects ~\n'
+  - id: pushd-numbered
+    desc: Show the stack with numbers
+    cmd: pushd -q {{dir1}} && pushd -q ~/{{dir2}} && dirs -v
+    verify:
+      mode: exec
+      setup: mkdir a b
+      bind:
+        dir1: a
+        dir2: b
+      stdout_regex: '\A0\t~/b\n1\t~/a\n2\t~\n'
+  - id: pushd-swap
+    desc: Swap the top two folders and go to the other one
+    cmd: pushd -q {{directory}} && pushd -q && pwd
+    verify:
+      mode: exec
+      setup: mkdir -p projects
+      bind:
+        directory: projects
+      stdout_regex: '/home\n\Z'
+  - id: pushd-rotate
+    desc: Bring a folder of the stack to the top by its number
+    cmd: pushd -q {{dir1}} && pushd -q ~/{{dir2}} && pushd -q +1 && pwd
+    verify:
+      mode: exec
+      setup: mkdir a b
+      bind:
+        dir1: a
+        dir2: b
+      stdout_regex: '/home/a\n\Z'
+related:
+  - popd
+  - cd
+  - pwd

@@ -1,0 +1,65 @@
+schema: 1
+kind: command
+name: ulimit
+summary: Show or change the resource limits of the shell, such as the number of open files.
+explain: >-
+  The system caps what each process may use: open files, processes, stack size, file size and
+  more. ulimit -a shows every limit of the current shell, and a flag with a number changes
+  one, for example ulimit -n 4096 to allow more open files when a build tool complains about
+  too many. Changes apply to this shell and the programs it starts, and are gone in the next
+  terminal. A soft limit can be raised up to the hard limit; only an administrator can raise
+  the hard one.
+intents:
+  - show resource limits
+  - too many open files
+  - raise the open files limit
+  - limit the size of files a command can write
+  - disable core dumps
+tags:
+  - shell
+  - system
+  - limits
+notes:
+  - kind: zsh-bash
+    text: >-
+      Without -H or -S, zsh changes only the soft limit, while bash changes the soft and the
+      hard limit together, and a lowered hard limit cannot be raised again in that shell. With
+      no resource flag both work on the file size limit (-f). zsh also has the limit and
+      unlimit builtins, which name resources in words.
+examples:
+  - id: ulimit-all
+    desc: Show every limit of the current shell
+    cmd: ulimit -a
+    verify:
+      mode: exec
+      stdout_regex: 'file descriptors +[0-9]+\n'
+  - id: ulimit-files
+    desc: Show the limit on open files
+    cmd: ulimit -n
+    verify:
+      mode: exec
+      stdout_regex: '\A([0-9]+|unlimited)\n'
+  - id: ulimit-raise-files
+    desc: Allow more open files in this shell
+    cmd: ulimit -n {{count}} && ulimit -n
+    verify:
+      mode: exec
+      bind:
+        count: '128'
+      stdout_regex: '\A128\n'
+  - id: ulimit-hard
+    desc: Show the hard limit, the most a soft limit can be raised to
+    cmd: ulimit -H -n
+    verify:
+      mode: exec
+      stdout_regex: '\A([0-9]+|unlimited)\n'
+  - id: ulimit-no-core
+    desc: Turn off core dump files
+    cmd: ulimit -c 0 && ulimit -c
+    verify:
+      mode: exec
+      stdout_regex: '\A0\n'
+related:
+  - umask
+  - sysctl
+  - launchctl

@@ -1,0 +1,56 @@
+schema: 1
+kind: command
+name: unsetopt
+summary: Turn off a zsh option by name, or list the options that are off.
+explain: >-
+  unsetopt is the opposite of setopt: it turns named zsh options off. Without arguments it
+  lists the options that are currently off. Writing setopt no_name has the same effect as
+  unsetopt name. Use it in ~/.zshrc to undo a default you do not like, such as the beep on
+  errors.
+intents:
+  - turn off a zsh option
+  - disable the terminal beep
+  - list disabled zsh options
+  - disable an option temporarily
+tags:
+  - shell
+  - options
+  - zsh
+notes:
+  - kind: zsh-bash
+    text: >-
+      unsetopt exists only in zsh; bash uses set +o name and shopt -u name.
+examples:
+  - id: unsetopt-off
+    desc: Turn an option off
+    cmd: unsetopt {{option}} && [[ -o {{option}} ]] || echo "off"
+    verify:
+      mode: exec
+      bind:
+        option: beep
+      stdout_regex: '\Aoff\n'
+  - id: unsetopt-list
+    desc: List the options that are off
+    cmd: unsetopt | grep -c .
+    verify:
+      mode: exec
+      stdout_regex: '\A[0-9]+\n'
+  - id: unsetopt-no-prefix
+    desc: Do the same with setopt and the no prefix
+    cmd: setopt no_{{option}} && [[ -o {{option}} ]] || echo "off"
+    verify:
+      mode: exec
+      bind:
+        option: beep
+      stdout_regex: '\Aoff\n'
+  - id: unsetopt-glob
+    desc: Stop zsh from failing when a pattern matches no file
+    cmd: unsetopt nomatch; echo {{pattern}}
+    verify:
+      mode: exec
+      bind:
+        pattern: '*.none'
+      stdout_regex: '\A\*\.none\n'
+related:
+  - setopt
+  - set

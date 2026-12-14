@@ -1,0 +1,59 @@
+schema: 1
+kind: command
+name: exit
+summary: End the shell or script, with an exit status that tells the caller whether it worked.
+explain: >-
+  exit stops the current shell. In a terminal it closes the session, in a script it ends the
+  script. The number you give becomes the exit status: 0 for success, 1 to 255 for errors,
+  so other programs and && chains can react. Without a number, the status of the last command
+  is used. An EXIT trap still runs before the shell ends.
+intents:
+  - exit a script with an error
+  - end a script early
+  - close the terminal session
+  - set the exit code of a script
+tags:
+  - shell
+  - scripts
+notes:
+  - kind: zsh-bash
+    text: >-
+      Inside a function exit ends the whole script, not just the function; use return there.
+      In ( ) it ends only that subshell.
+examples:
+  - id: exit-code
+    desc: End with an error status
+    cmd: exit {{code}}
+    verify:
+      mode: exec
+      bind:
+        code: '2'
+      expect_exit: 2
+  - id: exit-early
+    desc: Stop a script when a needed file is missing
+    cmd: '[ -f {{file}} ] || { echo "missing {{file}}"; exit 1 }; echo "go on"'
+    verify:
+      mode: exec
+      bind:
+        file: config.txt
+      expect_exit: 1
+      stdout_regex: '\Amissing config\.txt\n\Z'
+  - id: exit-subshell
+    desc: Leave only a subshell and keep going
+    cmd: (exit {{code}}); echo "subshell ended with $?"
+    verify:
+      mode: exec
+      bind:
+        code: '4'
+      stdout_regex: '\Asubshell ended with 4\n'
+  - id: exit-trap
+    desc: Run cleanup code that an EXIT trap set, then end
+    cmd: trap 'echo cleanup' EXIT; exit 0
+    verify:
+      mode: exec
+      stdout_regex: '\Acleanup\n'
+related:
+  - return
+  - trap
+  - 'true'
+  - 'false'

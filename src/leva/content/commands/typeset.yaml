@@ -1,0 +1,96 @@
+schema: 1
+kind: command
+name: typeset
+summary: Declare a variable with a type, such as integer, array, read-only or local to a function.
+explain: >-
+  typeset creates variables and gives them attributes: -i for whole numbers, -a for arrays,
+  -A for key and value tables, -r for read-only, -x to export, -l or -u to force lower or
+  upper case. Inside a function every typeset variable is local, so it disappears when the
+  function returns; local is the same command with that intent spelled out. typeset -p name
+  prints a variable with its type, and declare is another name for typeset.
+intents:
+  - declare an integer variable
+  - create an associative array
+  - make a variable read only
+  - make a local variable in a function
+  - convert a variable to uppercase
+  - show the type of a variable
+  - list functions
+tags:
+  - shell
+  - variables
+  - scripts
+notes:
+  - kind: zsh-bash
+    text: >-
+      local is a typeset that is only allowed inside functions and refuses -g and -f. In zsh
+      local -x keeps an exported variable local to the function. The local name has no card of
+      its own here because local(8) is a mail server page.
+  - kind: zsh-bash
+    text: >-
+      -l and -u (lower and upper case), -U (unique array) and -T (tie a string to an array)
+      are zsh attributes. bash 3.2 on macOS has no associative arrays at all, so typeset -A
+      works only in zsh there.
+examples:
+  - id: typeset-integer
+    desc: Declare a whole number, so assignments are computed
+    cmd: typeset -i count={{value}}; count=count+5; echo $count
+    verify:
+      mode: exec
+      bind:
+        value: '10'
+      stdout_regex: '\A15\n'
+  - id: typeset-assoc
+    desc: Create a table of keys and values
+    cmd: typeset -A ages; ages=(ann 30 bob 40); echo "bob is $ages[bob]"
+    verify:
+      mode: exec
+      stdout_regex: '\Abob is 40\n'
+  - id: typeset-readonly
+    desc: Make a variable read-only
+    cmd: (typeset -r {{name}}={{value}}; {{name}}=other) 2>/dev/null || echo "cannot change"
+    verify:
+      mode: exec
+      bind:
+        name: VERSION
+        value: '1.0'
+      stdout_regex: '\Acannot change\n'
+  - id: typeset-local
+    desc: Keep a variable inside a function with local
+    cmd: 'x=outside; f() { local x=inside; echo $x }; f; echo $x'
+    verify:
+      mode: exec
+      stdout_regex: '\Ainside\noutside\n'
+  - id: typeset-upper
+    desc: Store a value in upper case (zsh)
+    cmd: typeset -u name={{value}}; echo $name
+    verify:
+      mode: exec
+      bind:
+        value: ada
+      stdout_regex: '\AADA\n'
+  - id: typeset-unique
+    desc: Keep only the first copy of each element of an array (zsh)
+    cmd: typeset -U list; list=(a b a c b); echo $list
+    verify:
+      mode: exec
+      stdout_regex: '\Aa b c\n'
+  - id: typeset-print
+    desc: Show a variable with its type
+    cmd: typeset -i {{name}}=7; typeset -p {{name}}
+    verify:
+      mode: exec
+      bind:
+        name: count
+      stdout_regex: '\Atypeset -i count=7\n'
+  - id: typeset-functions
+    desc: List the names of the defined functions
+    cmd: 'greet() { echo hi }; typeset +f'
+    verify:
+      mode: exec
+      stdout_regex: '^greet\n'
+related:
+  - export
+  - unset
+  - set
+  - read

@@ -1,0 +1,55 @@
+schema: 1
+kind: command
+name: popd
+summary: Go back to the folder saved by the last pushd and take it off the stack.
+explain: >-
+  popd is the other half of pushd. It removes the top of the folder stack and moves you to
+  the folder that is now on top, which is where you were before the last pushd. With +n or
+  -n it removes another entry, counted from the left or the right of the dirs list, without
+  changing the stack order of the rest.
+intents:
+  - go back to the previous folder
+  - return after pushd
+  - remove a folder from the stack
+tags:
+  - navigation
+  - folders
+  - shell
+notes:
+  - kind: zsh-bash
+    text: >-
+      zsh accepts -q to skip printing the stack; bash on macOS has no such option and uses
+      -n to remove an entry without changing folder.
+examples:
+  - id: popd-back
+    desc: Return to the folder you were in before pushd
+    cmd: pushd -q {{directory}} && popd -q && pwd
+    verify:
+      mode: exec
+      setup: mkdir -p projects
+      bind:
+        directory: projects
+      stdout_regex: '/home\n\Z'
+  - id: popd-twice
+    desc: Walk back two steps
+    cmd: pushd -q {{dir1}} && pushd -q ~/{{dir2}} && popd -q && popd -q && pwd
+    verify:
+      mode: exec
+      setup: mkdir a b
+      bind:
+        dir1: a
+        dir2: b
+      stdout_regex: '/home\n\Z'
+  - id: popd-entry
+    desc: Remove a given entry from the stack, staying where you are
+    cmd: pushd -q {{dir1}} && pushd -q ~/{{dir2}} && popd -q +1 && pwd && dirs
+    verify:
+      mode: exec
+      setup: mkdir a b
+      bind:
+        dir1: a
+        dir2: b
+      stdout_regex: '/home/b\n~/b ~\n'
+related:
+  - pushd
+  - cd
