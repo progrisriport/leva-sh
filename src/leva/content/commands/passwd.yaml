@@ -1,0 +1,60 @@
+schema: 1
+kind: command
+name: passwd
+section: "1"
+summary: Change the password of your account, or of another account if you are an administrator.
+explain: >-
+  passwd asks for your current password, then for the new one twice, and nothing you type is
+  shown on screen. The page asks for at least six characters that are not only letters, and
+  for fewer than 128 characters in total. Give a user name to change another account. Run it
+  only in a real terminal, because it needs to read the password from the keyboard.
+intents:
+  - change my password
+  - reset a user password
+  - change the password of another account
+  - set a new login password
+  - update the password in the terminal
+tags:
+  - user
+  - security
+notes:
+  - kind: macos
+    text: >-
+      The -i option picks where the password is stored: PAM (the default), opendirectory,
+      file or nis. With -l you name the location inside that system, and -u gives the user
+      name used to log in to the directory node.
+  - kind: bsd-gnu
+    text: >-
+      On Linux -l locks an account and -u unlocks it. On macOS -l names a location and -u the
+      user to authenticate as: the page documents only -i, -l, -u and an optional user name,
+      with no option to lock an account or expire a password.
+examples:
+  - id: passwd-own
+    desc: Change your own password
+    cmd: passwd
+    verify:
+      mode: static
+  - id: passwd-user
+    desc: Change the password of another account
+    cmd: passwd {{user}}
+    danger: replaces the password of that account, and its owner can no longer log in with the old one
+    verify:
+      mode: static
+  - id: passwd-directory
+    desc: Choose the directory system that stores the password
+    cmd: passwd -i opendirectory {{user}}
+    danger: replaces the password of that account in the Open Directory node
+    verify:
+      mode: static
+  - id: passwd-auth
+    desc: Authenticate to the directory node as another user
+    cmd: passwd -u {{admin}} {{user}}
+    danger: replaces the password of that account, and its owner can no longer log in with the old one
+    verify:
+      mode: static
+related:
+  - dscl
+  - su
+  - sudo
+  - security
+  - whoami

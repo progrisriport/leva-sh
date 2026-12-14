@@ -1,0 +1,87 @@
+schema: 1
+kind: command
+name: id
+section: "1"
+summary: Show the user name, user number and groups of you or of another user.
+explain: >-
+  id prints who a user is for the system: the numeric user id with its name, the main group,
+  and every group the user belongs to. Give a user name or number to look at someone else.
+  Flags pick one piece of that: -u the user number, -g the main group, -G all groups, and -n
+  turns numbers into names. id -p prints a readable summary, one item per line.
+intents:
+  - show my user id
+  - what groups am i in
+  - find uid of a user
+  - show gid
+  - which groups does a user belong to
+  - get the full name of a user
+  - check my user and group numbers
+tags:
+  - user
+  - system
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The macOS page lists -A, -F, -G, -P, -a, -g, -n, -p, -r and -u. There is no -Z. The
+      option -a is accepted and ignored, and -P prints the user as a password file line.
+  - kind: macos
+    text: >-
+      id -F prints the full name of the user. -A shows the audit properties of the process
+      and needs privilege.
+examples:
+  - id: id-default
+    desc: Show your user id, group and all your groups
+    cmd: id
+    verify:
+      mode: exec
+      stdout_regex: '^uid=[0-9]+\(\S+\) gid=[0-9]+\(\S+\) groups='
+  - id: id-user
+    desc: Show the same information for another user
+    cmd: id root
+    verify:
+      mode: exec
+      stdout_contains:
+        - uid=0(root)
+        - gid=0(wheel)
+  - id: id-name
+    desc: Print only your user name
+    cmd: id -un
+    verify:
+      mode: exec
+      stdout_regex: '\A\S+\n\Z'
+  - id: id-number
+    desc: Print only your numeric user id
+    cmd: id -u
+    verify:
+      mode: exec
+      stdout_regex: '\A[0-9]+\n\Z'
+  - id: id-group-names
+    desc: List the names of all your groups
+    cmd: id -Gn
+    verify:
+      mode: exec
+      stdout_regex: '\A\S+( \S+)*\n\Z'
+  - id: id-readable
+    desc: Show a readable summary
+    cmd: id -p
+    verify:
+      mode: exec
+      stdout_regex: '^groups\s'
+  - id: id-passwd-line
+    desc: Show a user as a password file line
+    cmd: id -P root
+    verify:
+      mode: exec
+      stdout_regex: '\Aroot:'
+  - id: id-root-test
+    desc: Check in a script whether you are root
+    cmd: '[ "$(id -u)" -eq 0 ] && echo root || echo not root'
+    verify:
+      mode: exec
+      stdout_regex: '\A(root|not root)\n\Z'
+related:
+  - whoami
+  - groups
+  - who
+  - dscl
+  - sudo

@@ -1,0 +1,57 @@
+schema: 1
+kind: command
+name: groups
+section: "1"
+summary: List the groups you, or another user, belong to.
+explain: >-
+  groups prints the names of the groups a user is a member of, separated by spaces. Without
+  an argument it shows your own groups. Groups decide who may read, write or run files that
+  are shared with a group. The page marks groups as obsolete and gives id -Gn as the
+  equivalent.
+intents:
+  - what groups am i in
+  - list my groups
+  - which groups does a user belong to
+  - check group membership
+  - am i in the admin group
+  - show groups of a user
+tags:
+  - user
+  - system
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The page says groups is equivalent to id -Gn, and that id -p is suggested for
+      interactive use.
+examples:
+  - id: groups-default
+    desc: List your own groups
+    cmd: groups
+    verify:
+      mode: exec
+      stdout_regex: '\A\S+( \S+)*\n\Z'
+  - id: groups-user
+    desc: List the groups of another user
+    cmd: groups root
+    verify:
+      mode: exec
+      stdout_contains:
+        - wheel
+  - id: groups-id
+    desc: Get the same answer with id
+    cmd: id -Gn root
+    verify:
+      mode: exec
+      stdout_contains:
+        - wheel
+  - id: groups-admin
+    desc: Check whether you are in the admin group
+    cmd: groups | tr ' ' '\n' | grep -x admin || echo not in admin
+    verify:
+      mode: exec
+      stdout_regex: '\A(admin|not in admin)\n\Z'
+related:
+  - id
+  - whoami
+  - dscl
+  - chgrp

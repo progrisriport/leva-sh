@@ -1,0 +1,71 @@
+schema: 1
+kind: command
+name: su
+section: "1"
+summary: Switch to another user, root by default, and start a shell as that user.
+explain: >-
+  su asks for the password of the user you want to become and then starts a shell as that
+  user. Without a name it switches to root. Type exit to go back to your own account. A plain
+  su keeps most of your environment, while su - (or -l) gives you a clean login, with the
+  other user's home directory as the current folder. For a single command with more rights,
+  sudo is the usual choice.
+intents:
+  - switch user
+  - become another user
+  - log in as a different user in the terminal
+  - open a shell as root
+  - run a command as another user
+  - change to a user with a clean environment
+tags:
+  - user
+  - system
+notes:
+  - kind: macos
+    text: >-
+      By default only users in the admin or wheel groups can switch to root. The rule lives
+      in /etc/pam.d/su.
+  - kind: bsd-gnu
+    text: >-
+      su - and su -l are the same: both simulate a full login and discard most of your
+      environment. -m keeps the environment unchanged and uses your own shell. -m and -l
+      exclude each other: the last one given wins.
+  - kind: safety
+    text: >-
+      A root shell can change or delete anything. The prompt turns into # as a reminder, and
+      exit leaves it.
+examples:
+  - id: su-root
+    desc: Switch to root
+    cmd: su
+    verify:
+      mode: static
+  - id: su-login
+    desc: Switch to another user with a full login
+    cmd: su - {{user}}
+    verify:
+      mode: static
+  - id: su-l
+    desc: The same with the long form
+    cmd: su -l {{user}}
+    verify:
+      mode: static
+  - id: su-root-login
+    desc: Become root with a clean login environment
+    cmd: su -
+    verify:
+      mode: static
+  - id: su-keep-env
+    desc: Switch user but keep your environment and shell
+    cmd: su -m {{user}}
+    verify:
+      mode: static
+  - id: su-command
+    desc: Run one command as another user
+    cmd: su -m {{user}} -c 'whoami'
+    verify:
+      mode: static
+related:
+  - sudo
+  - whoami
+  - id
+  - login

@@ -621,3 +621,11 @@
 - YAML reads a bare `true`/`false` in `related` as booleans: quote them.
 - Cumulative stats: 1103 examples, exec 724 (65.6%), static 379 (34.4%), skip 0.
 - Gate run once together with T-10.14 (same results).
+
+## 2026-12-14T23:15:48+01:00 T-10.16 Batch 19: whoami, id, groups, sudo, su, w, who, last, passwd, tput, clear, stty, script — DONE
+- Ralph round 1 approved. Thirteen curated files, 79 examples (27 exec, 52 static, 0 skip), all pass `make verify`; each file attaches to its own entry (`sudo` section "8").
+- `sudo`, `su`, `passwd` are static only (exec denylist). `stty`, `tput cols`, `clear` need a tty or `TERM`: static, except `tput -T <type> ...` and `TERM=xterm clear | od -c`, which run.
+- `script` cannot run in the sandbox: `openpty: Operation not permitted` (checked by the reviewer). `last` output depends on the Mac's login history: static.
+- Reviewer fixes: replaced `sudo -D dir cmd` (needs `CWD=*` in sudoers, not the macOS default, so it fails) with `sudo ls /var/root`; reworded notes in su, passwd (Linux -l/-u mean lock/unlock), last, stty, id to match the pages.
+- Cumulative stats: 1182 examples, exec 751 (63.5%), static 431 (36.5%), skip 0. Exec share is falling: T-10.17 (dd, od, seq, bc, ...) should be mostly exec.
+- Gates: live attach tests 11 passed, `tests/integration/test_content_real.py` 3 passed, make check green (2485 passed, overall 99.4%).

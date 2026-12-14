@@ -1,0 +1,82 @@
+schema: 1
+kind: command
+name: script
+section: "1"
+summary: Record everything shown in a terminal session to a file.
+explain: >-
+  script starts a shell and saves all text that appears on the screen to a file, called
+  typescript unless you give another name. Leave the shell with exit or Ctrl-D to stop the
+  recording. Give a command after the file name to record only that command instead of a shell.
+  With -r it also stores timing, and script -p plays such a recording back in real time.
+intents:
+  - record my terminal session
+  - save terminal output to a file
+  - log everything I type
+  - capture a session as a transcript
+  - replay a recorded session
+  - log the output of a command with its colors
+tags:
+  - terminal
+  - logging
+notes:
+  - kind: safety
+    text: >-
+      If the file already exists, script replaces it. Add -a to append to the old content.
+  - kind: bsd-gnu
+    text: >-
+      The command goes after the file name, so a file name is needed to run one, as in script
+      -q log.txt ls. The Linux -c option is not in the macOS page. The -e option is accepted
+      only for compatibility.
+  - kind: macos
+    text: >-
+      A recording made with -r holds timing data, so cat cannot show it: play it with script
+      -p, and add -d to skip the pauses.
+  - kind: safety
+    text: >-
+      The file records everything the terminal prints, and with -k also the keys you press.
+      Check it for private data before you share it.
+examples:
+  - id: script-start
+    desc: Record a shell session into the file typescript
+    cmd: script
+    verify:
+      mode: static
+  - id: script-file
+    desc: Record a session into a named file
+    cmd: script {{file}}
+    danger: replaces the file if it already exists
+    verify:
+      mode: static
+  - id: script-append
+    desc: Add the new session to the end of the file
+    cmd: script -a {{file}}
+    verify:
+      mode: static
+  - id: script-command
+    desc: Record one command and then stop
+    cmd: script -q session.txt echo hello && cat session.txt
+    danger: replaces session.txt if it already exists
+    verify:
+      mode: static
+  - id: script-record
+    desc: Record a command with timing
+    cmd: script -q -r rec.dat echo hello
+    danger: replaces rec.dat if it already exists
+    verify:
+      mode: static
+  - id: script-play
+    desc: Play a timed recording back without the pauses
+    cmd: script -d -p rec.dat
+    verify:
+      mode: static
+  - id: script-keys
+    desc: Log the keys you type as well as the output
+    cmd: script -k {{file}}
+    danger: replaces the file if it already exists
+    verify:
+      mode: static
+related:
+  - tput
+  - stty
+  - tee
+  - cat

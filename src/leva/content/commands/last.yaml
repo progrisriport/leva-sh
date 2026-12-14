@@ -1,0 +1,73 @@
+schema: 1
+kind: command
+name: last
+section: "1"
+summary: Show the history of logins, reboots and shutdowns, newest first.
+explain: >-
+  last reads the login records of the Mac and prints one line per session: the user, the
+  terminal, the host, when it started and ended, and how long it lasted. Reboots appear too,
+  under the pseudo-user reboot. Give a user name, a terminal or -h with a host
+  to narrow the list, and -n to keep only the first lines. Sessions that are still open are
+  marked as such.
+intents:
+  - who logged in recently
+  - show login history
+  - when did the mac reboot
+  - last logins of a user
+  - show shutdown and reboot times
+  - see how long a session lasted
+tags:
+  - user
+  - system
+  - history
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The value of -n is the number of lines, as in last -n 5, and -f takes another record file
+      instead of /var/run/utmpx. The BSD page has no -F, -a or -x as in the Linux version.
+  - kind: macos
+    text: >-
+      The pseudo-user reboot lists the times of the reboots, which shows how often the Mac
+      restarts. The page lists --libxo, -d, -f, -h, -n, -s, -t, -w and -y.
+examples:
+  - id: last-default
+    desc: Show the login history
+    cmd: last
+    verify:
+      mode: static
+  - id: last-count
+    desc: Show only the last five entries
+    cmd: last -n 5
+    verify:
+      mode: static
+  - id: last-reboot
+    desc: Show when the Mac restarted
+    cmd: last reboot
+    verify:
+      mode: static
+  - id: last-user
+    desc: Show the sessions of one user
+    cmd: last {{user}}
+    verify:
+      mode: static
+  - id: last-seconds
+    desc: Show the length of each session in seconds
+    cmd: last -s -n 5
+    verify:
+      mode: static
+  - id: last-year
+    desc: Include the year in the start time
+    cmd: last -y -n 5
+    verify:
+      mode: static
+  - id: last-json
+    desc: Print the history as JSON
+    cmd: last --libxo=json -n 1
+    verify:
+      mode: static
+related:
+  - who
+  - w
+  - uptime
+  - whoami
+  - log

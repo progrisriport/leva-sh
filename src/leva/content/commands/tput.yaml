@@ -1,0 +1,87 @@
+schema: 1
+kind: command
+name: tput
+section: "1"
+summary: Ask the terminal database for a size, a colour code or a control sequence, and print it.
+explain: >-
+  tput looks up a named capability of your terminal in the terminfo database and prints it.
+  Numbers come out as plain text, for example tput cols for the width. Strings come out as the
+  escape sequence that does the job, for example tput bold to start bold text, tput setaf 1
+  for red and tput sgr0 to turn all styling off. Scripts use it instead of hard-coded escape
+  codes, so they work on every terminal type.
+intents:
+  - get terminal width
+  - get number of columns and lines
+  - print text in color in a script
+  - make text bold in the terminal
+  - reset terminal colors
+  - move the cursor
+  - hide the cursor
+  - how many colors does my terminal support
+tags:
+  - terminal
+  - scripting
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The page documents terminfo names such as cols, lines, colors, bold and sgr0, not the
+      old termcap names of the BSD version. The -T option takes the type, and the page writes
+      it attached, as in -Txterm; separated, as -T xterm, works as well.
+  - kind: zsh-bash
+    text: >-
+      A string capability is printed without a trailing newline. In a script, store it in a
+      variable with bold=$(tput bold) and print it with echo or printf.
+  - kind: macos
+    text: >-
+      The exit code tells you if the terminal has the capability. A boolean one sets it
+      to 0 for yes and 1 for no, and an unknown terminal type gives 3.
+examples:
+  - id: tput-cols
+    desc: Print the width of the terminal in columns
+    cmd: tput cols
+    verify:
+      mode: static
+  - id: tput-lines
+    desc: Print the height of the terminal in lines
+    cmd: tput lines
+    verify:
+      mode: static
+  - id: tput-colors
+    desc: Count the colours of a terminal type
+    cmd: tput -T xterm-256color colors
+    verify:
+      mode: exec
+      stdout_regex: '\A256\n\Z'
+  - id: tput-type-cols
+    desc: Get the width stored for a terminal type
+    cmd: tput -T xterm cols
+    verify:
+      mode: exec
+      stdout_regex: '\A[0-9]+\n\Z'
+  - id: tput-bold
+    desc: Print a word in bold, then reset the style
+    cmd: echo "$(tput bold)important$(tput sgr0)"
+    verify:
+      mode: static
+  - id: tput-color
+    desc: Print a word in red, then reset the style
+    cmd: echo "$(tput setaf 1)error$(tput sgr0)"
+    verify:
+      mode: static
+  - id: tput-longname
+    desc: Show the full name of a terminal type
+    cmd: tput -T xterm longname
+    verify:
+      mode: exec
+      stdout_contains:
+        - xterm
+  - id: tput-cursor
+    desc: Move the cursor to the top left corner
+    cmd: tput cup 0 0
+    verify:
+      mode: static
+related:
+  - clear
+  - stty
+  - echo
+  - printf

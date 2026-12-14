@@ -1,0 +1,54 @@
+schema: 1
+kind: command
+name: clear
+section: "1"
+summary: Wipe the terminal screen and put the cursor at the top.
+explain: >-
+  clear looks up your terminal type, finds the control sequence that erases the screen and
+  sends it. Your earlier commands are not lost: you can still scroll up to see them, unless
+  the terminal also supports erasing the scrollback, in which case clear removes that too. The
+  keyboard shortcut Ctrl-L does the same in most shells. clear takes no options and ignores
+  any you give it.
+intents:
+  - clear the screen
+  - clean the terminal
+  - wipe the terminal output
+  - erase the scrollback
+  - empty the console
+  - start with a blank screen
+tags:
+  - terminal
+notes:
+  - kind: macos
+    text: >-
+      The page says clear ignores command-line parameters, so no option such as -x changes
+      what it does. It also clears the scrollback buffer when the terminal defines the
+      extended E3 capability.
+examples:
+  - id: clear-default
+    desc: Clear the screen
+    cmd: clear
+    verify:
+      mode: static
+  - id: clear-sequence
+    desc: Show the escape sequence that clear sends to an xterm
+    cmd: TERM=xterm clear | od -c
+    verify:
+      mode: exec
+      stdout_contains:
+        - '033'
+  - id: clear-tput
+    desc: Do the same with tput
+    cmd: tput clear
+    verify:
+      mode: static
+  - id: clear-then
+    desc: Clear the screen, then run another command
+    cmd: clear && ls
+    verify:
+      mode: static
+related:
+  - tput
+  - reset
+  - stty
+  - printf

@@ -1,0 +1,72 @@
+schema: 1
+kind: command
+name: w
+section: "1"
+summary: Show who is logged in and what each of them is running right now.
+explain: >-
+  w starts with the same line as uptime: the time, how long the Mac has been up, the number of
+  users and the load averages. Below it comes one row per login session, with the user name,
+  the terminal, where they came from, when they logged in, how long they have been idle and
+  the command they are running. Give one or more user names to show only those users.
+intents:
+  - who is logged in
+  - what are other users doing
+  - see active terminal sessions
+  - show idle time of users
+  - list logged in users and their commands
+  - check remote logins
+tags:
+  - user
+  - system
+  - monitoring
+notes:
+  - kind: macos
+    text: >-
+      The page lists --libxo for JSON or XML output, and -h, -i and -n. The old -M, -N, -d,
+      -f, -l, -s and -w flags are no longer supported.
+  - kind: bsd-gnu
+    text: >-
+      -n turns off the lookup of host names, which makes the command faster when a remote
+      login is listed. There is no -s (short format) as in the Linux version.
+examples:
+  - id: w-default
+    desc: Show the logged-in users and their activity
+    cmd: w
+    verify:
+      mode: exec
+      stdout_regex: '^USER +TTY '
+  - id: w-header
+    desc: Show the summary line with the uptime and the load
+    cmd: w | head -n 1
+    verify:
+      mode: exec
+      stdout_regex: '\bup .*load averages?: '
+  - id: w-no-header
+    desc: Leave out the heading, for use in a script
+    cmd: w -h
+    verify:
+      mode: static
+  - id: w-idle
+    desc: Sort the sessions by idle time
+    cmd: w -i
+    verify:
+      mode: exec
+      stdout_regex: '^USER +TTY '
+  - id: w-user
+    desc: Show only one user
+    cmd: w {{user}}
+    verify:
+      mode: static
+  - id: w-json
+    desc: Print the same data as JSON
+    cmd: w --libxo=json
+    verify:
+      mode: exec
+      stdout_contains:
+        - uptime-information
+related:
+  - who
+  - last
+  - uptime
+  - whoami
+  - ps

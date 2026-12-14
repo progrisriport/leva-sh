@@ -1,0 +1,76 @@
+schema: 1
+kind: command
+name: stty
+section: "1"
+summary: Show or change the settings of the terminal, such as echo, size and special keys.
+explain: >-
+  stty reads or sets the low-level options of the terminal that is its standard input. With no
+  arguments it prints a short list of settings, plus any that differ from the defaults. With -a
+  it prints all of them, and with a setting name it changes one: stty -echo stops typed
+  characters from being shown, and stty echo turns that back on. It is the tool to reach for when a program leaves
+  the terminal in a strange state, and stty sane then puts it right.
+intents:
+  - hide typed characters
+  - turn off echo
+  - terminal is broken after a crash
+  - reset the terminal settings
+  - show terminal size rows and columns
+  - show all terminal settings
+  - change the baud rate
+  - save and restore terminal settings
+tags:
+  - terminal
+  - scripting
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The macOS page documents -a, -e, -g and -f file. The -a form prints the settings in the
+      POSIX layout, -e uses the traditional BSD layout, and -f opens another terminal device
+      by name. The size keyword prints rows and then columns on one line.
+  - kind: safety
+    text: >-
+      stty -echo hides what you type, and a script that stops before stty echo leaves the
+      terminal that way. Save the settings first with stty -g, and restore them by passing
+      that output back.
+examples:
+  - id: stty-size
+    desc: Print the number of rows and columns
+    cmd: stty size
+    verify:
+      mode: static
+  - id: stty-all
+    desc: Show all the current settings
+    cmd: stty -a
+    verify:
+      mode: static
+  - id: stty-sane
+    desc: Put the terminal back to reasonable settings
+    cmd: stty sane
+    verify:
+      mode: static
+  - id: stty-noecho
+    desc: Stop typed characters from being shown
+    cmd: stty -echo
+    verify:
+      mode: static
+  - id: stty-echo
+    desc: Show typed characters again
+    cmd: stty echo
+    verify:
+      mode: static
+  - id: stty-save
+    desc: Save the settings in a form that can be restored
+    cmd: stty -g
+    verify:
+      mode: static
+  - id: stty-device
+    desc: Show the settings of another terminal device
+    cmd: stty -f {{device}} -a
+    verify:
+      mode: static
+related:
+  - tput
+  - reset
+  - clear
+  - tty
+  - script

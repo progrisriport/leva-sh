@@ -1,0 +1,56 @@
+schema: 1
+kind: command
+name: whoami
+section: "1"
+summary: Print the name of the user you are running as.
+explain: >-
+  whoami prints one word: the login name of the user that the current process runs as. It is
+  handy in scripts and after switching user, to check which account is really in use. It
+  takes no arguments. The page marks it as obsolete and points to id, which gives the same
+  answer with id -un and can show much more.
+intents:
+  - who am i logged in as
+  - what is my username
+  - show current user
+  - which user am i
+  - print my login name
+  - check which account is running
+tags:
+  - user
+  - system
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The page says whoami is equivalent to id -un and that id -p is suggested for normal
+      interactive use.
+examples:
+  - id: whoami-default
+    desc: Print your user name
+    cmd: whoami
+    verify:
+      mode: exec
+      stdout_regex: '\A\S+\n\Z'
+  - id: whoami-id
+    desc: Get the same answer with id
+    cmd: id -un
+    verify:
+      mode: exec
+      stdout_regex: '\A\S+\n\Z'
+  - id: whoami-greet
+    desc: Use the name in a message
+    cmd: echo "running as $(whoami)"
+    verify:
+      mode: exec
+      stdout_regex: '\Arunning as \S+\n\Z'
+  - id: whoami-same
+    desc: Check that whoami and id -un agree
+    cmd: '[ "$(whoami)" = "$(id -un)" ] && echo same'
+    verify:
+      mode: exec
+      stdout_contains:
+        - same
+related:
+  - id
+  - groups
+  - who
+  - w

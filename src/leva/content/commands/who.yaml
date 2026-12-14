@@ -1,0 +1,70 @@
+schema: 1
+kind: command
+name: who
+section: "1"
+summary: List the users who are logged in, with their terminal and login time.
+explain: >-
+  who prints one line for each login session: the user name, the terminal, and the date and
+  time of the login. Add -H for column headings, -b for the time of the last boot and -q for
+  just the names and a count. who am i shows only the session of the terminal you type in. To
+  see what each user is doing, use w.
+intents:
+  - who is logged in
+  - list logged in users
+  - when did the mac last boot
+  - count logged in users
+  - which terminal am i on
+  - show login times
+tags:
+  - user
+  - system
+notes:
+  - kind: bsd-gnu
+    text: >-
+      who am i is the same as -m, and -s (name, line and time only) is the default. The macOS
+      page documents -a, -b, -H, -m, -q, -s, -T and -u, and no -r (runlevel) as on Linux.
+  - kind: macos
+    text: >-
+      By default who reads /var/run/utmpx. Give a file such as /var/log/utx.log to read the
+      history of logins, logouts and shutdowns instead.
+examples:
+  - id: who-default
+    desc: List the logged-in users
+    cmd: who
+    verify:
+      mode: static
+  - id: who-header
+    desc: Add column headings
+    cmd: who -H
+    verify:
+      mode: exec
+      stdout_regex: '\ANAME +LINE +TIME'
+  - id: who-boot
+    desc: Show the time of the last reboot
+    cmd: who -b
+    verify:
+      mode: exec
+      stdout_contains:
+        - system boot
+  - id: who-quick
+    desc: Show the names and the number of users
+    cmd: who -q
+    verify:
+      mode: exec
+      stdout_regex: '^# users ?= ?[0-9]+$'
+  - id: who-am-i
+    desc: Show only your own session
+    cmd: who am i
+    verify:
+      mode: static
+  - id: who-all
+    desc: Show everything, including idle time and the boot line
+    cmd: who -aH
+    verify:
+      mode: static
+related:
+  - w
+  - last
+  - whoami
+  - id
+  - uptime

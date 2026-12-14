@@ -1,0 +1,84 @@
+schema: 1
+kind: command
+name: sudo
+section: "8"
+summary: Run one command as the superuser, or as another user, after asking for your password.
+explain: >-
+  sudo runs a single command with more rights than your own account has, usually as root.
+  Put the command after it, and enter your own password when asked. The system remembers that
+  password for a few minutes in the same terminal, so the next sudo does not ask again. Use it
+  only for the one command that needs it, because a command run as root can change or delete
+  anything on the Mac.
+intents:
+  - run a command as root
+  - run as administrator
+  - permission denied need admin rights
+  - run a command as another user
+  - edit a protected file
+  - get a root shell
+  - forget my sudo password
+tags:
+  - user
+  - system
+  - permissions
+notes:
+  - kind: safety
+    text: >-
+      A command run through sudo is not limited by file permissions, so a typo in a path can
+      delete or overwrite system files. Read the command twice before you press return.
+  - kind: safety
+    text: >-
+      Commands typed in a root shell (sudo -i, sudo -s, sudo sh) are not checked by sudo
+      again, and a shell escape in an editor has the same effect. The page warns about both.
+  - kind: safety
+    text: >-
+      sudo -e (or the sudoedit name) makes a temporary copy of the file owned by you, opens it
+      in your editor, and copies it back only if you changed it.
+examples:
+  - id: sudo-run
+    desc: Run a command as root
+    cmd: sudo lsof -i :80
+    verify:
+      mode: static
+  - id: sudo-user
+    desc: Run a command as another user
+    cmd: sudo -u {{user}} whoami
+    verify:
+      mode: static
+  - id: sudo-list
+    desc: List what you are allowed to run
+    cmd: sudo -l
+    verify:
+      mode: static
+  - id: sudo-shell
+    desc: Open a root shell with root's own environment
+    cmd: sudo -i
+    danger: every command typed in this shell runs as root, with no further sudo checks
+    verify:
+      mode: static
+  - id: sudo-edit
+    desc: Edit a protected file safely
+    cmd: sudo -e {{file}}
+    verify:
+      mode: static
+  - id: sudo-refresh
+    desc: Ask for the password now and keep it for a few more minutes
+    cmd: sudo -v
+    verify:
+      mode: static
+  - id: sudo-forget
+    desc: Forget the cached password
+    cmd: sudo -k
+    verify:
+      mode: static
+  - id: sudo-root-folder
+    desc: List a folder that only root can read
+    cmd: sudo ls /var/root
+    verify:
+      mode: static
+related:
+  - su
+  - whoami
+  - id
+  - chmod
+  - chown
