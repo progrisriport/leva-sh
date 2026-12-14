@@ -1,0 +1,59 @@
+schema: 1
+kind: command
+name: unalias
+summary: Remove an alias, so the name runs the real command again.
+explain: >-
+  unalias deletes aliases from the current shell. Use it when an alias hides a program you
+  want to call directly, or to clean up after testing. It only affects the running shell: an
+  alias defined in ~/.zshrc comes back in the next terminal unless you remove it from that
+  file too. To bypass an alias once without removing it, type a backslash before the name,
+  as in \ls.
+intents:
+  - remove an alias
+  - delete an alias
+  - remove all aliases
+  - stop an alias from overriding a command
+tags:
+  - shell
+  - aliases
+notes:
+  - kind: zsh-bash
+    text: >-
+      bash on macOS accepts only -a. zsh adds -m to remove every alias whose name matches a
+      pattern and -s for suffix aliases; unalias -a removes regular and global aliases,
+      unalias -as all suffix aliases. Quote a global alias name, or the shell expands it
+      before unalias sees it.
+examples:
+  - id: unalias-one
+    desc: Remove one alias
+    cmd: alias {{name}}='ls -l'; unalias {{name}}; alias {{name}} || echo gone
+    verify:
+      mode: exec
+      bind:
+        name: ll
+      stdout_regex: '\Agone\n'
+  - id: unalias-all
+    desc: Remove every regular and global alias
+    cmd: alias a1='ls' a2='pwd'; unalias -a; alias | wc -l
+    verify:
+      mode: exec
+      stdout_regex: '\A[ \t]*0\n'
+  - id: unalias-pattern
+    desc: Remove the aliases whose names match a pattern (zsh)
+    cmd: alias gs='git status' gd='git diff' ll='ls -l'; unalias -m '{{pattern}}'; alias ll; alias gs || echo "gs removed"
+    verify:
+      mode: exec
+      bind:
+        pattern: g*
+      stdout_regex: "\\All='ls -l'\\ngs removed\\n"
+  - id: unalias-suffix
+    desc: Remove a suffix alias (zsh)
+    cmd: alias -s {{extension}}=less; unalias -s {{extension}}; alias -s | wc -l
+    verify:
+      mode: exec
+      bind:
+        extension: txt
+      stdout_regex: '\A[ \t]*0\n'
+related:
+  - alias
+  - type

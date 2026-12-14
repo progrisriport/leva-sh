@@ -1,0 +1,85 @@
+schema: 1
+kind: command
+name: alias
+summary: Give a short name to a longer command, so you type less for the things you run often.
+explain: >-
+  An alias is a nickname the shell swaps for its text before running a command line. alias
+  name='text' defines one, alias name shows one and alias alone lists them all. Aliases live
+  only in the shell that defined them, so put the ones you want to keep in ~/.zshrc. zsh adds
+  global aliases, which work anywhere on the line, and suffix aliases, which open a file by
+  its extension.
+intents:
+  - create a shortcut for a command
+  - make a command alias
+  - list all aliases
+  - show what an alias does
+  - make an alias permanent
+  - open files by extension with a program
+tags:
+  - shell
+  - aliases
+notes:
+  - kind: zsh-bash
+    text: >-
+      The -g (global), -s (suffix), -m (pattern) and -L (startup format) options are zsh only;
+      the bash alias of macOS knows just -p. bash also ignores aliases in scripts unless the
+      expand_aliases option is turned on with shopt.
+examples:
+  - id: alias-define
+    desc: Define an alias and show it
+    cmd: alias {{name}}='{{command}}' && alias {{name}}
+    verify:
+      mode: exec
+      bind:
+        name: ll
+        command: ls -l
+      stdout_regex: "^ll='ls -l'\\n"
+  - id: alias-list
+    desc: List every alias of the current shell
+    cmd: alias {{name}}='{{command}}' && alias
+    verify:
+      mode: exec
+      bind:
+        name: gs
+        command: git status
+      stdout_contains:
+        - gs='git status'
+  - id: alias-missing
+    desc: Check whether a name is an alias (exit status 1 if not)
+    cmd: alias {{name}} || echo "no alias called {{name}}"
+    verify:
+      mode: exec
+      bind:
+        name: nothing_here
+      stdout_regex: '^no alias called nothing_here\n'
+  - id: alias-global
+    desc: Define a global alias that is replaced anywhere on the line (zsh)
+    cmd: alias -g {{name}}='{{text}}' && alias -g
+    verify:
+      mode: exec
+      bind:
+        name: G
+        text: '| grep -i'
+      stdout_regex: "^G='\\| grep -i'\\n"
+  - id: alias-suffix
+    desc: Open files with a given extension by typing only their name (zsh)
+    cmd: alias -s {{extension}}={{program}} && alias -s
+    verify:
+      mode: exec
+      bind:
+        extension: txt
+        program: less
+      stdout_regex: '^txt=less\n'
+  - id: alias-startup-form
+    desc: Print aliases in a form you can paste into ~/.zshrc (zsh)
+    cmd: alias {{name}}='{{command}}' && alias -L
+    verify:
+      mode: exec
+      bind:
+        name: ll
+        command: ls -l
+      stdout_regex: "^alias ll='ls -l'\\n"
+related:
+  - unalias
+  - type
+  - source

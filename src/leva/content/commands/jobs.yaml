@@ -1,0 +1,67 @@
+schema: 1
+kind: command
+name: jobs
+summary: List the jobs this shell started in the background or stopped with Ctrl-Z.
+explain: >-
+  Every command started with & or stopped with Ctrl-Z becomes a job with a number. jobs
+  lists them with their state, running or suspended, and marks the current one with + and the
+  previous one with -. Those numbers are what fg, bg, wait and kill take as %1, %2. Each
+  shell has its own job list, so another terminal will not show them.
+intents:
+  - list background jobs
+  - see stopped programs
+  - show process ids of jobs
+  - which jobs are running
+  - find the number of a job
+tags:
+  - shell
+  - jobs
+  - processes
+notes:
+  - kind: zsh-bash
+    text: >-
+      jobs -l (process ids), -p (process groups), -r (running) and -s (stopped) are in both
+      shells. -d, which adds the folder where the job started, is zsh only.
+examples:
+  - id: jobs-list
+    desc: List the jobs of this shell
+    cmd: sleep {{seconds}} & jobs
+    verify:
+      mode: exec
+      bind:
+        seconds: '1'
+      stdout_regex: '^\[1\] +\+ running +sleep 1\n'
+  - id: jobs-pids
+    desc: Show the process id of each job
+    cmd: sleep {{seconds}} & jobs -l
+    verify:
+      mode: exec
+      bind:
+        seconds: '1'
+      stdout_regex: '^\[1\] +\+ [0-9]+ running +sleep 1\n'
+  - id: jobs-running
+    desc: List only the jobs that are running
+    cmd: sleep {{seconds}} & jobs -r
+    verify:
+      mode: exec
+      bind:
+        seconds: '1'
+      stdout_regex: '^\[1\] +\+ running +sleep 1\n'
+  - id: jobs-stopped
+    desc: List only the jobs stopped with Ctrl-Z
+    cmd: jobs -s
+    verify:
+      mode: static
+  - id: jobs-folder
+    desc: Show the folder each job was started from (zsh)
+    cmd: sleep {{seconds}} & jobs -d
+    verify:
+      mode: exec
+      bind:
+        seconds: '1'
+      stdout_regex: '\(pwd : '
+related:
+  - fg
+  - bg
+  - wait
+  - ps

@@ -1,0 +1,48 @@
+schema: 1
+kind: command
+name: fg
+summary: Bring a stopped or background job back to the front of the terminal.
+explain: >-
+  When you press Ctrl-Z, the running program is stopped and you get the prompt back. fg
+  resumes it in the foreground, where it gets your keyboard again. With no argument it takes
+  the current job, marked + by jobs; %2 picks job number 2 and %vim the job whose command
+  starts with vim. Job control works only in an interactive terminal, not inside a script.
+intents:
+  - resume a stopped program
+  - bring a background job to the foreground
+  - go back to the program i suspended with ctrl-z
+  - switch to another job
+tags:
+  - shell
+  - jobs
+  - processes
+notes:
+  - kind: zsh-bash
+    text: >-
+      Both shells accept job specs such as %1, %+ for the current job and %- for the previous
+      one. In zsh typing the job spec alone, as in %1, works like fg %1.
+examples:
+  - id: fg-current
+    desc: Resume the most recent job in the foreground
+    cmd: fg
+    verify:
+      mode: static
+  - id: fg-number
+    desc: Resume a job by its number from jobs
+    cmd: fg %{{job_number}}
+    verify:
+      mode: static
+  - id: fg-name
+    desc: Resume the job whose command starts with a word
+    cmd: fg %{{command}}
+    verify:
+      mode: static
+  - id: fg-previous
+    desc: Resume the job before the current one
+    cmd: fg %-
+    verify:
+      mode: static
+related:
+  - bg
+  - jobs
+  - wait

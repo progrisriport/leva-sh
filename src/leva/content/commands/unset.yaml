@@ -1,0 +1,72 @@
+schema: 1
+kind: command
+name: unset
+summary: Delete a shell variable or function, so the name is free again.
+explain: >-
+  unset removes a variable from the shell, which also takes it out of the environment of
+  programs started later if it was exported. This is different from setting it to an empty
+  string: an unset variable does not exist at all. With -f it removes a function instead.
+  zsh can also remove every variable whose name matches a pattern, or one key of an
+  associative array.
+intents:
+  - delete a variable
+  - remove an environment variable
+  - remove a function
+  - clear a variable
+  - remove a key from an associative array
+tags:
+  - shell
+  - variables
+notes:
+  - kind: zsh-bash
+    text: >-
+      unset -m 'pattern' removes every variable whose name matches and is zsh only; bash on
+      macOS accepts -f and -v. Quote a subscript such as 'ages[bob]', or the shell may treat
+      the brackets as a file name pattern.
+examples:
+  - id: unset-variable
+    desc: Delete a variable
+    cmd: '{{name}}=hello; unset {{name}}; typeset -p {{name}} 2>/dev/null || echo gone'
+    verify:
+      mode: exec
+      bind:
+        name: GREETING
+      stdout_regex: '\Agone\n'
+  - id: unset-env
+    desc: Remove an exported variable from the environment
+    cmd: export {{name}}=hello; unset {{name}}; printenv {{name}} || echo gone
+    verify:
+      mode: exec
+      bind:
+        name: GREETING
+      stdout_regex: '\Agone\n'
+  - id: unset-function
+    desc: Delete a function
+    cmd: '{{function}}() { echo hi }; unset -f {{function}}; whence -w {{function}}'
+    verify:
+      mode: exec
+      bind:
+        function: greet
+      expect_exit: 1
+      stdout_regex: '\Agreet: none\n'
+  - id: unset-pattern
+    desc: Delete every variable whose name matches a pattern (zsh)
+    cmd: tmp_a=1 tmp_b=2 keep=3; unset -m '{{pattern}}'; echo "[$tmp_a][$tmp_b][$keep]"
+    verify:
+      mode: exec
+      bind:
+        pattern: tmp_*
+      stdout_regex: '\A\[\]\[\]\[3\]\n'
+  - id: unset-key
+    desc: Remove one key from an associative array
+    cmd: typeset -A ages; ages=(ann 30 bob 40); unset 'ages[{{key}}]'; echo ${(k)ages}
+    verify:
+      mode: exec
+      bind:
+        key: bob
+      stdout_regex: '\Aann\n'
+related:
+  - set
+  - export
+  - typeset
+  - unalias

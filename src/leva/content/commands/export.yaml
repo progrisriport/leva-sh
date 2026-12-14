@@ -1,0 +1,87 @@
+schema: 1
+kind: command
+name: export
+summary: Make a shell variable visible to the programs you start from this shell.
+explain: >-
+  A plain variable stays inside the shell. export marks it for the environment, so every
+  program started afterwards gets a copy. You can export and assign in one step, as in export
+  EDITOR=nano. The copy flows one way: a program cannot change the variables of the shell
+  that started it. Put exports you want in every terminal, such as PATH changes, in
+  ~/.zshrc.
+intents:
+  - set an environment variable
+  - add a folder to PATH
+  - make a variable available to programs
+  - export a variable
+  - set a variable for one command only
+  - stop exporting a variable
+tags:
+  - shell
+  - environment
+  - variables
+notes:
+  - kind: zsh-bash
+    text: >-
+      In zsh export is the same as typeset -gx; to keep the variable but stop exporting it use
+      typeset +x name. bash uses export -n name for that, and export -f to export a function,
+      which zsh cannot do.
+examples:
+  - id: export-set
+    desc: Set and export a variable in one step
+    cmd: export {{name}}={{value}} && printenv {{name}}
+    verify:
+      mode: exec
+      bind:
+        name: GREETING
+        value: hello
+      stdout_regex: '\Ahello\n'
+  - id: export-existing
+    desc: Export a variable that is already set
+    cmd: '{{name}}={{value}}; export {{name}}; printenv {{name}}'
+    verify:
+      mode: exec
+      bind:
+        name: GREETING
+        value: hello
+      stdout_regex: '\Ahello\n'
+  - id: export-plain-not-seen
+    desc: See that a variable without export does not reach programs
+    cmd: '{{name}}={{value}}; printenv {{name}} || echo "not exported"'
+    verify:
+      mode: exec
+      bind:
+        name: GREETING
+        value: hello
+      stdout_regex: '\Anot exported\n'
+  - id: export-path
+    desc: Add a folder to the end of PATH
+    cmd: export PATH="$PATH:$HOME/{{directory}}" && echo "$PATH"
+    verify:
+      mode: exec
+      bind:
+        directory: bin
+      stdout_regex: ':[^:\n]*/home/bin\n'
+  - id: export-one-command
+    desc: Give a variable to one command only, without exporting it
+    cmd: '{{name}}={{value}} printenv {{name}}'
+    verify:
+      mode: exec
+      bind:
+        name: LANG
+        value: C
+      stdout_regex: '\AC\n'
+  - id: export-undo
+    desc: Keep the variable but stop exporting it (zsh)
+    cmd: export {{name}}={{value}}; typeset +x {{name}}; printenv {{name}} || echo "not exported"
+    verify:
+      mode: exec
+      bind:
+        name: GREETING
+        value: hello
+      stdout_regex: '\Anot exported\n'
+related:
+  - env
+  - printenv
+  - typeset
+  - unset
+  - source

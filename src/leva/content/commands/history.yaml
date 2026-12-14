@@ -1,0 +1,73 @@
+schema: 1
+kind: command
+name: history
+summary: List the commands you typed before, with their numbers, to find or repeat one.
+explain: >-
+  The shell remembers the commands you type and saves them in a file when it exits, so they
+  are there in the next terminal. history lists them with a number in front; !42 runs number
+  42 again and !! the last command. In zsh history is the same as fc -l and shows only the
+  last 16 by default: history 1 shows the whole list from the first entry. Ctrl-R searches
+  the list as you type.
+intents:
+  - show command history
+  - find a command i ran before
+  - repeat a previous command
+  - show the whole history
+  - show history with dates
+  - search history for a word
+tags:
+  - shell
+  - history
+notes:
+  - kind: zsh-bash
+    text: >-
+      bash lists the whole history by default and history 20 shows the last 20; zsh lists
+      the last 16 and reads a number as the first entry to show, so use history -20 for the
+      last 20. bash clears the list with -c and deletes one entry with -d; zsh has neither.
+  - kind: safety
+    text: >-
+      Everything you type, including passwords given on the command line, ends up in the
+      history file. Start a command with a space and set the HIST_IGNORE_SPACE option to keep
+      it out.
+examples:
+  - id: history-list
+    desc: List recent commands with their numbers
+    cmd: print -s '{{command}}'; history
+    verify:
+      mode: exec
+      bind:
+        command: ls -la
+      stdout_regex: '^ *[0-9]+ +ls -la\n'
+  - id: history-all
+    desc: List the whole history from the first entry (zsh)
+    cmd: print -s '{{first}}'; print -s '{{second}}'; history 1
+    verify:
+      mode: exec
+      bind:
+        first: cd projects
+        second: git status
+      stdout_regex: '^ *1 +cd projects\n *2 +git status\n'
+  - id: history-last
+    desc: List only the last 20 commands (zsh)
+    cmd: history -20
+    verify:
+      mode: static
+  - id: history-search
+    desc: Find past commands that contain a word
+    cmd: print -s 'git status'; print -s 'ls -la'; history 1 | grep {{word}}
+    verify:
+      mode: exec
+      bind:
+        word: git
+      stdout_regex: '\A *[0-9]+ +git status\n\Z'
+  - id: history-dates
+    desc: List commands with the date and time they ran (zsh)
+    cmd: print -s '{{command}}'; history -i
+    verify:
+      mode: exec
+      bind:
+        command: ls -la
+      stdout_regex: '^ *[0-9]+ +[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2} +ls -la\n'
+related:
+  - fc
+  - grep

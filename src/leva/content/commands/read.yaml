@@ -1,0 +1,96 @@
+schema: 1
+kind: command
+name: read
+summary: Read one line of input into variables, from the keyboard, a file or a pipe.
+explain: >-
+  read takes one line from its input and stores it in variables: the first word in the
+  first name, the second in the next, and whatever is left in the last one. The characters in
+  IFS decide where words split, so IFS=, read a b c splits on commas. Use -r so backslashes
+  stay as they are. A while read loop processes a file one line at a time, and in a script
+  read can ask the user a question.
+intents:
+  - read a file line by line
+  - ask the user for input
+  - split a line into variables
+  - read input into an array
+  - ask a yes or no question
+  - read with a timeout
+  - split a line on commas
+tags:
+  - shell
+  - scripts
+  - input
+notes:
+  - kind: zsh-bash
+    text: >-
+      The options differ: zsh reads into an array with -A, bash with -a. A prompt is written
+      in zsh as read 'name?Your name: ', in bash as read -p 'Your name: ' name; in zsh -p
+      reads from a coprocess instead. zsh -k reads a number of characters, which bash on
+      macOS does with -n.
+  - kind: zsh-bash
+    text: >-
+      In zsh, echo text | read var keeps the value, because the last command of a pipeline
+      runs in the current shell. bash runs every part of a pipeline in a subshell, so there
+      var is empty afterwards. In bash, feed read with a here-string (<<<) or a redirection instead.
+examples:
+  - id: read-words
+    desc: Split a line into a first word and the rest
+    cmd: print -r -- '{{text}}' | read -r first rest; echo "$first|$rest"
+    verify:
+      mode: exec
+      bind:
+        text: one two three
+      stdout_regex: '\Aone\|two three\n'
+  - id: read-separator
+    desc: Split a line on another character, such as a comma
+    cmd: print -r -- '{{line}}' | IFS=, read -r name city year; echo "$city"
+    verify:
+      mode: exec
+      bind:
+        line: Ada,London,1815
+      stdout_regex: '\ALondon\n'
+  - id: read-lines
+    desc: Process a file one line at a time
+    cmd: 'while read -r line; do echo "item: $line"; done < {{file}}'
+    verify:
+      mode: exec
+      setup: printf 'apple\nbanana\n' > list.txt
+      bind:
+        file: list.txt
+      stdout_regex: '\Aitem: apple\nitem: banana\n'
+  - id: read-array
+    desc: Read all words of a line into an array (zsh)
+    cmd: print -r -- '{{text}}' | read -rA words; echo "${#words} words, last is $words[-1]"
+    verify:
+      mode: exec
+      bind:
+        text: red green blue
+      stdout_regex: '\A3 words, last is blue\n'
+  - id: read-pipe
+    desc: Read the output of a command into a variable (zsh)
+    cmd: echo {{text}} | read -r answer; echo "got $answer"
+    verify:
+      mode: exec
+      bind:
+        text: forty-two
+      stdout_regex: '\Agot forty-two\n'
+  - id: read-prompt
+    desc: Ask the user a question (zsh prompt syntax)
+    cmd: read '{{name}}?{{question}} '
+    verify:
+      mode: static
+  - id: read-yes-no
+    desc: Ask a yes or no question, one key press (zsh)
+    cmd: read -q '{{name}}?Continue? [y/n] '
+    verify:
+      mode: static
+  - id: read-timeout
+    desc: Give up when nothing is typed within some seconds
+    cmd: read -t {{seconds}} {{name}}
+    verify:
+      mode: static
+related:
+  - echo
+  - printf
+  - set
+  - xargs

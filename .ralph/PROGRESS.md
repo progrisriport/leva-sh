@@ -603,3 +603,12 @@
 - `swift`/`swiftc` are static: the compiler writes its module cache outside the sandbox. `swiftc` and `xcodebuild` have no man page here, so any flag fails the static check: their examples use none and the options are in `explain`. Xcode is not installed on this Mac.
 - Cumulative stats: 971 examples, exec 608 (62.6%), static 363 (37.4%), skip 0.
 - Gate run once together with T-10.12 (same results).
+
+## 2026-12-14T22:10:00+01:00 T-10.14 Batch 17 (builtins): alias, unalias, export, source, set, unset, read, trap, fg, bg, wait, history, jobs — DONE
+- Interactive session, no Ralph. Thirteen curated files, 70 examples (57 exec, 13 static, 0 skip), all pass `make verify`. Every file attaches to the zsh builtin entry (checked in `entry`, `curated=1`).
+- `fg` and `bg` are static only: job control needs an interactive shell. `jobs` and `wait` run: `sleep 1 &` works under `zsh -f -c`.
+- zsh writes here-strings (`<<<`) to a temp file under `TMPPREFIX` (`/tmp/zsh`), which the sandbox forbids: the `read` examples use a pipe instead, which keeps the variable in zsh (a `zsh-bash` note says bash loses it).
+- `history` runs after `print -s` adds entries; `history -20` is static (no events in a fresh shell). Static flags of `history` are checked against its own text ("Same as fc -l"), so flagged forms are exec or use `fc`.
+- `zsh -f` has default aliases (`run-help`, `which-command`): exec checks on `alias` output must not expect an empty list.
+- Cumulative stats: 1041 examples, exec 665 (63.9%), static 376 (36.1%), skip 0.
+- Gate run once together with T-10.15: live attach tests 11 passed, `tests/integration/test_content_real.py` 3 passed, make check green.

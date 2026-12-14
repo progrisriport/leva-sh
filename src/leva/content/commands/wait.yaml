@@ -1,0 +1,64 @@
+schema: 1
+kind: command
+name: wait
+summary: Pause until background jobs finish, and get the exit status of one of them.
+explain: >-
+  Commands started with & run in parallel with the shell. wait blocks until they are done:
+  with no argument it waits for all of them, with a process id from $! or a job spec such
+  as %1 it waits for that one and returns its exit status. A script can start several slow
+  tasks at once and wait for all of them before going on.
+intents:
+  - wait for background jobs to finish
+  - run commands in parallel and wait
+  - get the exit status of a background job
+  - wait for a process id
+tags:
+  - shell
+  - jobs
+  - scripts
+notes:
+  - kind: zsh-bash
+    text: >-
+      Both shells return 127 for an unknown process or job; zsh also prints a warning unless
+      the POSIX_BUILTINS option is set. zsh can still report the status of a recent
+      background process that has already ended, when you give the id saved from $!.
+examples:
+  - id: wait-all
+    desc: Start two tasks in the background and wait for both
+    cmd: sleep 1 & sleep 1 & wait; echo "all done"
+    verify:
+      mode: exec
+      stdout_regex: '\Aall done\n'
+  - id: wait-parallel
+    desc: Run a loop in parallel and continue when every part is done
+    cmd: 'for f in a b c; do (sleep 1; echo "$f") & done; wait; echo finished'
+    verify:
+      mode: exec
+      stdout_regex: '\A([abc]\n){3}finished\n\Z'
+  - id: wait-status
+    desc: Get the exit status of a background command
+    cmd: (exit {{code}}) & wait $!; echo "status $?"
+    verify:
+      mode: exec
+      bind:
+        code: '3'
+      stdout_regex: '\Astatus 3\n'
+  - id: wait-pid
+    desc: Wait for one process by the id saved from $!
+    cmd: sleep 1 & pid=$!; wait $pid; echo "process $pid ended"
+    verify:
+      mode: exec
+      stdout_regex: '\Aprocess [0-9]+ ended\n'
+  - id: wait-job
+    desc: Wait for a job by its number
+    cmd: sleep 1 & wait %{{job_number}}; echo done
+    verify:
+      mode: exec
+      bind:
+        job_number: '1'
+      stdout_regex: '\Adone\n'
+related:
+  - jobs
+  - bg
+  - sleep
+  - trap

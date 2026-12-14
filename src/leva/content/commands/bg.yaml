@@ -1,0 +1,45 @@
+schema: 1
+kind: command
+name: bg
+summary: Let a stopped job keep running in the background while you use the prompt.
+explain: >-
+  A program stopped with Ctrl-Z does nothing until you resume it. bg resumes it in the
+  background, so it keeps working while you type other commands; its output still appears in
+  the terminal. To start a program in the background from the beginning, end the command with
+  &. Like fg, bg needs an interactive terminal with job control.
+intents:
+  - continue a stopped job in the background
+  - run a suspended program in the background
+  - keep a job running while i use the terminal
+  - resume a job without bringing it to the front
+tags:
+  - shell
+  - jobs
+  - processes
+notes:
+  - kind: zsh-bash
+    text: >-
+      When you close the terminal, zsh sends a hang-up signal to background jobs and they
+      usually stop. Start them with nohup, or remove them from the job table with disown,
+      if they must survive.
+examples:
+  - id: bg-current
+    desc: Resume the job you just stopped with Ctrl-Z, in the background
+    cmd: bg
+    verify:
+      mode: static
+  - id: bg-number
+    desc: Resume a given job in the background
+    cmd: bg %{{job_number}}
+    verify:
+      mode: static
+  - id: bg-several
+    desc: Resume several stopped jobs at once
+    cmd: bg %{{job1}} %{{job2}}
+    verify:
+      mode: static
+related:
+  - fg
+  - jobs
+  - nohup
+  - wait

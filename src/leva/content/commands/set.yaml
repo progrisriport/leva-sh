@@ -1,0 +1,102 @@
+schema: 1
+kind: command
+name: set
+summary: Turn shell options on or off, such as stop-on-error or tracing, or set $1, $2 and the rest.
+explain: >-
+  set has two jobs. With options it changes how the shell behaves: set -e stops a script at
+  the first failing command, set -u makes an unset variable an error and set -x prints each
+  command before running it, which is the quickest way to debug a script. A plus sign turns an
+  option off again, as in set +x. With plain words, set -- a b c replaces the positional
+  parameters $1, $2 and $3.
+intents:
+  - stop a script on the first error
+  - debug a script by printing each command
+  - fail on undefined variables
+  - set positional parameters
+  - list shell options
+  - make a pipeline fail if any part fails
+  - create an array (zsh)
+tags:
+  - shell
+  - scripts
+  - options
+notes:
+  - kind: zsh-bash
+    text: >-
+      set -A name values creates an array and set -s sorts the arguments: both are zsh only.
+      bash on macOS creates arrays with name=(values) and has no sort option. Long option
+      names after -o, such as errexit or pipefail, work in both shells.
+  - kind: safety
+    text: >-
+      set -e does not stop on every failure: a command tested by if, while, && or || may fail
+      without ending the script. Check important steps yourself.
+examples:
+  - id: set-positional
+    desc: Replace the positional parameters $1, $2, $3
+    cmd: set -- {{a}} {{b}} {{c}} && echo "$# arguments, second is $2"
+    verify:
+      mode: exec
+      bind:
+        a: red
+        b: green
+        c: blue
+      stdout_regex: '\A3 arguments, second is green\n'
+  - id: set-errexit
+    desc: Stop at the first command that fails
+    cmd: (set -e; false; echo "not reached"); echo "status $?"
+    verify:
+      mode: exec
+      stdout_regex: '\Astatus 1\n'
+  - id: set-trace
+    desc: Print each command before it runs, to debug a script
+    cmd: '{ set -x; echo {{text}}; } 2>&1'
+    verify:
+      mode: exec
+      bind:
+        text: hello
+      stdout_regex: '^\+.*> echo hello\nhello\n'
+  - id: set-nounset
+    desc: Make the use of an unset variable an error
+    cmd: (set -u; echo "$no_such_variable"); echo "status $?"
+    verify:
+      mode: exec
+      stdout_regex: '\Astatus 1\n'
+  - id: set-pipefail
+    desc: Make a pipeline fail when any part of it fails
+    cmd: set -o pipefail; false | true; echo "status $?"
+    verify:
+      mode: exec
+      stdout_regex: '\Astatus 1\n'
+  - id: set-show-option
+    desc: Show whether an option is on or off
+    cmd: set -o | grep '^{{option}} '
+    verify:
+      mode: exec
+      bind:
+        option: errexit
+      stdout_regex: '^errexit +off\n'
+  - id: set-array
+    desc: Create an array from a list of words (zsh)
+    cmd: set -A fruits {{a}} {{b}} {{c}}; echo "${#fruits} items, first is $fruits[1]"
+    verify:
+      mode: exec
+      bind:
+        a: apple
+        b: pear
+        c: plum
+      stdout_regex: '\A3 items, first is apple\n'
+  - id: set-sorted
+    desc: Set the positional parameters in sorted order (zsh)
+    cmd: set -s -- {{a}} {{b}} {{c}}; echo "$@"
+    verify:
+      mode: exec
+      bind:
+        a: pear
+        b: apple
+        c: plum
+      stdout_regex: '\Aapple pear plum\n'
+related:
+  - setopt
+  - unset
+  - typeset
+  - trap

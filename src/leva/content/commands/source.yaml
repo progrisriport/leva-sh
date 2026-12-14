@@ -1,0 +1,79 @@
+schema: 1
+kind: command
+name: source
+summary: Run the commands of a file inside the current shell, so its variables and functions stay.
+explain: >-
+  Running a script normally starts a new shell, and everything it sets disappears when it
+  ends. source reads the file and runs it in the shell you are typing in, so variables,
+  functions, aliases and folder changes stay. The usual use is source ~/.zshrc after editing
+  it, to apply the changes without opening a new terminal. A single dot, as in . file, does
+  the same thing.
+intents:
+  - reload zshrc
+  - apply changes to shell config
+  - load variables from a file
+  - run a script in the current shell
+  - load functions from a file
+tags:
+  - shell
+  - scripts
+notes:
+  - kind: zsh-bash
+    text: >-
+      zsh source always looks in the current folder first and only then in $path. bash looks
+      a name without a slash up in PATH first and tries the current folder only when nothing
+      is found there. Write ./file to be sure which one you get.
+  - kind: macos
+    text: >-
+      The bash that ships with macOS is version 3.2; zsh is the login shell of new accounts,
+      so source ~/.zshrc, not ~/.bashrc, is the file to reload.
+examples:
+  - id: source-file
+    desc: Load the variables of a file into the current shell
+    cmd: source {{file}} && echo "$GREETING"
+    verify:
+      mode: exec
+      setup: print 'GREETING=hello' > vars.sh
+      bind:
+        file: vars.sh
+      stdout_regex: '\Ahello\n'
+  - id: source-dot
+    desc: Do the same with the short dot form
+    cmd: . ./{{file}} && echo "$GREETING"
+    verify:
+      mode: exec
+      setup: print 'GREETING=hello' > vars.sh
+      bind:
+        file: vars.sh
+      stdout_regex: '\Ahello\n'
+  - id: source-function
+    desc: Load a function from a file and call it
+    cmd: source {{file}} && greet {{name}}
+    verify:
+      mode: exec
+      setup: print 'greet() { echo "hi $1" }' > funcs.sh
+      bind:
+        file: funcs.sh
+        name: Ada
+      stdout_regex: '\Ahi Ada\n'
+  - id: source-args
+    desc: Pass arguments that the file reads as $1, $2
+    cmd: source {{file}} {{arg1}} {{arg2}}
+    verify:
+      mode: exec
+      setup: print 'echo "got $1 and $2"' > args.sh
+      bind:
+        file: args.sh
+        arg1: red
+        arg2: blue
+      stdout_regex: '\Agot red and blue\n'
+  - id: source-zshrc
+    desc: Reload your zsh settings after editing them
+    cmd: source ~/.zshrc
+    verify:
+      mode: static
+related:
+  - export
+  - alias
+  - exec
+  - eval

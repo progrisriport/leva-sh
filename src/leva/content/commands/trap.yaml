@@ -1,0 +1,74 @@
+schema: 1
+kind: command
+name: trap
+summary: Run commands when the shell exits, a command fails or a signal such as Ctrl-C arrives.
+explain: >-
+  trap 'commands' EXIT runs the commands when the shell or script ends, however it ends, so it
+  is the place to delete temporary files. Other names catch signals, such as INT for Ctrl-C,
+  or ERR for any command that fails. An empty string ignores a signal, a dash restores the
+  default, and trap on its own lists what is set.
+intents:
+  - run cleanup when a script exits
+  - delete temp files on exit
+  - catch ctrl-c in a script
+  - ignore ctrl-c
+  - run a command when something fails
+  - list the traps that are set
+tags:
+  - shell
+  - scripts
+  - signals
+notes:
+  - kind: zsh-bash
+    text: >-
+      In zsh an EXIT trap set inside a function runs when that function returns; in bash it
+      runs when the whole shell exits. ERR is zsh's name for ZERR. bash on macOS adds trap -l
+      to list signal names and trap -p to print traps; zsh has no options and lists traps when
+      called without arguments.
+examples:
+  - id: trap-exit
+    desc: Run a command when the script ends
+    cmd: trap 'echo {{message}}' EXIT; echo working
+    verify:
+      mode: exec
+      bind:
+        message: goodbye
+      stdout_regex: '\Aworking\ngoodbye\n'
+  - id: trap-cleanup
+    desc: Delete a temporary file when the script ends, even after an error
+    cmd: trap 'rm -f {{file}}' EXIT; echo data > {{file}}; cat {{file}}
+    danger: deletes the named file without asking when the shell exits
+    verify:
+      mode: exec
+      bind:
+        file: work.tmp
+      stdout_regex: '\Adata\n'
+  - id: trap-error
+    desc: Report every command that fails
+    cmd: trap 'echo "failed with status $?"' ERR; false; echo after
+    verify:
+      mode: exec
+      stdout_regex: '\Afailed with status 1\nafter\n'
+  - id: trap-function
+    desc: Run a command when a function returns (zsh)
+    cmd: 'f() { trap "echo leaving f" EXIT; echo in f }; f; echo after'
+    verify:
+      mode: exec
+      stdout_regex: '\Ain f\nleaving f\nafter\n'
+  - id: trap-ignore
+    desc: Ignore Ctrl-C and list the traps
+    cmd: trap '' INT; trap
+    verify:
+      mode: exec
+      stdout_regex: "^trap -- '' INT\\n"
+  - id: trap-reset
+    desc: Remove a trap again
+    cmd: trap 'echo goodbye' EXIT; trap - EXIT; echo done
+    verify:
+      mode: exec
+      stdout_regex: '\Adone\n\Z'
+related:
+  - set
+  - wait
+  - exit
+  - mktemp
