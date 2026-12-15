@@ -629,3 +629,8 @@
 - Reviewer fixes: replaced `sudo -D dir cmd` (needs `CWD=*` in sudoers, not the macOS default, so it fails) with `sudo ls /var/root`; reworded notes in su, passwd (Linux -l/-u mean lock/unlock), last, stty, id to match the pages.
 - Cumulative stats: 1182 examples, exec 751 (63.5%), static 431 (36.5%), skip 0. Exec share is falling: T-10.17 (dd, od, seq, bc, ...) should be mostly exec.
 - Gates: live attach tests 11 passed, `tests/integration/test_content_real.py` 3 passed, make check green (2485 passed, overall 99.4%).
+
+## 2026-12-15T14:49:03+01:00 repair: zip intent for "compress a folder" — DONE
+- Interactive session, no Ralph. `zip.yaml` gains the intent `compress a folder`; the query now gives `tar` first and `zip` second (D-029), before it `zip` was not in the top 8. No code change. This unblocks T-10.18.
+- Below them the query still lists cards that only share the word "folder" (`popd`, `pushd`, `cd`, `export`): T-10.18 may tune `Weights` or intents, never the queries.
+- First run on macOS 27.3: make verify CMD=zip 7 passed, make live 1213 passed, make check green (2485 passed).

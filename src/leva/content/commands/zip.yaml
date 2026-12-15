@@ -12,6 +12,7 @@ explain: >-
 intents:
   - create a zip file
   - zip a folder
+  - compress a folder
   - compress files into a zip
   - add a file to an existing zip
   - make a zip without some files
