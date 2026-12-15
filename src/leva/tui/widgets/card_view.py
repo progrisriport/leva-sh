@@ -20,7 +20,7 @@ from leva.library import Card
 from leva.model import Example, Note
 from leva.tui.messages import CopyRequested
 from leva.tui.theme import STYLE_SECONDARY
-from leva.tui.widgets.example_list import ExampleList
+from leva.tui.widgets.example_list import ExampleList, OverviewExampleList
 from leva.tui.widgets.manual_view import NO_MANUAL, ManualView
 from leva.tui.widgets.related_list import RelatedList
 from leva.tui.widgets.subcommand_list import SubcommandList
@@ -166,6 +166,10 @@ class CardView(Vertical):
         Binding("l,right", "next_tab", "Next tab", show=False),
         Binding("m", "show_tab('manual')", "manual"),
         Binding("c", "copy_example", "copy"),
+        Binding("pageup", "scroll_overview('page_up')", "Page up", show=False),
+        Binding("pagedown", "scroll_overview('page_down')", "Page down", show=False),
+        Binding("home,g", "scroll_overview('home')", "Top", show=False),
+        Binding("end,G", "scroll_overview('end')", "Bottom", show=False),
     ]
 
     def __init__(
@@ -210,7 +214,7 @@ class CardView(Vertical):
     def _compose_overview(self) -> ComposeResult:
         with VerticalScroll(id="overview-body"):
             yield Static(id="explain", markup=False)
-            yield ExampleList(limit=_OVERVIEW_EXAMPLES, id="overview-examples")
+            yield OverviewExampleList(limit=_OVERVIEW_EXAMPLES, id="overview-examples")
             yield Static(id="notes", markup=False)
             yield Static(id="facts", classes=_MUTED, markup=False)
             yield Static(id="related-line", classes=_MUTED, markup=False)
@@ -238,7 +242,7 @@ class CardView(Vertical):
         right after a tab switch already reaches the new tab's content.
         """
         target = self._content_widget()
-        self.screen.set_focus(target if target is not None else self)
+        self.screen.set_focus(target if target is not None else self, scroll_visible=False)
 
     def select_tab(self, tab: str) -> None:
         """Make `tab` the active tab.
@@ -274,6 +278,19 @@ class CardView(Vertical):
 
     def action_copy_example(self) -> None:
         self.post_message(CopyRequested(self.selected_example))
+
+    def action_scroll_overview(self, where: str) -> None:
+        """Scroll the Overview body: `page_up`, `page_down`, `home` or `end`."""
+        if self.active_tab != "overview":
+            return
+        body = self.query_one("#overview-body", VerticalScroll)
+        scroll = {
+            "page_up": body.scroll_page_up,
+            "page_down": body.scroll_page_down,
+            "home": body.scroll_home,
+            "end": body.scroll_end,
+        }[where]
+        scroll(animate=False)
 
     @on(TabbedContent.TabActivated)
     def _tab_activated(self) -> None:

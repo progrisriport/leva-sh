@@ -19,7 +19,12 @@ from leva.tui.widgets.card_view import (
     facts_line,
     is_own_card,
 )
-from leva.tui.widgets.example_list import TLDR_LABEL, ExampleList, example_prompt
+from leva.tui.widgets.example_list import (
+    TLDR_LABEL,
+    ExampleList,
+    OverviewExampleList,
+    example_prompt,
+)
 from leva.tui.widgets.footer import FooterBar, fit_keys, format_keys
 from leva.tui.widgets.header import TAGLINE, HeaderBox
 from leva.tui.widgets.manual_view import NO_MANUAL, ManualView, manual_lines
@@ -54,6 +59,7 @@ __all__ = [
     "FooterBar",
     "HeaderBox",
     "ManualView",
+    "OverviewExampleList",
     "RelatedList",
     "ResultList",
     "StatusLine",

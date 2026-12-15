@@ -47,6 +47,7 @@ KEY_GROUPS: Final[tuple[KeyGroup, ...]] = (
             ("h l  ← →", "previous, next tab"),
             ("m", "manual tab"),
             ("↑↓", "select an example"),
+            ("pgup pgdn  g G", "scroll the overview"),
             ("c  Enter", "copy the selected example"),
             ("Enter", "open the subcommand or related command"),
             ("backspace  alt+←", "back"),

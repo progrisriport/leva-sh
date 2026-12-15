@@ -101,3 +101,44 @@ async def test_a_mac_without_pbcopy_says_so_and_goes_on(paths: LevaPaths, tmp_pa
         await pilot.press("2")
         await pilot.pause()
         assert app.screen.query_one("#examples-list").display is True
+
+
+@pytest.mark.parametrize("size", [(80, 24), (60, 12)])
+async def test_a_card_opens_at_its_first_line(paths: LevaPaths, size: tuple[int, int]) -> None:
+    app = make_app(paths, StartTarget("query", "tar"), FakeClipboard())
+    async with app.run_test(size=size) as pilot:
+        await pilot.pause()
+        overview = app.screen.query_one("#overview-body")
+        assert overview.max_scroll_y > 0, "the card must not fit, or this proves nothing"
+        assert overview.scroll_y == 0
+
+        await pilot.press("2", "1")
+        await pilot.pause()
+        assert overview.scroll_y == 0
+
+
+async def test_the_keyboard_reaches_every_line_of_the_overview(paths: LevaPaths) -> None:
+    clipboard = FakeClipboard()
+    app = make_app(paths, StartTarget("query", "tar"), clipboard)
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        body = app.screen.query_one("#overview-body")
+        examples = app.screen.query_one("#overview-examples")
+
+        await pilot.press("pagedown")
+        await pilot.pause()
+        assert 0 < body.scroll_y <= body.size.height
+        await pilot.press("end")
+        await pilot.pause()
+        assert body.scroll_y == body.max_scroll_y
+        await pilot.press("home")
+        await pilot.pause()
+        assert body.scroll_y == 0
+
+        await pilot.press("down")
+        await pilot.pause()
+        # the second example (lines 3 and 4) is on the screen, and it is what `c` copies
+        second = examples.virtual_region.y + 2
+        assert body.scroll_y <= second < second + 1 < body.scroll_y + body.size.height
+        await pilot.press("c")
+        assert clipboard.history == ("tar -xf archive.tar.gz",)

@@ -666,3 +666,7 @@
 ## 2026-12-15T15:33:22+01:00 T-11.3 Packaging checks — DONE
 - Interactive session, no Ralph. `tests/integration/test_packaging.py` (15 tests) over a copy of the package sources, built offline. No packaging change needed.
 - make check green (2513 passed). Next: install on the user's Mac (requested by the user on 2026-12-15), then T-11.4.
+
+## 2026-12-15T15:42:24+01:00 repair: Overview scrolling — DONE
+- Interactive session, no Ralph. The user asked to install leva on this Mac today: `uv tool install` from the repo with the locked versions; `leva doctor` all ok, first run builds 3433 entries in 8 s. The installed app in an 80x24 terminal showed the two Overview scrolling bugs fixed here (D-080).
+- make check green (2516 passed). Next: T-11.4.

@@ -7,6 +7,8 @@ from typing import Final
 
 from rich.text import Text
 from textual import on
+from textual.containers import VerticalScroll
+from textual.geometry import Region
 from textual.widgets import OptionList
 from textual.widgets.option_list import Option
 
@@ -102,3 +104,48 @@ class ExampleList(OptionList):
         example = self._by_index.get(event.option_index)
         if example is not None:
             self.post_message(CopyRequested(example))
+
+
+class OverviewExampleList(ExampleList):
+    """The example list inside the scrolling Overview body, which it scrolls instead of itself.
+
+    Moving the cursor brings the selected example into view; showing a card does not, so the card
+    opens at its first line. The page keys are left to `CardView`, which scrolls the body.
+    """
+
+    _PAGE_ACTIONS: Final = frozenset({"page_up", "page_down", "first", "last"})
+
+    _follow = False  # whether the body follows the cursor: only after a cursor key
+
+    def show(self, examples: Sequence[Example]) -> None:
+        """Replace the rows without scrolling the body."""
+        self._follow = False
+        super().show(examples)
+
+    def check_action(self, action: str, parameters: tuple[object, ...]) -> bool | None:
+        """Disable the page actions, so that their keys reach `CardView`."""
+        return action not in self._PAGE_ACTIONS and super().check_action(action, parameters)
+
+    def action_cursor_up(self) -> None:
+        self._follow = True
+        super().action_cursor_up()
+
+    def action_cursor_down(self) -> None:
+        self._follow = True
+        super().action_cursor_down()
+
+    def scroll_to_highlight(self, top: bool = False) -> None:
+        """Scroll the Overview body to the selected example once the cursor was moved."""
+        super().scroll_to_highlight(top)
+        body = self.parent
+        index = self.highlighted
+        if not self._follow or index is None or not isinstance(body, VerticalScroll):
+            return
+        # Textual has no public way to ask for the lines of an option; the base method reads these
+        # two as well, and finds no line before the first layout.
+        line = self._index_to_line.get(index)
+        if line is None:
+            return
+        rows = Region(0, line, self.size.width, self._heights[index])
+        region = rows.translate(self.virtual_region.offset)
+        body.scroll_to_region(region, animate=False, top=top)

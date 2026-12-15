@@ -442,3 +442,7 @@ Rules for editing this file:
   - Where the time goes (approximate): imports 135 ms (half is Textual), `manpath` 16, `sw_vers` 6, fingerprint of the man and executable directories 17, content version 4, the rest Python and the first frame.
   - The margin is about 20 ms. Next step if it goes: defer the SYSTEM_CHANGED part (`manpath`, `sw_vers`, directory stats, about 40 ms) to a worker after the first frame, as D-020 allows.
   - `test_startup_perf.py` takes the best of up to three medians, and runs only on Apple Silicon outside CI.
+- **D-080 Scrolling the Overview (2026-12-15).** Reason: the first run of the installed app in an 80x24 terminal. Opening a card gave the focus to the example list, and Textual scrolled the list into view: the explanation was off the screen. The notes below the examples could be reached only with the mouse wheel, against "every mouse action has a keyboard equivalent".
+  - `CardView.focus_content` moves the focus with `scroll_visible=False`: a card opens, and a tab returns, where its body was.
+  - `OverviewExampleList` (Overview only) scrolls the body to the selected example once a cursor key was pressed, so `c` never copies an example that is off the screen.
+  - New keys of the Overview (amends DITS §14): `pgup`/`pgdn` scroll the body by a page, `home`/`g` and `end`/`G` go to its top and bottom. The help lists them.
