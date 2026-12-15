@@ -938,7 +938,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
   - Ctrl-C mid-build; pbcopy absent.
 - Accept: the new tests pass; `make check`.
 
-- [ ] T-11.3 Packaging checks (NFR-15, NFR-14, D-016)
+- [x] T-11.3 Packaging checks (NFR-15, NFR-14, D-016)
 - Files: `tests/integration/test_packaging.py`.
 - Steps: `uv build` into a tmp dir. Assert:
   - wheel ≤15 MB;

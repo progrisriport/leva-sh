@@ -662,3 +662,7 @@
 ## 2026-12-15T15:33:20+01:00 T-11.2 Robustness edge cases — DONE
 - Interactive session, no Ralph. Non-UTF-8 pages, pages over 1 MB, repeated placeholders, long commands and the build lock were already covered (`test_hostile_man_pages_never_abort_the_build`, `test_examples_copy.py`, `test_lock_contention_*`). Added: resize walk, stray clicks, missing pbcopy in the app, SQLite disk full, Ctrl-C and two instances on real processes.
 - No code change needed. make live 1271 passed; make check green (2513 passed). Next: T-11.3.
+
+## 2026-12-15T15:33:22+01:00 T-11.3 Packaging checks — DONE
+- Interactive session, no Ralph. `tests/integration/test_packaging.py` (15 tests) over a copy of the package sources, built offline. No packaging change needed.
+- make check green (2513 passed). Next: install on the user's Mac (requested by the user on 2026-12-15), then T-11.4.
