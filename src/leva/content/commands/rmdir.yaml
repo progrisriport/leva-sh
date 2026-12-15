@@ -35,7 +35,7 @@ examples:
       setup: mkdir old
       bind:
         directory: old
-      stdout_regex: '^$'
+      stdout_regex: '\A\Z'
   - id: rmdir-verbose
     desc: Print each folder as it is removed
     cmd: rmdir -v {{directory}}
@@ -63,7 +63,7 @@ examples:
       bind:
         first: one
         second: two
-      stdout_regex: '^$'
+      stdout_regex: '\A\Z'
   - id: rmdir-not-empty
     desc: See the error you get for a folder that still has files
     cmd: rmdir {{directory}}

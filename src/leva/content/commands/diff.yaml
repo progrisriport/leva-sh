@@ -96,7 +96,7 @@ examples:
         old: old.txt
         new: new.txt
       expect_exit: 1
-      stdout_regex: '^b\s+\|\s+x$'
+      stdout_regex: '^b[ \t]+\|[ \t]+x$'
   - id: diff-folders
     desc: Compare two folders recursively
     cmd: diff -r {{old}} {{new}}

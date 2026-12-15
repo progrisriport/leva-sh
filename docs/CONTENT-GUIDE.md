@@ -71,6 +71,16 @@ For each command:
 YAML counts as a content change, so the next run rebuilds. Probe failures during the build
 print as `warning: ...` lines; they are not errors of your YAML.
 
+## Notes and names
+
+- Note kinds: `macos` is for behaviour described on the macOS page that can surprise a reader, also
+  when other systems share it; `bsd-gnu` names a difference from the GNU tool; `zsh-bash` a
+  difference between the shells or from their builtin; `safety` a way to lose data or be misled.
+- When one program has two names (`less` and `more`), look in the page for what changes under the
+  second name: an option can mean something else.
+- Quote `'true'`, `'false'`, `'yes'` and `'no'` in `name`, `related` and `bind`: YAML reads them
+  as booleans.
+
 ## Choosing a verify mode
 
 | Mode | Use it for | What it checks |
@@ -96,6 +106,13 @@ print as `warning: ...` lines; they are not errors of your YAML.
   `files_exist` (paths relative to HOME). There is no "file is absent" check: print the
   directory and match it with `stdout_regex`.
 - `min_macos: "14"` skips the example on older systems (`needs macOS 14`).
+
+Write checks that can fail:
+
+- `^$` matches the end of any output. For "prints nothing" use `\A\Z`.
+- `\s` also matches a newline. For columns and spacing use `[ \t]+`.
+- `^...$` can match any line. To check the whole output, anchor it with `\A` and `\Z`.
+- Match what the option does, not the text of a `bind` value that the command only repeats.
 
 The exec denylist (D-016) is rejected by validation in `cmd` and `setup`: `sudo su doas
 shutdown reboot halt diskutil hdiutil launchctl defaults pmset networksetup scutil

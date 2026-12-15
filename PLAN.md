@@ -913,7 +913,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
 - Steps: 50 realistic "forgot the command" queries spread across categories; assert ≥90% in the top 3 on `real_index`. If it fails, tune `Weights` or intents, never the queries; record the tuning in DECISIONS.
 - Accept: `make live`; `make check`.
 - [ ] U-5 [USER] Spot-review 10 random curated cards (`LEVA_HOME=... uv run leva <cmd>`) for accuracy. Non-blocking.
-- [ ] T-10.R Phase 10 review
+- [x] T-10.R Phase 10 review
 - Steps:
   - Content audit (`--stats`): ≥150 curated, verified ≥85%, exec ≥60%, skip <15%.
   - Re-verify everything with `make live`.

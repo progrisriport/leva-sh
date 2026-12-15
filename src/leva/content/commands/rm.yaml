@@ -44,7 +44,7 @@ examples:
       setup: touch notes.txt
       bind:
         file: notes.txt
-      stdout_regex: '^$'
+      stdout_regex: '\A\Z'
   - id: rm-verbose
     desc: Delete a file and print its name
     cmd: rm -v {{file}}
@@ -73,7 +73,7 @@ examples:
       mode: exec
       bind:
         file: missing.txt
-      stdout_regex: '^$'
+      stdout_regex: '\A\Z'
   - id: rm-interactive
     desc: Ask before deleting each file
     cmd: rm -i {{file}}
@@ -83,7 +83,7 @@ examples:
       setup: touch notes.txt
       bind:
         file: notes.txt
-      stdout_regex: '^$'
+      stdout_regex: '\A\Z'
   - id: rm-pattern
     desc: Delete every file ending in .tmp
     cmd: rm -v *.tmp
@@ -101,7 +101,7 @@ examples:
       setup: touch ./-notes
       bind:
         file: -notes
-      stdout_regex: '^$'
+      stdout_regex: '\A\Z'
 related:
   - rmdir
   - mv

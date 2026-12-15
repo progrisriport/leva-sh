@@ -649,3 +649,8 @@
 ## 2026-12-15T15:10:57+01:00 repair: plain man pages win over suffixed ones — DONE
 - Interactive session, no Ralph. In a normal shell `passwd` and `cmp` showed the Homebrew OpenSSL pages (`passwd.1ssl`), because Homebrew comes first in `manpath`. `ManPageLocator.locate` now puts plain pages first (D-078). `make` hid the bug by setting `MANPATH`.
 - The new unit test failed before the change. Live suite from the plain shell 1269 passed (2 failed before); make check green (2486 passed).
+
+## 2026-12-15T15:10:57+01:00 T-10.R Phase 10 review — DONE
+- Interactive session, no Ralph. Review note `reviews/phase-10.md`: 198 curated, 1236 examples all verified, exec 65.0%, skip 0, gold set 96%.
+- Fixed: seven `rm`/`rmdir`/`touch` checks that matched any output, one loose `diff` regex; CONTENT-GUIDE gains the batch lessons. Open: F-6 (`local`), F-7 (ranking).
+- Gates: live suite 1269 passed; make check green (2486 passed). Next: T-11.1.

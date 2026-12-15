@@ -67,7 +67,7 @@ examples:
       mode: exec
       bind:
         file: maybe.txt
-      stdout_regex: '^$'
+      stdout_regex: '\A\Z'
   - id: touch-time
     desc: Set the modification time to a specific date
     cmd: touch -t 202401311530 {{file}}
