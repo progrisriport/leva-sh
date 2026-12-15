@@ -20,7 +20,7 @@ search, card, scrolling, quit. The documents were checked against the code by th
   the decisions they change. See D-081 and the amendments of D-040, D-062, D-066 and D-079.
 - **F-5** (low, fixed) README: minimum macOS, the programs Leva runs, and how the gold set was tuned. The package metadata
   said `MIT` only, although the wheel also holds CC BY 4.0 content.
-- **F-6** (low, open) Long summaries wrap in the result list, against D-063. Waits for the user.
+- **F-6** (low, open) Long summaries wrap in the result list, against D-063. Fixed after this review, with the user's go-ahead.
 - **F-7** (low, open) `OverviewExampleList` reads two private attributes of Textual's `OptionList`; `textual` is capped below 9
   and a test covers the behaviour.
 - **F-8** (low, open) The CI workflow has never run on GitHub (U-6).

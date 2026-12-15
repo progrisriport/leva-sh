@@ -42,4 +42,5 @@ placeholders 100 · repo 100 · search 100 · sources 100 · store 99.4 · subcm
 
 - `[USER]` tasks: U-1 (terminals), U-2 (design system), U-3 (decisions), U-4 (command list), U-5 (10 random cards), U-6 (CI triggers).
 - Blocked: T-8.11, by U-2. When it is done, steps 1 to 7 run again.
-- Known defects: result rows that wrap (D-063), `local` without its own card, two gold queries missed (D-077).
+- Fixed after this gate, the same day: result rows that wrapped (D-063).
+- Known defects: `local` without its own card, two gold queries missed (D-077).

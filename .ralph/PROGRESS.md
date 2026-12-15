@@ -686,3 +686,7 @@
 
 ## 2026-12-15T16:09:11+01:00 T-FINAL Full quality gate — DONE
 - Interactive session, no Ralph. All eight steps pass, see `reviews/final.md`. Only T-8.11 (U-2) and the [USER] tasks are open; steps 1-7 run again when T-8.11 is done.
+
+## 2026-12-15T16:34:25+01:00 repair: list rows cut, not wrapped — DONE
+- Interactive session, no Ralph. Asked for by the user. The old test checked the `no_wrap` attribute, which Textual ignores; the new ones read the painted rows. D-063 amended; the README screenshots still show the wrapped rows.
+- make check green (2531 passed).

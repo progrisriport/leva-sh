@@ -27,6 +27,9 @@ OptionList { border: none; background: ansi_default; background-tint: transparen
     &>.option-list--separator { color: #3A3A3A; }
 }
 
+/* One line per row: Textual reads this from the style, not from the `no_wrap` of the Rich text. */
+ResultList, SubcommandList, RelatedList { text-wrap: nowrap; text-overflow: ellipsis; }
+
 Tabs { background: ansi_default; height: 1; }
 Tabs Underline { display: none; }
 Tab { background: ansi_default; color: #7A7A7A; text-style: none;

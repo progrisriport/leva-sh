@@ -11,10 +11,11 @@ from textual.widgets import Input
 
 from leva.cli._wiring import open_library
 from leva.clipboard import Clipboard, FakeClipboard, PbcopyClipboard
+from leva.model import Subcommand
 from leva.paths import LevaPaths
 from leva.tui import LevaApp, StartTarget
 from leva.tui.screens import CardScreen, SearchScreen
-from leva.tui.widgets import CardView, ResultList, StatusLine
+from leva.tui.widgets import CardView, ResultList, StatusLine, SubcommandList
 from tests.support.index_factory import build_fixture_index
 from tests.support.tui import MEDIUM, WIDE, type_text
 
@@ -142,3 +143,31 @@ async def test_the_keyboard_reaches_every_line_of_the_overview(paths: LevaPaths)
         assert body.scroll_y <= second < second + 1 < body.scroll_y + body.size.height
         await pilot.press("c")
         assert clipboard.history == ("tar -xf archive.tar.gz",)
+
+
+@pytest.mark.parametrize("size", [WIDE, (60, 24)])
+async def test_a_result_row_is_cut_not_wrapped(paths: LevaPaths, size: tuple[int, int]) -> None:
+    app = make_app(paths, StartTarget("search", ""), FakeClipboard())
+    async with app.run_test(size=size) as pilot:
+        await type_text(pilot, "file")
+        await pilot.pause()
+        rows = app.screen.query_one("#results", ResultList)
+        expected = sum(1 if result.via is None else 2 for result in rows.results)
+
+        assert rows.virtual_size.height == expected
+        painted = [rows.render_line(y).text for y in range(rows.size.height)]
+        assert any(line.rstrip().endswith("…") for line in painted), "no summary was long enough"
+
+
+async def test_a_subcommand_row_is_cut_not_wrapped(paths: LevaPaths) -> None:
+    app = make_app(paths, StartTarget("query", "git"), FakeClipboard())
+    async with app.run_test(size=(60, 24)) as pilot:
+        await pilot.press("3")
+        await pilot.pause()
+        rows = app.screen.query_one(SubcommandList)
+        long = Subcommand("bisect", "find the change that broke it " * 5, None, "curated")
+        rows.show((long, long))
+        await pilot.pause()
+
+        assert rows.virtual_size.height == 2
+        assert rows.render_line(0).text.rstrip().endswith("…")

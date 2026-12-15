@@ -153,8 +153,8 @@ Last updated 2026-12-15.
   48 times. Five cards were tuned on queries that had failed; on 30 other queries,
   not used for tuning, it was 27 times.
 
-Known limits: long summaries wrap in the result list; the placeholders of an
-example are not highlighted; the interface and the content are in English only.
+Known limits: the placeholders of an example are not highlighted; the interface
+and the content are in English only.
 
 Recipes are planned for v1.x and tutorials for v2.
 
