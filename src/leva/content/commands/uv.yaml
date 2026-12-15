@@ -1,0 +1,86 @@
+schema: 1
+kind: command
+name: uv
+summary: Manage Python projects, packages and versions with one fast tool.
+explain: >-
+  uv does the work of pip, venv and pyenv. In a project it keeps the list of packages in
+  pyproject.toml: uv add puts a package there, and uv run starts your program with the
+  right packages, creating the virtual environment by itself. It can also download
+  Python and install tools written in it. With uv pip it works like pip in an
+  environment you already have.
+intents:
+  - manage a python project
+  - install python packages fast
+  - create a python virtual environment
+  - install a newer python
+  - run a python script with its packages
+  - install a python tool
+tags:
+  - development
+  - python
+  - packages
+notes:
+  - kind: macos
+    text: >-
+      uv is not part of macOS: this card appears only on a Mac where it is installed.
+      Get it with brew install uv or with the installer of astral.sh/uv.
+  - kind: macos
+    text: >-
+      The versions of Python that uv installs stay in your home folder and do not touch
+      the python3 of macOS.
+examples:
+  - id: uv-init
+    desc: Start a new project
+    cmd: uv init {{project}}
+    verify:
+      mode: static
+      reason: uv lives in your home folder or comes from Homebrew, and has no manual to check
+  - id: uv-add
+    desc: Add a package to the project
+    cmd: uv add {{package}}
+    verify:
+      mode: static
+      reason: uv lives in your home folder or comes from Homebrew, and has no manual to check
+  - id: uv-run
+    desc: Run a program with the packages of the project
+    cmd: uv run {{file}}
+    verify:
+      mode: static
+      reason: uv lives in your home folder or comes from Homebrew, and has no manual to check
+  - id: uv-sync
+    desc: Install everything the project needs
+    cmd: uv sync
+    verify:
+      mode: static
+      reason: uv lives in your home folder or comes from Homebrew, and has no manual to check
+  - id: uv-venv
+    desc: Create a virtual environment in the folder .venv
+    cmd: uv venv
+    verify:
+      mode: static
+      reason: uv lives in your home folder or comes from Homebrew, and has no manual to check
+  - id: uv-pip
+    desc: Install a package like pip does
+    cmd: uv pip install {{package}}
+    verify:
+      mode: static
+      reason: uv lives in your home folder or comes from Homebrew, and has no manual to check
+  - id: uv-python
+    desc: Install a version of Python
+    cmd: uv python install {{version}}
+    verify:
+      mode: static
+      reason: uv lives in your home folder or comes from Homebrew, and has no manual to check
+  - id: uv-tool
+    desc: Install a tool for the whole Mac
+    cmd: uv tool install {{tool}}
+    verify:
+      mode: static
+      reason: uv lives in your home folder or comes from Homebrew, and has no manual to check
+related:
+  - pip3
+  - python3
+  - npm
+help_probe:
+  args: ["--help"]
+  profile: two-col

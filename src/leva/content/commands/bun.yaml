@@ -1,0 +1,81 @@
+schema: 1
+kind: command
+name: bun
+summary: Run JavaScript and TypeScript, install packages and run tests.
+explain: >-
+  bun is one program that takes the place of node, npm and a test runner, and it starts
+  faster. It runs TypeScript files as they are and reads the same package.json as npm,
+  so you can try it in a project you already have. bunx runs the command of a package
+  without installing it, as npx does.
+intents:
+  - run a typescript file
+  - install javascript packages fast
+  - use bun instead of npm
+  - run javascript tests
+  - bundle javascript files
+tags:
+  - development
+  - javascript
+  - packages
+notes:
+  - kind: macos
+    text: >-
+      bun is not part of macOS: this card appears only on a Mac where it is installed.
+      Get it from bun.sh or with Homebrew.
+  - kind: safety
+    text: >-
+      bun install writes its own lock file, bun.lock. In a project shared with people
+      who use npm, agree on one tool, or the versions can drift apart.
+examples:
+  - id: bun-run
+    desc: Run a file, also in TypeScript
+    cmd: bun {{file}}
+    verify:
+      mode: static
+      reason: bun lives in your home folder or comes from Homebrew, and has no manual to check
+  - id: bun-script
+    desc: Run a script of the project
+    cmd: bun run {{script}}
+    verify:
+      mode: static
+      reason: bun lives in your home folder or comes from Homebrew, and has no manual to check
+  - id: bun-install
+    desc: Install everything the project needs
+    cmd: bun install
+    verify:
+      mode: static
+      reason: bun lives in your home folder or comes from Homebrew, and has no manual to check
+  - id: bun-add
+    desc: Add a package
+    cmd: bun add {{package}}
+    verify:
+      mode: static
+      reason: bun lives in your home folder or comes from Homebrew, and has no manual to check
+  - id: bun-remove
+    desc: Remove a package
+    cmd: bun remove {{package}}
+    verify:
+      mode: static
+      reason: bun lives in your home folder or comes from Homebrew, and has no manual to check
+  - id: bun-test
+    desc: Run the tests
+    cmd: bun test
+    verify:
+      mode: static
+      reason: bun lives in your home folder or comes from Homebrew, and has no manual to check
+  - id: bun-init
+    desc: Start a new project
+    cmd: bun init
+    verify:
+      mode: static
+      reason: bun lives in your home folder or comes from Homebrew, and has no manual to check
+  - id: bun-outdated
+    desc: See which packages have a newer version
+    cmd: bun outdated
+    verify:
+      mode: static
+      reason: bun lives in your home folder or comes from Homebrew, and has no manual to check
+related:
+  - node
+  - npm
+  - npx

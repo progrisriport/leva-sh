@@ -40,7 +40,7 @@ differs from GNU/Linux.
 
 **Stays on your Mac.** Leva makes no network connections. To build the index it runs
 only `mandoc`, `manpath`, `sw_vers` and the command lists of `brew`, `launchctl`,
-`docker`, `docker-compose` and `kubectl`; to copy, `pbcopy`.
+`docker`, `docker-compose`, `kubectl` and `uv`; to copy, `pbcopy`.
 
 ## Where the content comes from
 
@@ -147,7 +147,7 @@ Run `leva --rebuild` after a change.
 Version 0.1.0, not released yet: complete and usable from source.
 Last updated 2026-12-15.
 
-- 234 curated commands with 1420 examples, all verified: 63% by running them in a
+- 236 curated commands with 1436 examples, all verified: 63% by running them in a
   sandbox, the rest against the manual, or only by name when the tool has none.
 - About 3400 commands indexed on the development Mac (macOS 27).
 - 50 "I forgot the command" queries: the right one is in the first three results

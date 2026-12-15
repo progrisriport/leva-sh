@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Final
 
 from leva.model import IngestError, Origin, is_name
-from leva.sources._origin import origin_for
+from leva.sources._origin import origin_of_file
 
 _FALLBACK_MAN_DIRS: Final = (Path("/opt/homebrew/share/man"), Path("/usr/local/share/man"))
 _MANPATH_ENV_KEYS: Final = ("PATH", "MANPATH")
@@ -86,7 +86,7 @@ class ManFile:
         path: ``<dir>/man<section>/<file name>`` as listed; symlinks are not resolved.
         name: Command name taken from the file name, a valid `Entry.name`.
         section: Section of the directory the file lives in, not of its extension.
-        origin: `origin_for` the man directory.
+        origin: `origin_of_file` the page.
         mtime_ns: Modification time in nanoseconds, following symlinks.
         dir_index: Position of the man directory in the deduplicated directory list.
     """
@@ -189,7 +189,7 @@ class ManPageLocator:
             for dir_index, directory in enumerate(self._dirs)
             for section_index, section in enumerate(self._sections)
             for child in _list(directory / f"man{section}")
-            if (man := _man_file(child, section, origin_for(directory), dir_index))
+            if (man := _man_file(child, section, origin_of_file(child), dir_index))
         ]
         found.sort(key=lambda item: item[:5])
         for *_, man in found:

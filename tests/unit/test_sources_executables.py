@@ -11,6 +11,7 @@ import pytest
 
 from leva.model import Origin
 from leva.sources import DEFAULT_BIN_DIRS, Executable, ExecutableScanner, origin_for
+from leva.sources._origin import origin_of_file
 
 
 def make_file(directory: Path, name: str, mode: int = 0o755) -> Path:
@@ -29,8 +30,11 @@ def names(scanner: ExecutableScanner) -> list[str]:
     ("path", "origin"),
     [
         ("/opt/homebrew/bin/git", Origin.HOMEBREW),
-        ("/usr/local/bin/x", Origin.HOMEBREW),
-        ("/usr/local", Origin.HOMEBREW),
+        ("/usr/local/bin/x", Origin.OTHER),
+        ("/usr/local/Cellar/x/1/bin/x", Origin.HOMEBREW),
+        ("/usr/local/opt/x/bin/x", Origin.HOMEBREW),
+        ("/usr/local", Origin.OTHER),
+        ("/Users/someone/.local/bin/uv", Origin.OTHER),
         ("/usr/localfoo/bin/x", Origin.MACOS),
         ("/usr/bin/ls", Origin.MACOS),
         ("relative/x", Origin.MACOS),
@@ -39,6 +43,29 @@ def names(scanner: ExecutableScanner) -> list[str]:
 )
 def test_origin_for(path: str, origin: Origin) -> None:
     assert origin_for(Path(path)) is origin
+
+
+@pytest.mark.parametrize(
+    ("target", "origin"),
+    [
+        ("/usr/local/Cellar/tree/2/bin/tree", Origin.HOMEBREW),
+        ("/Applications/Docker.app/Contents/Resources/bin/docker", Origin.OTHER),
+        ("/usr/local/bin/tool", Origin.OTHER),
+    ],
+)
+def test_a_link_in_usr_local_has_the_origin_of_its_target(
+    target: str, origin: Origin, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(Path, "resolve", lambda _self: Path(target))
+
+    assert origin_of_file(Path("/usr/local/bin/tool")) is origin
+
+
+def test_only_links_of_usr_local_are_followed(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(Path, "resolve", lambda _self: Path("/opt/homebrew/bin/claude"))
+
+    assert origin_of_file(Path("/Users/someone/.local/bin/claude")) is Origin.OTHER
+    assert origin_of_file(Path("/usr/bin/ls")) is Origin.MACOS
 
 
 def test_default_bin_dirs_follow_d004_order() -> None:

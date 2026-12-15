@@ -436,6 +436,19 @@ def test_make_builder_follows_the_config_and_the_injected_discovery(tmp_path: Pa
     assert make(replace(config, sections=("1",))).fingerprint() != builder.fingerprint()
 
 
+def test_the_bin_dirs_of_the_home_folder_follow_home() -> None:
+    assert [str(path) for path in wiring.user_bin_dirs({"HOME": "/Users/someone"})] == [
+        "/Users/someone/.local/bin",
+        "/Users/someone/.bun/bin",
+        "/Users/someone/.cargo/bin",
+    ]
+
+
+@pytest.mark.parametrize("env", [{}, {"HOME": ""}, {"HOME": "relative"}])
+def test_without_an_absolute_home_there_are_no_user_bin_dirs(env: dict[str, str]) -> None:
+    assert wiring.user_bin_dirs(env) == ()
+
+
 def test_make_builder_propagates_a_discovery_failure() -> None:
     def man_dirs(env: Mapping[str, str], extra: Sequence[Path]) -> tuple[Path, ...]:
         raise IngestError("manpath failed")

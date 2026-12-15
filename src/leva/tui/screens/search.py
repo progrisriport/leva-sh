@@ -41,6 +41,7 @@ ENTRY_NOT_FOUND: Final = "entry not found"
 
 _LEGEND: Final = (
     ("[homebrew]", "installed by Homebrew"),
+    ("[other]", "installed another way"),
     ("[zsh builtin]", "built into zsh"),
     ("[bash builtin]", "built into bash"),
     ("(man)", "manual page only"),

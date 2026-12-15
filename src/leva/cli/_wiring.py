@@ -19,6 +19,7 @@ from leva.repo import Repository
 from leva.search import Searcher
 from leva.sources import (
     DEFAULT_BIN_DIRS,
+    USER_BIN_DIRS,
     ExecutableScanner,
     ManPageLocator,
     SystemInfo,
@@ -67,6 +68,12 @@ def now_utc() -> datetime:
     return datetime.now(UTC)
 
 
+def user_bin_dirs(env: Mapping[str, str]) -> tuple[Path, ...]:
+    """Return `USER_BIN_DIRS` under the absolute `HOME` of `env`; none without one."""
+    home = Path(env.get("HOME", ""))
+    return tuple(home / part for part in USER_BIN_DIRS) if home.is_absolute() else ()
+
+
 def make_builder(
     config: LevaConfig,
     env: Mapping[str, str],
@@ -81,8 +88,9 @@ def make_builder(
 
     Args:
         config: The user's configuration: sections and extra directories.
-        env: The user's environment, for `manpath`.
-        bin_dirs: Executable directories scanned before `config.extra_bin_dirs`.
+        env: The user's environment, for `manpath` and `HOME`.
+        bin_dirs: Executable directories scanned before the ones of the home folder and
+            `config.extra_bin_dirs`.
         man_dirs: Returns the man directories from `env` and `config.extra_man_paths`.
         system: Reads the macOS version, build and architecture.
         clock: Returns the timezone-aware build time.
@@ -93,7 +101,7 @@ def make_builder(
     """
     root = default_root() if content_root is None else content_root
     return IndexBuilder(
-        executables=ExecutableScanner((*bin_dirs, *config.extra_bin_dirs)),
+        executables=ExecutableScanner((*bin_dirs, *user_bin_dirs(env), *config.extra_bin_dirs)),
         man=ManPageLocator(man_dirs(env, config.extra_man_paths), config.sections),
         renderer=MandocRenderer(),
         providers=(CuratedYamlProvider(root), TldrSnapshotProvider(root)),

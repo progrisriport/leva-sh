@@ -371,6 +371,7 @@ async def test_home_state_shows_start_here_and_hides_results(library: Library) -
         legend = str(screen.query_one("#legend", Static).content)
         assert legend.splitlines() == [
             "[homebrew]      installed by Homebrew",
+            "[other]         installed another way",
             "[zsh builtin]   built into zsh",
             "[bash builtin]  built into bash",
             "(man)           manual page only",

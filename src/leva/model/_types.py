@@ -20,6 +20,7 @@ class Origin(StrEnum):
 
     MACOS = "macos"
     HOMEBREW = "homebrew"
+    OTHER = "other"
     ZSH = "zsh"
     BASH = "bash"
 

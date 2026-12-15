@@ -700,3 +700,7 @@
 - Interactive session, no Ralph. Asked for by the user; list of the cards and what was left out in D-083.
 - make check green (2538 passed); live suite green (1455 passed); gold set 48 of 50.
 - Open: tools in ~/.local/bin and ~/.bun/bin (uv, bun) are not indexed (D-004), so they cannot have a card.
+
+## 2026-12-15T21:20:42+01:00 home folder commands, uv and bun (D-084) — DONE
+- Interactive session, no Ralph. Asked for by the user; D-084 amends D-004 and D-083.
+- make check green (2549 passed); live suite green (1471 passed). The Homebrew links of an Intel Mac are covered by a unit test only.

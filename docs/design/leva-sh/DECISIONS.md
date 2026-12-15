@@ -467,4 +467,8 @@ Rules for editing this file:
   - Tools outside macOS follow D-074 rule 2: `static` examples and a note. Those without a man page (npm, npx, docker, docker-compose, kubectl, mvn) cannot have a flag in an example, because the checker has no text to find it in; the common flags are named in `explain`, read from `--help` by hand.
   - docker, docker-compose and kubectl have a `help_probe` (`--help`, `two-col`), so the index build runs those three programs when they are installed.
   - The `exec` examples of the Java cards need a JDK; on a Mac without one the live suite fails there.
-  - Left out: jps and jstack (the sandbox hides the other processes), rails (macOS has only a stub), and tools in folders that D-004 does not scan, such as `~/.local/bin` and `~/.bun/bin` (uv, bun): they have no index entry, so a card could not attach.
+  - Left out: jps and jstack (the sandbox hides the other processes), rails (macOS has only a stub), and tools in folders that D-004 does not scan, such as `~/.local/bin` and `~/.bun/bin` (uv, bun): they have no index entry, so a card could not attach. Superseded the same day by D-084.
+- **D-084 Commands of the home folder and the `other` origin (2026-12-15).** Reason: asked for by the user: uv and bun were installed but not in the index, and docker and node were tagged `[homebrew]` although Homebrew had not installed them. Amends D-004 and D-083.
+  - After the system directories and before `extra_bin_dirs` the scan reads `~/.local/bin`, `~/.bun/bin` and `~/.cargo/bin`, under the `HOME` of the injected environment. Missing folders are ignored, as before.
+  - New `Origin.OTHER` (`other`, tag `[other]`): paths under `/usr/local` or `/Users`. `/opt/homebrew` and `/usr/local/{Cellar,Caskroom,Homebrew,opt}` are Homebrew. A link in `/usr/local` whose target is Homebrew is Homebrew too, which is how Homebrew works on Intel Macs (not tried on one).
+  - New cards: uv (with a `help_probe`) and bun; 236 in all.

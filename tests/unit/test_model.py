@@ -181,6 +181,7 @@ def test_origin_members_are_exact() -> None:
     assert {m.name: m.value for m in Origin} == {
         "MACOS": "macos",
         "HOMEBREW": "homebrew",
+        "OTHER": "other",
         "ZSH": "zsh",
         "BASH": "bash",
     }

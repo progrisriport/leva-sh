@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Final
 
 from leva.model import Origin, is_name
-from leva.sources._origin import origin_for
+from leva.sources._origin import origin_of_file
 
 DEFAULT_BIN_DIRS: Final[tuple[Path, ...]] = (
     Path("/opt/homebrew/bin"),
@@ -20,6 +20,12 @@ DEFAULT_BIN_DIRS: Final[tuple[Path, ...]] = (
     Path("/usr/sbin"),
     Path("/sbin"),
 )
+
+USER_BIN_DIRS: Final[tuple[Path, ...]] = (
+    Path(".local/bin"),
+    Path(".bun/bin"),
+    Path(".cargo/bin"),
+)  # relative to the home folder (D-084)
 
 _log = logging.getLogger("leva.sources")
 
@@ -31,7 +37,7 @@ class Executable:
     Attributes:
         name: File name, a valid `Entry.name`.
         path: ``directory / name`` as listed; symlinks are not resolved.
-        origin: `origin_for` the directory.
+        origin: `origin_of_file` the path.
     """
 
     name: str
@@ -81,7 +87,7 @@ class ExecutableScanner:
         names that cannot be an `Entry.name` are skipped.
         """
         found = [
-            (path.name, index, Executable(path.name, path, origin_for(directory)))
+            (path.name, index, Executable(path.name, path, origin_of_file(path)))
             for index, directory in enumerate(self._dirs)
             for path in _list_dir(directory)
             if _is_executable(path)
