@@ -8,7 +8,6 @@ import pytest
 from textual.app import ComposeResult
 from textual.geometry import Region
 from textual.widget import Widget
-from textual.widgets import Static
 
 from leva.clipboard import FakeClipboard
 from leva.library import Card, Library
@@ -19,7 +18,6 @@ from leva.tui.messages import CopyRequested
 from leva.tui.screens import CardScreen, LevaScreen, SearchScreen
 from leva.tui.theme import STYLE_ACCENT
 from leva.tui.widgets import (
-    NO_EXAMPLES,
     TLDR_LABEL,
     CardView,
     ExampleList,
@@ -434,7 +432,7 @@ async def test_a_failing_clipboard_reports_unavailable_in_red(library: Library) 
 
 async def test_c_on_a_tab_without_examples_shows_a_hint(library: Library) -> None:
     clipboard = FakeClipboard()
-    app = card_app(library, "tar", clipboard)
+    app = card_app(library, "git", clipboard)
     async with app.run_test(size=MEDIUM) as pilot:
         await pilot.press("3")
         await pilot.pause()
@@ -449,7 +447,7 @@ async def test_c_on_a_tab_without_examples_shows_a_hint(library: Library) -> Non
         assert status.message == NO_SELECTION == "no example selected"
 
 
-async def test_a_command_without_examples_shows_the_empty_text(library: Library) -> None:
+async def test_a_command_without_examples_hides_the_lists(library: Library) -> None:
     clipboard = FakeClipboard()
     app = card_app(library, "cat", clipboard)
     async with app.run_test(size=MEDIUM) as pilot:
@@ -458,11 +456,6 @@ async def test_a_command_without_examples_shows_the_empty_text(library: Library)
         assert app.screen.query_one("#overview-examples").display is False
         assert app.focused is view_of(app)
 
-        await pilot.press("2")
-        await pilot.pause()
-        empty = app.screen.query_one("#no-examples", Static)
-        assert empty.display is True
-        assert str(empty.content) == NO_EXAMPLES == "No examples for this command."
         assert app.screen.query_one("#examples-list").display is False
 
         await pilot.press("c")
@@ -482,12 +475,10 @@ async def test_switching_card_refreshes_both_lists(library: Library) -> None:
         await pilot.pause()
         assert app.screen.query_one("#overview-examples").display is False
         assert app.screen.query_one("#examples-list", ExampleList).examples == ()
-        assert app.screen.query_one("#no-examples").display is True
 
         view.show(opened(library, "rm"))
         await pilot.pause()
         assert app.screen.query_one("#overview-examples").display is True
-        assert app.screen.query_one("#no-examples").display is False
         assert app.screen.query_one("#examples-list", ExampleList).examples == (
             opened(library, "rm").examples
         )
@@ -558,7 +549,7 @@ async def test_arrows_and_enter_drive_the_preview_examples_when_a_list_has_the_f
 
         await pilot.press("2")
         await pilot.pause()
-        assert app.focused is preview.query_one("#examples-list")
+        assert app.focused is shown
 
 
 async def test_the_preview_does_not_take_the_focus_from_the_search_box(library: Library) -> None:

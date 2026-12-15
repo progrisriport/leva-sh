@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from functools import partial
 from typing import ClassVar, Final, Literal, TypeAlias, TypeVar
 
 from rich.text import Text
@@ -16,7 +14,7 @@ from textual.widget import Widget
 from textual.widgets import Input, OptionList, Static
 
 from leva.clipboard import Clipboard
-from leva.library import Card, Library, SearchResult
+from leva.library import Library, SearchResult
 from leva.model import LevaError
 from leva.tui._copy import copy_example
 from leva.tui.layout import is_wide
@@ -25,13 +23,9 @@ from leva.tui.screens.base import LevaScreen
 from leva.tui.theme import STYLE_SECONDARY
 from leva.tui.widgets import (
     DEFAULT_DURATION,
-    SUBCOMMAND_NOT_FOUND,
     CardView,
     ManualView,
-    RelatedList,
     ResultList,
-    SubcommandList,
-    no_entry_message,
 )
 
 DEFAULT_DEBOUNCE: Final = 0.03
@@ -46,7 +40,6 @@ NO_MATCH_HINT: Final = "Try fewer words, or a command name."
 ENTRY_NOT_FOUND: Final = "entry not found"
 
 _LEGEND: Final = (
-    ("[macos]", "installed with macOS"),
     ("[homebrew]", "installed by Homebrew"),
     ("[zsh builtin]", "built into zsh"),
     ("[bash builtin]", "built into bash"),
@@ -160,7 +153,7 @@ class SearchScreen(LevaScreen):
                 yield _boxed(Static(id="nomatch", markup=False), "Results  0")
                 yield _boxed(ResultList(show_via=False, id="recent"), "Recent")
             with Vertical(id="right"):
-                preview = CardView(breadcrumb=False, id="preview")
+                preview = CardView(compact=True, id="preview")
                 preview.display = False
                 yield preview
                 with _boxed(Vertical(id="start"), "Start here"):
@@ -218,8 +211,14 @@ class SearchScreen(LevaScreen):
         self.focus_query()
 
     def action_open_highlighted(self) -> None:
-        """Open the highlighted row of the focused result list, else of `#results`."""
-        result = self._active_list().highlighted_result
+        """Open the highlighted row of the focused result list, else of `#results`.
+
+        On the "more" row, show the results behind it.
+        """
+        shown = self._active_list()
+        if shown.show_weak():
+            return
+        result = shown.highlighted_result
         if result is not None:
             self._open(result)
 
@@ -255,28 +254,9 @@ class SearchScreen(LevaScreen):
         event.stop()
         self._open(event.result)
 
-    @on(SubcommandList.Opened)
-    def _subcommand_opened(self, event: SubcommandList.Opened) -> None:
-        """Open a subcommand of the previewed card (the preview follows the highlight)."""
-        event.stop()
-        name = event.subcommand.name
-        self._open_from_preview(
-            lambda parent: self._library.open_subcommand(parent, name),
-            partial(self.status.error, SUBCOMMAND_NOT_FOUND),
-        )
-
-    @on(RelatedList.Opened)
-    def _related_opened(self, event: RelatedList.Opened) -> None:
-        """Open a related command of the previewed card; a name without an entry is a hint."""
-        event.stop()
-        name = event.name
-        self._open_from_preview(
-            lambda _parent: self._library.open(name),
-            partial(self.status.hint, no_entry_message(name)),
-        )
-
     @on(ResultList.Moved, "#results")
     def _result_moved(self, _event: ResultList.Moved) -> None:
+        self._count_results()
         self._refresh_preview()
 
     @on(OptionList.OptionSelected, "#try")
@@ -320,14 +300,19 @@ class SearchScreen(LevaScreen):
                 self.status.report(exc)
             else:
                 view = "results" if results else "nomatch"
-                self._describe(query, results, nearest)
+                self._describe(query, nearest)
         self._results_list.show(results)
+        self._count_results()
         self._show_view(view)
 
-    def _describe(self, query: str, results: list[SearchResult], nearest: list[str]) -> None:
-        """Set the titles and the no-match text for a finished search."""
-        self._results_list.border_title = f"Results  {len(results)}"
+    def _describe(self, query: str, nearest: list[str]) -> None:
+        """Set the no-match text for a finished search."""
         self.query_one("#nomatch", Static).update(_no_match_text(query, nearest))
+
+    def _count_results(self) -> None:
+        """Put the number of results shown in the title, without the ones behind "more"."""
+        shown = self._results_list
+        shown.border_title = f"Results  {len(shown.results)}"
 
     def _show_view(self, view: _View) -> None:
         """Show the widgets of `view` and hide the others; hide `#right` when it is empty."""
@@ -390,32 +375,6 @@ class SearchScreen(LevaScreen):
             return
         self._remember(result)
         self.post_message(OpenCard(card))
-
-    def _open_from_preview(
-        self, find: Callable[[Card], Card | None], on_missing: Callable[[], None]
-    ) -> None:
-        """Open the previewed result, then the card `find` returns for it, and show that card.
-
-        The history is reset to the previewed card first (D-028), so the trail is
-        ``[parent, target]``; the previewed result goes to Recent. Nothing is posted when the
-        target is missing (`on_missing` runs) or the library fails.
-        """
-        result = self._results_list.highlighted_result
-        if result is None:
-            return
-        try:
-            parent = self._library.open_result(result.entry_id)
-            target = None if parent is None else find(parent)
-        except LevaError as exc:
-            self.status.report(exc)
-            return
-        if parent is None:
-            self.status.error(ENTRY_NOT_FOUND)
-        elif target is None:
-            on_missing()
-        else:
-            self._remember(result)
-            self.post_message(OpenCard(target))
 
     def _remember(self, result: SearchResult) -> None:
         older = [item for item in self._recent if item.entry_id != result.entry_id]

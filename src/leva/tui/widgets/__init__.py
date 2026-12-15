@@ -4,13 +4,11 @@ from __future__ import annotations
 
 from leva.tui.widgets.card_view import (
     CRUMB_SEPARATOR,
-    NO_CURATED_CARD,
-    NO_EXAMPLES,
-    NO_RELATED,
-    NO_SUBCOMMANDS,
-    NO_SUMMARY,
+    NOT_EXPLAINED,
     NOTE_LABELS,
     NOTE_ORDER,
+    ONLY_INSTALLED,
+    OPEN_FOR_MANUAL,
     TAB_IDS,
     TAB_TITLES,
     CardView,
@@ -27,9 +25,9 @@ from leva.tui.widgets.example_list import (
 )
 from leva.tui.widgets.footer import FooterBar, fit_keys, format_keys
 from leva.tui.widgets.header import TAGLINE, HeaderBox
-from leva.tui.widgets.manual_view import NO_MANUAL, ManualView, manual_lines
+from leva.tui.widgets.manual_view import ManualView, manual_lines
 from leva.tui.widgets.related_list import RelatedList, no_entry_message
-from leva.tui.widgets.result_list import ResultList, result_prompt, result_tag
+from leva.tui.widgets.result_list import ResultList, more_label, result_prompt, result_tag
 from leva.tui.widgets.status import DEFAULT_DURATION, StatusLine, Tone
 from leva.tui.widgets.subcommand_list import (
     SUBCOMMAND_NOT_FOUND,
@@ -42,12 +40,9 @@ __all__ = [
     "DEFAULT_DURATION",
     "NOTE_LABELS",
     "NOTE_ORDER",
-    "NO_CURATED_CARD",
-    "NO_EXAMPLES",
-    "NO_MANUAL",
-    "NO_RELATED",
-    "NO_SUBCOMMANDS",
-    "NO_SUMMARY",
+    "NOT_EXPLAINED",
+    "ONLY_INSTALLED",
+    "OPEN_FOR_MANUAL",
     "SUBCOMMAND_NOT_FOUND",
     "TAB_IDS",
     "TAB_TITLES",
@@ -72,6 +67,7 @@ __all__ = [
     "format_keys",
     "is_own_card",
     "manual_lines",
+    "more_label",
     "no_entry_message",
     "result_prompt",
     "result_tag",

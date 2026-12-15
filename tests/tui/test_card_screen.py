@@ -16,8 +16,9 @@ from leva.model import Entry, Kind, Note, Origin
 from leva.tui.screens import CardScreen, LevaScreen, SearchScreen
 from leva.tui.widgets import (
     CRUMB_SEPARATOR,
-    NO_CURATED_CARD,
-    NO_SUMMARY,
+    NOT_EXPLAINED,
+    ONLY_INSTALLED,
+    OPEN_FOR_MANUAL,
     TAB_IDS,
     TAB_TITLES,
     CardView,
@@ -167,12 +168,12 @@ async def test_overview_of_a_curated_command(library: Library) -> None:
         assert view.card is card
 
 
-async def test_uncurated_command_shows_the_no_curated_card_text(library: Library) -> None:
+async def test_uncurated_command_with_a_manual_points_to_it(library: Library) -> None:
     app = card_app(library, opened(library, "cat"))
     async with app.run_test(size=MEDIUM) as pilot:
         await pilot.pause()
 
-        assert text_of(app, "#explain") == NO_CURATED_CARD
+        assert text_of(app, "#explain") == NOT_EXPLAINED
         assert subtitle_of(view_of(app)) == ""
 
 
@@ -181,7 +182,7 @@ async def test_command_without_summary_notes_or_related(library: Library) -> Non
     async with app.run_test(size=MEDIUM) as pilot:
         await pilot.pause()
 
-        assert text_of(app, "#lead") == NO_SUMMARY == "no summary"
+        assert app.screen.query_one("#lead").display is False
         assert app.screen.query_one("#related-line").display is False
         assert app.screen.query_one("#notes").display is False
 
@@ -195,7 +196,7 @@ async def test_synthesized_subcommand_card_is_not_marked_curated(library: Librar
 
         assert view.border_title == "git status"
         assert text_of(app, "#lead") == "show the working tree state"
-        assert text_of(app, "#explain") == "Subcommand of git. See Manual (5)."
+        assert text_of(app, "#explain") == "Subcommand of git. The manual is in tab 5."
         assert subtitle_of(view) == ""
 
 
@@ -259,11 +260,11 @@ async def test_tabs_have_the_five_titles_in_order(library: Library) -> None:
         assert view_of(app).active_tab == "overview"
 
 
-async def test_number_keys_select_each_tab(library: Library) -> None:
+async def test_number_keys_select_the_tabs_by_their_number(library: Library) -> None:
     app = card_app(library, opened(library, "tar"))
     async with app.run_test(size=MEDIUM) as pilot:
-        for index, tab in enumerate(TAB_IDS, start=1):
-            await pilot.press(str(index))
+        for key, tab in (("2", "examples"), ("4", "related"), ("5", "manual"), ("1", "overview")):
+            await pilot.press(key)
             await pilot.pause()
             assert view_of(app).active_tab == tab
 
@@ -329,6 +330,55 @@ async def test_show_switches_back_to_the_overview(library: Library) -> None:
 
         assert view_of(app).active_tab == "overview"
         assert view_of(app).card is other
+
+
+async def test_a_card_hides_its_empty_tabs_and_ignores_their_keys() -> None:
+    app = HostApp(lambda: _BareScreen(make_card(make_entry(), related=("other",))))
+    async with app.run_test(size=MEDIUM) as pilot:
+        await pilot.pause()
+        shown = [str(tab.label) for tab in app.screen.query(Tab) if tab.display]
+        assert shown == ["1 Overview", "4 Related"]
+
+        for key in ("2", "3", "5", "m"):
+            await pilot.press(key)
+            await pilot.pause()
+            assert view_of(app).active_tab == "overview"
+
+        await pilot.press("l")
+        await pilot.pause()
+        assert view_of(app).active_tab == "related"
+        await pilot.press("l")
+        await pilot.pause()
+        assert view_of(app).active_tab == "overview"
+
+
+async def test_hidden_tabs_come_back_with_the_next_card(library: Library) -> None:
+    app = card_app(library, opened(library, "cat"))
+    async with app.run_test(size=MEDIUM) as pilot:
+        await pilot.pause()
+        view_of(app).show(opened(library, "tar"))
+        await pilot.pause()
+
+        hidden = [tab.id for tab in app.screen.query(Tab) if not tab.display]
+        assert len(hidden) == sum(
+            not part
+            for part in (
+                opened(library, "tar").examples,
+                opened(library, "tar").subcommands,
+                opened(library, "tar").related,
+                opened(library, "tar").sections,
+            )
+        )
+
+
+async def test_an_entry_with_nothing_but_its_name_says_so() -> None:
+    card = make_card(make_entry(curated=False, summary=""))
+    app = HostApp(lambda: _BareScreen(card))
+    async with app.run_test(size=MEDIUM) as pilot:
+        await pilot.pause()
+
+        assert text_of(app, "#explain") == ONLY_INSTALLED
+        assert [str(tab.label) for tab in app.screen.query(Tab) if tab.display] == ["1 Overview"]
 
 
 # --- history ----------------------------------------------------------------------------------
@@ -476,12 +526,38 @@ async def test_preview_follows_the_highlighted_result_without_history(library: L
         assert preview.border_title == "tar"
         assert preview.query_one("#crumbs").display is False
 
+        cast(SearchScreen, app.screen).set_query("file")
+        await pilot.pause()
         second = app.screen.query_one("#results", ResultList).results[1].name
         await pilot.press("down")
         await pilot.pause()
 
         assert preview.border_title == second
         assert library.trail() == ()
+
+
+async def test_preview_shows_only_the_lead_line_and_the_first_examples(library: Library) -> None:
+    app = search_app(library)
+    async with app.run_test(size=WIDE) as pilot:
+        await type_text(pilot, "tar")
+        await pilot.pause()
+
+        preview = preview_of(app)
+        assert preview.query_one("#lead").display is True
+        assert preview.query_one("#overview-examples").display is True
+        for hidden in ("#crumbs", "#explain", "#notes", "#facts", "#related-line"):
+            assert preview.query_one(hidden).display is False
+        assert preview.query_one(Tabs).display is False
+
+
+async def test_preview_without_examples_points_to_the_manual(library: Library) -> None:
+    app = search_app(library)
+    async with app.run_test(size=WIDE) as pilot:
+        await type_text(pilot, "cat")
+        await pilot.pause()
+
+        assert preview_of(app).border_title == "cat"
+        assert str(preview_of(app).query_one("#explain", Static).content) == OPEN_FOR_MANUAL
 
 
 async def test_tab_from_the_results_moves_the_focus_into_the_preview(library: Library) -> None:

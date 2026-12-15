@@ -690,3 +690,8 @@
 ## 2026-12-15T16:34:25+01:00 repair: list rows cut, not wrapped — DONE
 - Interactive session, no Ralph. Asked for by the user. The old test checked the `no_wrap` attribute, which Textual ignores; the new ones read the painted rows. D-063 amended; the README screenshots still show the wrapped rows.
 - make check green (2531 passed).
+
+## 2026-12-15T20:48:13+01:00 repair: a calmer screen (D-082) — DONE
+- Interactive session, no Ralph. Asked for by the user after the first use of the app; decisions in D-082.
+- The tests of the tabs inside the preview were removed with the feature. The README screenshots still show the old screen.
+- make check green (2538 passed); gold set 48 of 50.

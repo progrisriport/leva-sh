@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from functools import partial
 from pathlib import Path
 from typing import Final
@@ -152,7 +153,10 @@ async def test_a_result_row_is_cut_not_wrapped(paths: LevaPaths, size: tuple[int
         await type_text(pilot, "file")
         await pilot.pause()
         rows = app.screen.query_one("#results", ResultList)
-        expected = sum(1 if result.via is None else 2 for result in rows.results)
+        rows.show([replace(result, summary="word " * 40) for result in rows.results])
+        await pilot.pause()
+        more = rows.option_count - len(rows.results)
+        expected = more + sum(1 if result.via is None else 2 for result in rows.results)
 
         assert rows.virtual_size.height == expected
         painted = [rows.render_line(y).text for y in range(rows.size.height)]

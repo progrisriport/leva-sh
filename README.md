@@ -23,7 +23,7 @@ web for the right flags, so attention goes to the work that matters.
 **Finds commands by intent.** Search `tar`, or search `compress a folder`. When
 a result matched what you meant rather than its name, `via:` says why.
 
-**Explains and copies.** Every command has a card with five tabs: overview,
+**Explains and copies.** Every command has a card with up to five tabs: overview,
 examples, subcommands, related commands and the full manual. Pick an example,
 press `c` and paste it in your shell. Leva never runs an example.
 

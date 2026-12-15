@@ -456,3 +456,9 @@ Rules for editing this file:
   - 0.1.0 is installed from source with `uv tool install`. PyPI, the Homebrew tap and the publishing workflow (PRD §8, ARCHITECTURE §1, ADR-0006) are postponed, not dropped; checking the name `leva` on PyPI (NB-9) stays open until then.
   - The verifier is `python -m leva.verify` in the repository (D-016); there is no `leva-verify` command.
   - ANALYSIS R-2 proposed `man -P cat` when `mandoc` is missing. It was not built: `mandoc` is part of macOS 13 and later, and `leva doctor` reports it when it is absent.
+- **D-082 A calmer screen (2026-12-15).** Reason: the user, after the first use of the installed app: rich, but it risks confusing or discouraging. Nothing is removed from the card; less is shown at once. Amends D-028, UX.md §3 and DITS §14.
+  - Preview: only the lead line and the first three examples with their dangers (`CardView(compact=True)`). No tabs, explanation, notes, facts or related commands: those are one Enter away. Subcommands and related commands therefore open from the card only.
+  - Results: a match is `weak` when it is in the text only and something better was found, or when it has some words of an intent next to a name or a whole intent. Weak results wait behind a last row, `<n> more, less likely`; Enter or a click shows them. The ranking does not change, so the gold set does not either (48 of 50).
+  - Rows: no tag for a macOS command of section 1, the ordinary case. The other tags stay, and the legend lists only those.
+  - Tabs with nothing to show are hidden, and their keys do nothing. The others keep their number.
+  - An entry without a summary of its own takes the first sentence of its tldr description (48 entries on the development Mac, among them docker, npm and gcc). The card no longer points to a manual that does not exist.

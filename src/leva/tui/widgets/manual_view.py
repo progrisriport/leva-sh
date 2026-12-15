@@ -15,7 +15,6 @@ from textual.strip import Strip
 from leva.model import Section
 from leva.tui.theme import STYLE_ACCENT
 
-NO_MANUAL: Final = "No manual page for this entry."
 TAB_SIZE: Final = 8
 
 

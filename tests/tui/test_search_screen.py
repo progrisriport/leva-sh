@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Any, cast
 
 import pytest
@@ -22,7 +23,7 @@ from leva.tui.screens.search import (
     RECENT_LIMIT,
     TRY_QUERIES,
 )
-from leva.tui.widgets import FooterBar, ResultList, result_prompt, result_tag
+from leva.tui.widgets import FooterBar, ResultList, more_label, result_prompt, result_tag
 from leva.tui.widgets.result_list import NAME_COLUMN_MAX
 from tests.support.tui import MEDIUM, WIDE, HostApp, type_text
 
@@ -89,7 +90,7 @@ def names_of(widget: ResultList) -> list[str]:
             make_result("echo", kind=Kind.BUILTIN, origin=Origin.BASH, section=None),
             "[bash builtin]",
         ),
-        (make_result("echo"), "[macos]"),
+        (make_result("echo"), ""),
         (make_result("sync", section="8"), "[macos 8]"),
         (make_result("bat", origin=Origin.HOMEBREW, section=None), "[homebrew]"),
         (make_result("git-commit", kind=Kind.MANPAGE_ONLY), "(man)"),
@@ -105,11 +106,11 @@ def span_texts(prompt: Text) -> dict[str, str]:
 
 
 def test_result_prompt_pads_the_name_and_styles_tag_and_summary_secondary() -> None:
-    prompt = result_prompt(make_result("ls", summary="list folders"), 6)
+    prompt = result_prompt(make_result("ls", origin=Origin.HOMEBREW, summary="list folders"), 6)
 
-    assert prompt.plain == "ls     [macos]  list folders"
+    assert prompt.plain == "ls      [homebrew]  list folders"
     assert span_texts(prompt) == {
-        "[macos]": str(theme.STYLE_SECONDARY),
+        "[homebrew]": str(theme.STYLE_SECONDARY),
         "list folders": str(theme.STYLE_SECONDARY),
     }
     assert all(span.start >= len("ls     ") for span in prompt.spans)
@@ -127,7 +128,11 @@ def test_result_prompt_shows_the_matched_intent_on_a_second_line() -> None:
 def test_result_prompt_without_summary_has_no_trailing_gap() -> None:
     prompt = result_prompt(make_result("bat", origin=Origin.HOMEBREW, summary=""), 3)
 
-    assert prompt.plain == "bat [homebrew]"
+    assert prompt.plain == "bat  [homebrew]"
+
+
+def test_result_prompt_of_an_ordinary_macos_command_has_no_tag() -> None:
+    assert result_prompt(make_result("ls", summary="list folders"), 2).plain == "ls  list folders"
 
 
 def test_result_prompt_never_wraps() -> None:
@@ -365,7 +370,6 @@ async def test_home_state_shows_start_here_and_hides_results(library: Library) -
         assert try_list.option_count == len(TRY_QUERIES) == 4
         legend = str(screen.query_one("#legend", Static).content)
         assert legend.splitlines() == [
-            "[macos]         installed with macOS",
             "[homebrew]      installed by Homebrew",
             "[zsh builtin]   built into zsh",
             "[bash builtin]  built into bash",
@@ -539,7 +543,7 @@ async def test_result_list_pads_names_to_the_widest_up_to_the_cap(
 
         first = listing.get_option_at_index(0).prompt
         assert isinstance(first, Text)
-        assert first.plain == "a".ljust(width) + " [macos]  does a thing"
+        assert first.plain == "a".ljust(width) + "  does a thing"
         assert listing.results == tuple(results)
         assert listing.highlighted == 0
 
@@ -645,3 +649,52 @@ async def test_focus_query_focuses_the_input(library: Library) -> None:
         await pilot.pause()
 
         assert app.focused is app.screen.query_one("#query")
+
+
+# --- weak results ----------------------------------------------------------------------------
+
+
+def weak_result(name: str) -> SearchResult:
+    return replace(make_result(name), weak=True)
+
+
+async def test_weak_results_wait_behind_a_last_row() -> None:
+    app = HostApp(ListScreen)
+    async with app.run_test(size=MEDIUM) as pilot:
+        shown = app.screen.query_one("#list", ResultList)
+        shown.show([make_result("tar"), weak_result("cd"), weak_result("du")])
+        shown.focus()
+        await pilot.pause()
+        assert names_of(shown) == ["tar"]
+        assert shown.option_count == 2
+        assert str(shown.get_option_at_index(1).prompt) == more_label(2) == "2 more, less likely"
+
+        await pilot.press("down")
+        await pilot.pause()
+        assert shown.highlighted_result is None
+
+        await pilot.press("enter")
+        await pilot.pause()
+        assert names_of(shown) == ["tar", "cd", "du"]
+        assert shown.option_count == 3
+        assert shown.highlighted_result is not None
+        assert shown.highlighted_result.name == "cd"
+        assert app.messages_of(ResultList.Opened) == []
+
+
+async def test_enter_in_the_input_on_the_more_row_shows_the_weak_results(
+    library: Library, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    found = [make_result("tar"), weak_result("cd")]
+    monkeypatch.setattr(library, "search", lambda _query, _limit: found)
+    app = make_app(library, query="tar")
+    async with app.run_test(size=WIDE) as pilot:
+        await pilot.pause()
+        assert results_of(app).border_title == "Results  1"
+
+        await pilot.press("down", "enter")
+        await pilot.pause()
+
+        assert names_of(results_of(app)) == ["tar", "cd"]
+        assert results_of(app).border_title == "Results  2"
+        assert app.messages_of(OpenCard) == []

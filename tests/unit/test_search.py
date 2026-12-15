@@ -553,6 +553,21 @@ def test_via_is_only_allowed_with_intent() -> None:
         make_result("intent", None)
 
 
+def test_loose_matches_are_weak_next_to_a_whole_intent(searcher: Searcher) -> None:
+    results = searcher.search("compress a folder")
+
+    assert results[0].why == "intent"
+    assert results[0].weak is False
+    assert any(result.weak for result in results)
+    first_weak = [result.weak for result in results].index(True)
+    assert all(result.weak for result in results[first_weak:] if result.why == "body")
+
+
+@pytest.mark.parametrize("query", ["archive", "tar", "process", "compress a folder", "zzqx"])
+def test_the_best_result_is_never_weak(searcher: Searcher, query: str) -> None:
+    assert [result.weak for result in searcher.search(query)[:1]] in ([], [False])
+
+
 def test_constructing_a_searcher_does_no_io(fixture_index: Path) -> None:
     repository = open_repo(fixture_index)
     repository.close()

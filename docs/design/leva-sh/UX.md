@@ -11,7 +11,7 @@ Inputs: user choices of 2026-11-21 (concept "launcher + card"; v1 originals: int
 5. **Design system everywhere**: one amber accent, transparent background, box-drawing borders with the title in the top border, header + footer on every screen, bold only for the selected item, no emoji, badges as `[text]`.
 
 ## 2. Concept: launcher + card
-- Wide (≥100 cols): left column = Search box + Results; right column = Card of the highlighted result (live preview while moving).
+- Wide (≥100 cols): left column = Search box + Results; right column = short preview of the highlighted result while moving: summary and top 3 examples with their dangers; the full card opens with Enter (D-082).
 - Medium (60–99 cols): single-pane stack. Search screen → `Enter` → Card screen → `Esc` back.
 - Narrow (<60 cols or <12 rows): "terminal too narrow (min 60×12)" with header and footer (unchanged from DITS §14).
 
@@ -70,7 +70,7 @@ Tabs (`1`–`5`, `h/l`, `←/→`, click):
 3. **Subcommands** — list (name + summary); `Enter` opens the subcommand card.
 4. **Related** — list; `Enter` opens.
 5. **Manual** — rendered man page; `[`/`]` previous/next section. Find in page is not in v1 (D-069).
-Uncurated entries: Overview shows NAME/SYNOPSIS summary from the man page plus "No curated card yet — see Manual (5)."
+Uncurated entries: Overview shows the summary of the man page, or of tldr when there is none, plus "Not explained by Leva yet. The manual is in tab 5." only when there is a manual (D-082). Tabs with nothing to show are hidden.
 
 ### 3.3 Danger warnings (D-030)
 Example with a `danger` reason (schema field, curated YAML):

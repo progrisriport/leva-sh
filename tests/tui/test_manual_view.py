@@ -11,12 +11,10 @@ from leva.tui.screens import CardScreen, SearchScreen
 from leva.tui.screens.help import KEY_GROUPS, filter_groups
 from leva.tui.theme import STYLE_ACCENT
 from leva.tui.widgets import (
-    NO_MANUAL,
     CardView,
     FooterBar,
     HeaderBox,
     ManualView,
-    ResultList,
     manual_lines,
 )
 from tests.support.tui import MEDIUM, WIDE, HostApp
@@ -101,26 +99,6 @@ async def test_preview_never_builds_the_manual(library: Library) -> None:
         preview = app.screen.query_one("#preview", CardView)
         assert preview.card is not None
         assert preview.query_one(ManualView).loaded is False
-
-
-async def test_preview_manual_keeps_the_scroll_keys_from_the_result_list(library: Library) -> None:
-    app = HostApp(lambda: SearchScreen(library, FakeClipboard(), query="find", status_duration=0))
-    async with app.run_test(size=WIDE) as pilot:
-        await pilot.pause()
-        results = app.screen.query_one("#results", ResultList)
-        before = results.highlighted_result
-        preview = app.screen.query_one("#preview", CardView)
-        preview.select_tab("manual")
-        await pilot.pause()
-        manual = preview.query_one(ManualView)
-        manual.focus()
-
-        await pilot.press("down")
-        await pilot.pause()
-
-        assert manual.scroll_y == 1
-        assert results.highlighted_result == before
-        assert preview.active_tab == "manual"
 
 
 async def test_a_new_card_starts_unloaded_and_at_the_top(library: Library) -> None:
@@ -314,36 +292,6 @@ async def test_mouse_wheel_scrolls_the_page(library: Library) -> None:
 # --- empty and synthesized cards --------------------------------------------------------------
 
 
-async def test_card_without_sections_shows_the_empty_text(library: Library) -> None:
-    app = card_app(library, opened(library, "bat"))
-    async with app.run_test(size=MEDIUM) as pilot:
-        await pilot.pause()
-        await pilot.press("5")
-        await pilot.pause()
-
-        empty = app.screen.query_one("#no-manual")
-        assert empty.display is True
-        assert str(empty.content) == NO_MANUAL
-        assert manual_of(app).display is False
-        assert app.focused is view_of(app)
-
-        await pilot.press("left_square_bracket", "right_square_bracket")
-        await pilot.pause()
-        assert view_of(app).active_tab == "manual"
-
-
-async def test_manual_is_hidden_and_the_empty_text_gone_when_there_are_sections(
-    library: Library,
-) -> None:
-    app = card_app(library, opened(library, "tar"))
-    async with app.run_test(size=MEDIUM) as pilot:
-        await pilot.press("5")
-        await pilot.pause()
-
-        assert manual_of(app).display is True
-        assert app.screen.query_one("#no-manual").display is False
-
-
 async def test_synthesized_subcommand_card_shows_its_description_section(
     library: Library,
 ) -> None:
@@ -355,19 +303,6 @@ async def test_synthesized_subcommand_card_shows_its_description_section(
 
         manual = manual_of(app)
         assert manual.render_line(0).text.startswith("DESCRIPTION")
-
-
-async def test_synthesized_subcommand_without_body_shows_the_empty_text(
-    library: Library,
-) -> None:
-    app = card_app(library, opened(library, "git status"))
-    async with app.run_test(size=MEDIUM) as pilot:
-        await pilot.pause()
-        await pilot.press("5")
-        await pilot.pause()
-
-        assert app.screen.query_one("#no-manual").display is True
-        assert manual_of(app).display is False
 
 
 # --- chrome and help --------------------------------------------------------------------------

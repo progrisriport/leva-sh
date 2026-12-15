@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -31,6 +32,7 @@ DEFAULT_EXTRACTORS: Final[tuple[SubcommandExtractor, ...]] = (
 )
 
 _SYNOPSIS: Final = "synopsis"
+_SENTENCE_END: Final = re.compile(r"(?<=\w[.!?]) (?=[A-Z`])")
 
 
 class Prober(Protocol):
@@ -239,7 +241,10 @@ def _with_curated(entry: CatalogEntry, cmd: CuratedCommand, names: set[str]) -> 
 def _attach_tldr(
     entries: Sequence[CatalogEntry], pages: Sequence[TldrPage]
 ) -> tuple[CatalogEntry, ...]:
-    """Append the tldr examples of each page to the rank-0 entry of its name."""
+    """Append the tldr examples of each page to the rank-0 entry of its name.
+
+    An entry without a summary of its own takes the one of the page (D-082).
+    """
     primary = {entry.name: position for position, entry in enumerate(entries) if entry.rank == 0}
     result = list(entries)
     for page in pages:
@@ -248,8 +253,18 @@ def _attach_tldr(
             _log.debug("tldr page without an entry: %s", page.name)
             continue
         entry = result[position]
-        result[position] = replace(entry, examples=entry.examples + page.to_examples())
+        result[position] = replace(
+            entry,
+            summary=entry.summary or tldr_summary(page.description),
+            examples=entry.examples + page.to_examples(),
+        )
     return tuple(result)
+
+
+def tldr_summary(description: str) -> str:
+    """Return the first sentence of a tldr description as a summary: no backticks, no full stop."""
+    first = _SENTENCE_END.split(" ".join(description.split()), maxsplit=1)[0]
+    return first.replace("`", "").removesuffix(".")
 
 
 def _probe_subcommands(

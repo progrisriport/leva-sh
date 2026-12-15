@@ -45,6 +45,7 @@ class SearchResult:
         score: Ranking score, higher is better.
         why: What matched: name, alias, intent, summary or body.
         via: The matched intent text, set exactly when ``why`` is ``"intent"`` (D-029).
+        weak: Whether the match is loose while the same search found much better ones (D-082).
 
     Raises:
         ValueError: If ``via`` is set while ``why`` is not ``"intent"``, or missing while it is.
@@ -59,6 +60,7 @@ class SearchResult:
     score: float
     why: MatchReason
     via: str | None = None
+    weak: bool = False
 
     def __post_init__(self) -> None:
         if (self.why == "intent") != (self.via is not None):
@@ -291,12 +293,23 @@ class Searcher:
         builtin = self._weights.builtin_bonus if row.kind is Kind.BUILTIN else 0.0
         return curated + builtin
 
+    def _is_weak(self, base: float, best: float) -> bool:
+        """Whether a match of tier `base` is loose next to the best tier of the search (D-082).
+
+        A hit in the text only is, next to anything better; some words of an intent are, next to a
+        name or a whole intent.
+        """
+        if base == self._weights.body:
+            return best > base
+        return base == self._weights.partial and best >= self._weights.intent
+
     def _rank(self, index: _Names, found: dict[int, _Match], limit: int) -> list[SearchResult]:
         scored = [
             (match.total + self._bonus(index.by_id[entry_id].row), index.by_id[entry_id], match)
             for entry_id, match in found.items()
         ]
         scored.sort(key=lambda item: (-item[0], item[1].row.name, item[1].position))
+        best = max((match.base for match in found.values()), default=0.0)
         return [
             SearchResult(
                 entry_id=entry.row.entry_id,
@@ -308,6 +321,7 @@ class Searcher:
                 score=score,
                 why=match.why,
                 via=match.via,
+                weak=self._is_weak(match.base, best),
             )
             for score, entry, match in scored[:limit]
         ]

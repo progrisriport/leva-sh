@@ -21,7 +21,7 @@ from leva.model import Example, Note
 from leva.tui.messages import CopyRequested
 from leva.tui.theme import STYLE_SECONDARY
 from leva.tui.widgets.example_list import ExampleList, OverviewExampleList
-from leva.tui.widgets.manual_view import NO_MANUAL, ManualView
+from leva.tui.widgets.manual_view import ManualView
 from leva.tui.widgets.related_list import RelatedList
 from leva.tui.widgets.subcommand_list import SubcommandList
 
@@ -36,11 +36,9 @@ NOTE_LABELS: Final[Mapping[str, str]] = MappingProxyType(
         "safety": "[safety]",
     }
 )
-NO_CURATED_CARD: Final = "No curated card yet. See Manual (5)."
-NO_SUMMARY: Final = "no summary"
-NO_EXAMPLES: Final = "No examples for this command."
-NO_SUBCOMMANDS: Final = "No subcommands for this command."
-NO_RELATED: Final = "No related commands."
+NOT_EXPLAINED: Final = "Not explained by Leva yet. The manual is in tab 5."
+OPEN_FOR_MANUAL: Final = "Open it to read the manual."
+ONLY_INSTALLED: Final = "Leva knows only that this command is installed: no manual, no examples."
 CRUMB_SEPARATOR: Final = " › "  # noqa: RUF001 - the breadcrumb glyph of UX.md §3.2
 
 _ROOT_LABEL: Final = "search"
@@ -59,6 +57,7 @@ _TAB_CONTENT: Final[Mapping[str, str]] = MappingProxyType(
         "manual": "#manual-view",
     }
 )
+_TAB_ACTIONS: Final = frozenset({"show_tab", "next_tab", "previous_tab"})
 _OVERVIEW_EXAMPLES: Final = 3
 
 
@@ -110,10 +109,30 @@ def _explain_text(card: Card) -> tuple[str, bool]:
     if card.explain:
         return card.explain, False
     if not is_own_card(card):
-        return f"Subcommand of {card.entry.name}. See Manual (5).", True
-    if not card.entry.curated:
-        return NO_CURATED_CARD, True
-    return "", False
+        return f"Subcommand of {card.entry.name}. The manual is in tab 5.", True
+    if card.entry.curated:
+        return "", False
+    if card.sections:
+        return NOT_EXPLAINED, True
+    return ("" if card.examples else ONLY_INSTALLED), True
+
+
+def _compact_text(card: Card) -> tuple[str, bool]:
+    """Like `_explain_text` for the compact view: only a hint, and only without examples."""
+    if card.examples or card.entry.curated:
+        return "", False
+    return (OPEN_FOR_MANUAL if card.sections else ONLY_INSTALLED), True
+
+
+def _empty_tabs(card: Card) -> frozenset[str]:
+    """Return the tabs that have nothing to show for `card`."""
+    content = {
+        "examples": card.examples,
+        "subcommands": card.subcommands,
+        "related": card.related,
+        "manual": card.sections,
+    }
+    return frozenset(tab for tab, items in content.items() if not items)
 
 
 class Crumb(Static):
@@ -145,7 +164,7 @@ class Crumb(Static):
 
 
 class CardView(Vertical):
-    """A card: box title, breadcrumb, lead line and the five tabs.
+    """A card: box title, breadcrumb, lead line and up to five tabs.
 
     It only renders the `Card` it is given and never queries the index. The man page text of the
     Manual tab is built only when that tab becomes active. Enter on a subcommand or a related
@@ -173,43 +192,39 @@ class CardView(Vertical):
     ]
 
     def __init__(
-        self, *, breadcrumb: bool = True, id: str | None = None, classes: str | None = None
+        self, *, compact: bool = False, id: str | None = None, classes: str | None = None
     ) -> None:
         """Create an empty view; call `show` to fill it.
 
         Args:
-            breadcrumb: Show the breadcrumb row (the live preview hides it).
+            compact: Show only the lead line and the first examples, with their dangers (the live
+                preview): no breadcrumb, tabs, explanation, notes, facts or related commands.
             id: Optional widget id.
             classes: Optional CSS classes, added to `box`.
         """
         super().__init__(id=id, classes=f"box {classes}" if classes else "box")
-        self._breadcrumb = breadcrumb
+        self._compact = compact
         self._card: Card | None = None
+        self._empty: frozenset[str] = frozenset()
 
     def compose(self) -> ComposeResult:
         crumbs = Horizontal(id="crumbs")
-        crumbs.display = self._breadcrumb
+        crumbs.display = not self._compact
         yield crumbs
         yield Static(id="lead", markup=False)
-        with TabbedContent(id="tabs"):
+        with TabbedContent(id="tabs", classes="-bare" if self._compact else None):
             for tab, title in zip(TAB_IDS, TAB_TITLES, strict=True):
                 with TabPane(title, id=tab):
                     if tab == "overview":
                         yield from self._compose_overview()
                     elif tab == "examples":
                         yield ExampleList(id="examples-list")
-                        yield Static(NO_EXAMPLES, id="no-examples", classes=_MUTED, markup=False)
                     elif tab == "subcommands":
                         yield SubcommandList(id="subcommand-list")
-                        yield Static(
-                            NO_SUBCOMMANDS, id="no-subcommands", classes=_MUTED, markup=False
-                        )
                     elif tab == "related":
                         yield RelatedList(id="related-list")
-                        yield Static(NO_RELATED, id="no-related", classes=_MUTED, markup=False)
                     elif tab == "manual":
                         yield ManualView(id="manual-view")
-                        yield Static(NO_MANUAL, id="no-manual", classes=_MUTED, markup=False)
 
     def _compose_overview(self) -> ComposeResult:
         with VerticalScroll(id="overview-body"):
@@ -245,13 +260,15 @@ class CardView(Vertical):
         self.screen.set_focus(target if target is not None else self, scroll_visible=False)
 
     def select_tab(self, tab: str) -> None:
-        """Make `tab` the active tab.
+        """Make `tab` the active tab; a tab with nothing to show is left alone.
 
         Raises:
             ValueError: If `tab` is not in `TAB_IDS`.
         """
         if tab not in TAB_IDS:
             raise ValueError(f"unknown tab {tab!r}, expected one of {TAB_IDS}")
+        if tab in self._empty:
+            return
         owned = self._owns_focus()
         self.query_one(TabbedContent).active = tab
         self._load_manual()
@@ -272,6 +289,26 @@ class CardView(Vertical):
         self._show_related(card)
         self._show_manual(card)
         self.select_tab("overview")
+        self._show_tabs(card)
+
+    def _show_tabs(self, card: Card) -> None:
+        """Hide the tabs with nothing to show; each tab keeps its number (D-082)."""
+        self._empty = _empty_tabs(card)
+        tabs = self.query_one(TabbedContent)
+        for tab in TAB_IDS:
+            if tab in self._empty:
+                tabs.hide_tab(tab)
+            else:
+                tabs.show_tab(tab)
+        self.refresh_bindings()
+
+    def check_action(self, action: str, parameters: tuple[object, ...]) -> bool | None:
+        """Disable the tab keys in the compact view, and the key of a tab that is hidden."""
+        if action in _TAB_ACTIONS and self._compact:
+            return False
+        if action == "show_tab" and parameters[0] in self._empty:
+            return False
+        return super().check_action(action, parameters)
 
     def action_show_tab(self, tab: str) -> None:
         self.select_tab(tab)
@@ -331,9 +368,9 @@ class CardView(Vertical):
         self._move_tab(-1)
 
     def _move_tab(self, step: int) -> None:
-        """Select the tab `step` places away, wrapping around."""
-        index = TAB_IDS.index(self.active_tab)
-        self.select_tab(TAB_IDS[(index + step) % len(TAB_IDS)])
+        """Select the shown tab `step` places away, wrapping around."""
+        shown = [tab for tab in TAB_IDS if tab not in self._empty]
+        self.select_tab(shown[(shown.index(self.active_tab) + step) % len(shown)])
 
     def _show_crumbs(self, trail: Sequence[Card]) -> None:
         """Rebuild the breadcrumb row: separated crumbs, the last one is the current card."""
@@ -349,50 +386,42 @@ class CardView(Vertical):
 
     def _show_lead(self, card: Card) -> None:
         lead = self.query_one("#lead", Static)
-        lead.update(card.summary or NO_SUMMARY)
-        lead.set_class(not card.summary, _MUTED)
+        lead.update(card.summary)
+        lead.display = bool(card.summary)
 
     def _show_overview(self, card: Card) -> None:
         """Update the Overview parts in place; hide the ones that have nothing to show."""
-        explain, muted = _explain_text(card)
+        explain, muted = _compact_text(card) if self._compact else _explain_text(card)
         part = self.query_one("#explain", Static)
         part.update(explain)
         part.display = bool(explain)
         part.set_class(muted, _MUTED)
         notes = self.query_one("#notes", Static)
         notes.update(_notes_text(card.notes))
-        notes.display = bool(card.notes)
-        self.query_one("#facts", Static).update(facts_line(card))
+        notes.display = bool(card.notes) and not self._compact
+        facts = self.query_one("#facts", Static)
+        facts.update(facts_line(card))
+        facts.display = not self._compact
         related = self.query_one("#related-line", Static)
         related.update("Related: " + _SEPARATOR.join(card.related))
-        related.display = bool(card.related)
+        related.display = bool(card.related) and not self._compact
 
     def _show_examples(self, card: Card) -> None:
-        """Fill the top-3 block and the Examples tab; show the empty text when there are none."""
+        """Fill the top-3 block and the Examples tab; hide the lists when there are none."""
         has_examples = bool(card.examples)
         for selector in _TAB_LISTS.values():
             shown = self.query_one(selector, ExampleList)
             shown.show(card.examples)
             shown.display = has_examples
-        self.query_one("#no-examples").display = not has_examples
 
     def _show_subcommands(self, card: Card) -> None:
-        """Fill the Subcommands tab; show the empty text when the card has none."""
-        shown = self.query_one(SubcommandList)
-        shown.show(card.subcommands)
-        shown.display = bool(card.subcommands)
-        self.query_one("#no-subcommands").display = not card.subcommands
+        """Fill the Subcommands tab."""
+        self.query_one(SubcommandList).show(card.subcommands)
 
     def _show_related(self, card: Card) -> None:
-        """Fill the Related tab; show the empty text when the card has none."""
-        shown = self.query_one(RelatedList)
-        shown.show(card.related)
-        shown.display = bool(card.related)
-        self.query_one("#no-related").display = not card.related
+        """Fill the Related tab."""
+        self.query_one(RelatedList).show(card.related)
 
     def _show_manual(self, card: Card) -> None:
         """Hand the sections to the Manual tab without building them (lazy, see `_load_manual`)."""
-        shown = self.query_one(ManualView)
-        shown.show(card.sections)
-        shown.display = bool(card.sections)
-        self.query_one("#no-manual").display = not card.sections
+        self.query_one(ManualView).show(card.sections)

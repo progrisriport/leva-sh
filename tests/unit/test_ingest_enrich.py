@@ -23,6 +23,7 @@ from leva.ingest._enrich import (
     enrich,
     known_pages,
     probe_allowlist,
+    tldr_summary,
 )
 from leva.ingest._pipeline import Page
 from leva.ingest._progress import CANCELLED
@@ -281,6 +282,32 @@ def test_tldr_for_a_missing_command_is_ignored_silently() -> None:
     assert result.skipped == ()
     assert result.entries == entries
     assert [name for name, _ in progress.events if name == "warn"] == []
+
+
+def test_tldr_description_fills_only_a_missing_summary() -> None:
+    entries = catalog([page("ls", summary="list files"), page("java", summary="")])
+    pages = [
+        TldrPage("ls", "common", "List directory contents.", ()),
+        TldrPage("java", "common", "Java application launcher. See also: `javac`.", ()),
+    ]
+
+    result = run(entries, pages=pages)
+
+    assert get(result, "ls", "1").summary == "list files"
+    assert get(result, "java", "1").summary == "Java application launcher"
+
+
+@pytest.mark.parametrize(
+    ("description", "summary"),
+    [
+        ("", ""),
+        ("Run a command.", "Run a command"),
+        ("Manage `pods` and\nnodes. See also: `helm`.", "Manage pods and nodes"),
+        ("Use Node.js 2.0 packages.", "Use Node.js 2.0 packages"),
+    ],
+)
+def test_tldr_summary_is_the_first_sentence_without_markup(description: str, summary: str) -> None:
+    assert tldr_summary(description) == summary
 
 
 # 7. known pages
