@@ -437,3 +437,8 @@ Rules for editing this file:
 - **D-078 Plain man pages before suffixed ones (2026-12-15).** Reason: D-040 accepts `passwd.1ssl` in `man1/` as section 1 and ordered the files of a (name, section) by directory first. `manpath` lists Homebrew before `/usr/share/man` in a normal shell, so the cards of `passwd` and `cmp` showed the OpenSSL pages. `make` hid it: it sets `MANPATH`, which changes the order.
   - Amends D-040: `locate()` sorts by `(name, section position, suffixed, dir_index, file name)`; a page is suffixed when its extension, without `.gz`, is longer than the section. A plain page wins over a suffixed one of an earlier directory; between plain pages the directory order still decides. A name that has only a suffixed page keeps it.
   - Run the live suite also as `uv run pytest -m macos_live`, not only through `make live`.
+- **D-079 Startup measurement (2026-12-15).** Reason: PLAN T-11.1 and NFR-1 (first frame within 300 ms, median, Apple Silicon).
+  - `tools/bench_startup.py` starts the installed `leva` in a 120x40 pseudo-terminal and times spawn to header tagline, 10 runs after one warm-up. Over the real index of the development Mac: 276 to 281 ms in four series. No code changed: the budget is met.
+  - Where the time goes (approximate): imports 135 ms (half is Textual), `manpath` 16, `sw_vers` 6, fingerprint of the man and executable directories 17, content version 4, the rest Python and the first frame.
+  - The margin is about 20 ms. Next step if it goes: defer the SYSTEM_CHANGED part (`manpath`, `sw_vers`, directory stats, about 40 ms) to a worker after the first frame, as D-020 allows.
+  - `test_startup_perf.py` takes the best of up to three medians, and runs only on Apple Silicon outside CI.

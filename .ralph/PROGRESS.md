@@ -654,3 +654,7 @@
 - Interactive session, no Ralph. Review note `reviews/phase-10.md`: 198 curated, 1236 examples all verified, exec 65.0%, skip 0, gold set 96%.
 - Fixed: seven `rm`/`rmdir`/`touch` checks that matched any output, one loose `diff` regex; CONTENT-GUIDE gains the batch lessons. Open: F-6 (`local`), F-7 (ranking).
 - Gates: live suite 1269 passed; make check green (2486 passed). Next: T-11.1.
+
+## 2026-12-15T15:22:49+01:00 T-11.1 Startup performance — DONE
+- Interactive session, no Ralph. `tools/bench_startup.py` and `tests/integration/test_startup_perf.py` (marker perf, Apple Silicon only). Median 276-281 ms over the real index: budget met without code changes, about 20 ms of margin (D-079).
+- make check green (2492 passed). Next: T-11.2.

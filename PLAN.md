@@ -922,7 +922,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
 
 ### Phase 11 — Performance, robustness, polish
 
-- [ ] T-11.1 Startup performance (NFR-1)
+- [x] T-11.1 Startup performance (NFR-1)
 - Files: `tools/bench_startup.py`, `tests/integration/test_startup_perf.py` (marker perf).
 - Steps:
   - Run `.venv/bin/leva` in a pty with a prebuilt fixture LEVA_HOME; time until the header appears; median of 10 runs ≤300 ms.
