@@ -906,7 +906,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
 - [x] T-10.15 Batch 18 (builtins): pushd, popd, test, setopt, unsetopt, autoload, typeset, local, return, exit, eval, exec, ulimit, umask
 - Note: local has no file: without a section it would attach to local(8), the Postfix delivery agent (rank 0); its examples are in typeset.yaml (D-061). test attaches to test(1), like echo.
 - [x] T-10.16 Batch 19: whoami, id, groups, sudo, su, w, who, last, passwd, tput, clear, stty, script
-- [ ] T-10.17 Batch 20: dd, hexdump, xxd, od, bc, expr, seq, yes, true, false
+- [x] T-10.17 Batch 20: dd, hexdump, xxd, od, bc, expr, seq, yes, true, false
 - [ ] T-10.18 Live gold set (50 queries)
 - Files: `tests/live/gold_queries.yaml`, `tests/live/test_gold_set.py`.
 - Refs: PRD §7; TEST-STRATEGY (search live); D-029 (include intent queries)

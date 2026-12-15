@@ -634,3 +634,9 @@
 - Interactive session, no Ralph. `zip.yaml` gains the intent `compress a folder`; the query now gives `tar` first and `zip` second (D-029), before it `zip` was not in the top 8. No code change. This unblocks T-10.18.
 - Below them the query still lists cards that only share the word "folder" (`popd`, `pushd`, `cd`, `export`): T-10.18 may tune `Weights` or intents, never the queries.
 - First run on macOS 27.3: make verify CMD=zip 7 passed, make live 1213 passed, make check green (2485 passed).
+
+## 2026-12-15T14:56:18+01:00 T-10.17 Batch 20: dd, hexdump, xxd, od, bc, expr, seq, yes, true, false — DONE
+- Interactive session (two Ralph starts were stopped by the user; `dd` and `hexdump` come from that executor, reviewed here). Ten curated files, 54 examples (53 exec, 1 static, 0 skip), all pass `make verify`; all attach to the section 1 programs.
+- `true`/`false` carry `section: "1"` and quoted names (YAML booleans). `od` pads its last line, so its regexes end with `\s*\Z`.
+- Cumulative stats: 1236 examples, exec 804 (65.0%), static 432 (35.0%), skip 0.
+- Live attach tests 11 passed; make check green (2485 passed), on macOS 27.3.

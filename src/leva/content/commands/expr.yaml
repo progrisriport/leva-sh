@@ -1,0 +1,80 @@
+schema: 1
+kind: command
+name: 'expr'
+section: "1"
+summary: 'Evaluate a whole-number sum, a comparison or a text match, mostly in old shell scripts.'
+explain: >-
+  expr takes every number and operator as a separate argument and prints the result, so the
+  spaces in expr 3 + 4 are required. Characters such as * and < mean something to the shell and
+  must be quoted. The colon operator compares text with a regular expression that always starts
+  at the beginning, and prints the matched length or the part in escaped parentheses. Its own
+  manual suggests shell arithmetic, $(( )), for new scripts: use expr mainly to understand old
+  ones.
+intents:
+  - 'do math in a shell script'
+  - 'add two numbers in a script'
+  - 'increment a variable'
+  - 'get the remainder of a division'
+  - 'extract part of a string with a pattern'
+  - 'length of a string'
+tags:
+  - math
+  - scripts
+  - text
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The words length, substr, index and match, which GNU expr offers as string functions, are
+      plain text here. Use ${#name} for the length of a variable.
+  - kind: safety
+    text: >-
+      The exit status is 1 when the result is 0 or empty, even though nothing went wrong. In a
+      script with set -e, an expr that yields 0 can stop the script.
+examples:
+  - id: expr-add
+    desc: 'Add two whole numbers'
+    cmd: 'expr {{a}} + {{b}}'
+    verify:
+      mode: exec
+      bind:
+        a: '3'
+        b: '4'
+      stdout_regex: '\A7\n\Z'
+  - id: expr-multiply
+    desc: 'Multiply, with the star quoted'
+    cmd: 'expr {{a}} ''*'' {{b}}'
+    verify:
+      mode: exec
+      bind:
+        a: '6'
+        b: '7'
+      stdout_regex: '\A42\n\Z'
+  - id: expr-remainder
+    desc: 'Get the remainder of a division'
+    cmd: 'expr {{a}} % {{b}}'
+    verify:
+      mode: exec
+      bind:
+        a: '17'
+        b: '5'
+      stdout_regex: '\A2\n\Z'
+  - id: expr-match
+    desc: 'Extract the digits from a file name'
+    cmd: 'expr {{name}} : ''[a-z]*\([0-9]*\)'''
+    verify:
+      mode: exec
+      bind:
+        name: 'photo42.jpg'
+      stdout_regex: '\A42\n\Z'
+  - id: expr-zero-status
+    desc: 'See that a result of 0 gives exit status 1'
+    cmd: 'expr {{a}} - {{a}}; echo "status $?"'
+    verify:
+      mode: exec
+      bind:
+        a: '5'
+      stdout_regex: '\A0\nstatus 1\n\Z'
+related:
+  - 'bc'
+  - 'test'
+  - 'seq'

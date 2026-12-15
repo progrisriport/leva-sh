@@ -1,0 +1,115 @@
+schema: 1
+kind: command
+name: dd
+section: "1"
+summary: Copy raw bytes from one place to another, with control over block size, offsets and conversions.
+explain: >-
+  dd reads from an input and writes to an output in blocks, and it takes its settings as
+  name=value operands instead of flags: if= is the input, of= the output, bs= the block size,
+  count= how many blocks to copy, skip= how many input blocks to jump over and seek= how many
+  output blocks to jump over. Without if= and of= it uses standard input and standard output.
+  Sizes accept the suffixes k, m and g in lower case, so bs=1m means one mebibyte. When it
+  finishes it prints how many blocks it moved on standard error; status=none hides that.
+  Because of=, when it names a disk or an existing file, is overwritten without asking, check
+  that operand twice before you run it.
+intents:
+  - copy raw bytes from a file
+  - create a file filled with zeros
+  - create a file of a given size
+  - take bytes from the middle of a file
+  - write a disk image to a drive
+  - convert text to upper case
+  - copy a file in blocks
+  - make an image of a disk
+tags:
+  - files
+  - bytes
+  - disk
+notes:
+  - kind: safety
+    text: >-
+      dd of= truncates and overwrites its target at once, and the macOS page notes that a
+      regular output file is cut short unless conv=notrunc is given. If of= names a disk device
+      instead of a file, everything on that disk is lost. Read the command again, especially if=
+      and of=, before you press return.
+  - kind: bsd-gnu
+    text: >-
+      The macOS page lists the size suffixes b, k, m, g, t, p and w in lower case, and x for a
+      product such as 2x512. Use bs=1m here; the upper case spelling bs=1M that GNU dd accepts
+      is not described on this page. The page documents status=none, status=noxfer and
+      status=progress.
+  - kind: macos
+    text: >-
+      By default dd copies 512-byte blocks. Without iflag=fullblock, count= limits how many
+      times dd calls read on the input, not how many full blocks it copies, so a short read
+      counts as a block. Add iflag=fullblock when you need exact sizes.
+examples:
+  - id: dd-zero-file
+    desc: Create a 4 KiB file filled with zero bytes, then show its size
+    danger: replaces blank.bin if it already exists, or a whole disk if of= names a device, with no undo
+    cmd: dd if=/dev/zero of={{file}} bs=1k count=4 status=none && wc -c < {{file}}
+    verify:
+      mode: exec
+      bind:
+        file: blank.bin
+      stdout_regex: '\A\s*4096\n\Z'
+  - id: dd-slice
+    desc: Take 5 bytes from a file, starting after the first 6 bytes
+    cmd: dd if={{file}} bs=1 skip=6 count=5 status=none
+    verify:
+      mode: exec
+      setup: printf 'Hello world\n' > greeting.txt
+      bind:
+        file: greeting.txt
+      stdout_regex: '\Aworld\Z'
+  - id: dd-ucase
+    desc: Convert the text of a file to upper case
+    cmd: dd if={{file}} conv=ucase status=none
+    verify:
+      mode: exec
+      setup: printf 'quiet words\n' > note.txt
+      bind:
+        file: note.txt
+      stdout_regex: '\AQUIET WORDS\n\Z'
+  - id: dd-copy-block
+    desc: Copy a file in 1 KiB blocks and keep the statistics on screen
+    danger: replaces copy.bin if it already exists, or a whole disk if of= names a device, with no undo
+    cmd: dd if={{input}} of={{output}} bs=1k && ls -l {{output}}
+    verify:
+      mode: exec
+      setup: head -c 3000 /dev/zero > source.bin
+      bind:
+        input: source.bin
+        output: copy.bin
+      stdout_regex: '3000 .* copy\.bin\n'
+  - id: dd-seek
+    desc: Write into the middle of a file without cutting off the rest of it
+    danger: overwrites bytes of the output file in place, which cannot be undone
+    cmd: printf 'XY' | dd of={{file}} bs=1 seek=2 conv=notrunc status=none && cat {{file}}
+    verify:
+      mode: exec
+      setup: printf 'abcdef\n' > target.txt
+      bind:
+        file: target.txt
+      stdout_regex: '\AabXYef\n\Z'
+  - id: dd-swab
+    desc: Swap every pair of bytes of a file
+    cmd: dd if={{file}} conv=swab status=none
+    verify:
+      mode: exec
+      setup: printf 'abcd' > pairs.txt
+      bind:
+        file: pairs.txt
+      stdout_regex: '\Abadc\Z'
+  - id: dd-image-to-disk
+    desc: Write a disk image to a drive in 1 MiB blocks
+    danger: erases the whole target device, replacing everything on it with the image, with no undo
+    cmd: dd if={{image}} of={{device}} bs=1m
+    verify:
+      mode: static
+related:
+  - cp
+  - cmp
+  - hexdump
+  - head
+  - od

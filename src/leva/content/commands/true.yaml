@@ -1,0 +1,55 @@
+schema: 1
+kind: command
+name: 'true'
+section: "1"
+summary: 'Do nothing and succeed: always exit with status 0.'
+explain: >-
+  true prints nothing and reports success. That is useful where a command is required but there
+  is nothing to do, or where a failure should not count. Put || true after a command to ignore
+  its failure in a script that stops on errors, or use while true for a loop that runs until
+  you break out of it.
+intents:
+  - 'ignore the error of a command'
+  - 'infinite loop'
+  - 'command that always succeeds'
+  - 'do nothing in a script'
+  - 'keep a script going after a failure'
+tags:
+  - scripts
+  - shell
+notes:
+  - kind: zsh-bash
+    text: >-
+      In zsh and bash the word true runs a builtin that behaves the same; /usr/bin/true is
+      there for programs that need a real file.
+  - kind: safety
+    text: >-
+      command || true hides every failure of that command, also the ones you would want to know
+      about. Use it only where a failure is expected.
+examples:
+  - id: true-status
+    desc: 'See the exit status'
+    cmd: 'true; echo "status $?"'
+    verify:
+      mode: exec
+      stdout_regex: '\Astatus 0\n\Z'
+  - id: true-ignore-failure
+    desc: 'Keep a script going when one command may fail'
+    cmd: 'set -e; ls {{file}} 2>/dev/null || true; echo "still running"'
+    verify:
+      mode: exec
+      bind:
+        file: 'missing.txt'
+      stdout_regex: '\Astill running\n\Z'
+  - id: true-loop
+    desc: 'Loop until a condition is met'
+    cmd: 'n=0; while true; do n=$((n + 1)); [ $n -eq {{limit}} ] && break; done; echo "stopped at $n"'
+    verify:
+      mode: exec
+      bind:
+        limit: '3'
+      stdout_regex: '\Astopped at 3\n\Z'
+related:
+  - 'false'
+  - 'test'
+  - 'exit'

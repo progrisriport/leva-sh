@@ -1,0 +1,99 @@
+schema: 1
+kind: command
+name: 'bc'
+section: "1"
+summary: 'Calculate with decimals and very large numbers, from the prompt or in a script.'
+explain: >-
+  bc reads expressions and prints the results, with as many digits as you ask for. Start it
+  alone for an interactive calculator and leave with quit, or pipe one expression into it.
+  Division gives whole numbers until you set scale, the number of digits after the point:
+  scale=2; 10/3 prints 3.33. The -l option loads the math library with square roots, sines and
+  logarithms ready at 20 digits. ibase and obase convert between number bases.
+intents:
+  - 'calculate in the terminal'
+  - 'divide with decimals'
+  - 'calculator'
+  - 'convert decimal to binary'
+  - 'convert hex to decimal'
+  - 'compute a square root'
+  - 'add up a column of numbers'
+  - 'work with very large numbers'
+tags:
+  - math
+  - numbers
+  - scripts
+notes:
+  - kind: macos
+    text: >-
+      This bc is not the GNU one, although it accepts GNU scripts. Its -e option, which
+      evaluates an expression and then exits, and -S, which sets scale, are extensions that a
+      bc on another system may lack; piping the text in works everywhere.
+  - kind: zsh-bash
+    text: >-
+      The shell can do whole numbers by itself with $(( 7 * 6 )). zsh also handles decimals
+      there, bash does not, so bc is the portable way to get them.
+examples:
+  - id: bc-simple
+    desc: 'Calculate one expression'
+    cmd: 'echo ''{{expression}}'' | bc'
+    verify:
+      mode: exec
+      bind:
+        expression: '(3 + 4) * 6'
+      stdout_regex: '\A42\n\Z'
+  - id: bc-decimals
+    desc: 'Divide and keep 2 digits after the point'
+    cmd: 'echo ''scale=2; {{a}} / {{b}}'' | bc'
+    verify:
+      mode: exec
+      bind:
+        a: '10'
+        b: '3'
+      stdout_regex: '\A3\.33\n\Z'
+  - id: bc-sqrt
+    desc: 'Compute a square root with the math library'
+    cmd: 'echo ''sqrt({{number}})'' | bc -l'
+    verify:
+      mode: exec
+      bind:
+        number: '2'
+      stdout_regex: '\A1\.41421356237309504880\n\Z'
+  - id: bc-to-binary
+    desc: 'Convert a decimal number to binary'
+    cmd: 'echo ''obase=2; {{number}}'' | bc'
+    verify:
+      mode: exec
+      bind:
+        number: '10'
+      stdout_regex: '\A1010\n\Z'
+  - id: bc-from-hex
+    desc: 'Convert a hexadecimal number to decimal (capital letters)'
+    cmd: 'echo ''ibase=16; {{hex}}'' | bc'
+    verify:
+      mode: exec
+      bind:
+        hex: 'FF'
+      stdout_regex: '\A255\n\Z'
+  - id: bc-sum-file
+    desc: 'Add up the numbers of a file, one per line'
+    cmd: 'paste -s -d + {{file}} | bc'
+    verify:
+      mode: exec
+      setup: 'printf ''10\n20\n12\n'' > numbers.txt'
+      bind:
+        file: 'numbers.txt'
+      stdout_regex: '\A42\n\Z'
+  - id: bc-big
+    desc: 'Raise a number to a large power, with every digit'
+    cmd: 'echo ''{{base}}^{{power}}'' | bc'
+    verify:
+      mode: exec
+      bind:
+        base: '2'
+        power: '100'
+      stdout_regex: '\A1267650600228229401496703205376\n\Z'
+related:
+  - 'expr'
+  - 'dc'
+  - 'seq'
+  - 'paste'

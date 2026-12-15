@@ -1,0 +1,49 @@
+schema: 1
+kind: command
+name: 'false'
+section: "1"
+summary: 'Do nothing and fail: always exit with a status that is not 0.'
+explain: >-
+  false prints nothing and reports failure. It is the opposite of true and mostly serves to
+  test how a script reacts when something goes wrong, for example whether an error branch or a
+  trap really runs. Some systems also use /usr/bin/false as the login shell of accounts that
+  must not log in.
+intents:
+  - 'command that always fails'
+  - 'test error handling in a script'
+  - 'simulate a failing command'
+  - 'return a failure status'
+tags:
+  - scripts
+  - shell
+notes:
+  - kind: zsh-bash
+    text: >-
+      In zsh and bash the word false runs a builtin that behaves the same; /usr/bin/false is
+      there for programs that need a real file.
+examples:
+  - id: false-status
+    desc: 'See the exit status'
+    cmd: 'false; echo "status $?"'
+    verify:
+      mode: exec
+      stdout_regex: '\Astatus 1\n\Z'
+  - id: false-branch
+    desc: 'Check that an error branch runs'
+    cmd: 'false || echo "{{message}}"'
+    verify:
+      mode: exec
+      bind:
+        message: 'something failed'
+      stdout_regex: '\Asomething failed\n\Z'
+  - id: false-stop
+    desc: 'Check that a script stops at the first error'
+    cmd: '(set -e; false; echo "not reached"); echo "status $?"'
+    verify:
+      mode: exec
+      stdout_regex: '\Astatus 1\n\Z'
+related:
+  - 'true'
+  - 'test'
+  - 'exit'
+  - 'trap'

@@ -1,0 +1,78 @@
+schema: 1
+kind: command
+name: 'od'
+section: "1"
+summary: 'Show the bytes of a file as octal, decimal, hexadecimal or named characters.'
+explain: >-
+  od is the oldest of the dump tools and the one that every Unix system has, so it is the safe
+  choice in scripts. By default it prints two-byte octal numbers, which is rarely what you
+  want: pick a format with -t, such as -t x1 for one hex byte at a time, or use -c to see
+  characters with escapes for newline and tab. -A sets how the offsets on the left are written,
+  and -A n hides them. -j skips bytes at the start and -N limits how many are read.
+intents:
+  - 'show file bytes in octal'
+  - 'show invisible characters'
+  - 'see tabs and newlines in a file'
+  - 'dump bytes as decimal numbers'
+  - 'print random hex digits'
+  - 'inspect a binary file in a portable script'
+tags:
+  - bytes
+  - files
+  - debugging
+notes:
+  - kind: macos
+    text: >-
+      A repeated line is replaced by a single asterisk; -v prints all of them. The old use of
+      od -s to extract text from a binary is not supported here: -s prints signed decimal
+      numbers, and strings does that job.
+examples:
+  - id: od-characters
+    desc: 'Show characters, with tabs and newlines visible'
+    cmd: 'od -c {{file}}'
+    verify:
+      mode: exec
+      setup: 'printf ''a\tb\n'' > tabs.txt'
+      bind:
+        file: 'tabs.txt'
+      stdout_regex: '\A0000000 +a +\\t +b +\\n *\n0000004\s*\Z'
+  - id: od-hex-bytes
+    desc: 'Show one hex number per byte, without offsets'
+    cmd: 'od -A n -t x1 {{file}}'
+    verify:
+      mode: exec
+      setup: 'printf ''ABC'' > abc.txt'
+      bind:
+        file: 'abc.txt'
+      stdout_regex: '\A +41 +42 +43\s*\Z'
+  - id: od-decimal
+    desc: 'Show each byte as a decimal number'
+    cmd: 'od -A n -t u1 {{file}}'
+    verify:
+      mode: exec
+      setup: 'printf ''ABC'' > abc.txt'
+      bind:
+        file: 'abc.txt'
+      stdout_regex: '\A +65 +66 +67\s*\Z'
+  - id: od-range
+    desc: 'Skip some bytes, then show only the next few'
+    cmd: 'od -A d -c -j {{skip}} -N {{count}} {{file}}'
+    verify:
+      mode: exec
+      setup: 'printf ''abcdefgh'' > letters.txt'
+      bind:
+        skip: '2'
+        count: '3'
+        file: 'letters.txt'
+      stdout_regex: '\A0000002 +c +d +e *\n0000005\s*\Z'
+  - id: od-random
+    desc: 'Print 8 random bytes as hex'
+    cmd: 'od -A n -t x1 -N 8 /dev/urandom'
+    verify:
+      mode: exec
+      stdout_regex: '\A( +[0-9a-f]{2}){8}\s*\Z'
+related:
+  - 'hexdump'
+  - 'xxd'
+  - 'strings'
+  - 'dd'

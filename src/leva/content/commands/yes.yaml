@@ -1,0 +1,66 @@
+schema: 1
+kind: command
+name: 'yes'
+section: "1"
+summary: 'Print the same line forever, to answer every question of a command or to make test data.'
+explain: >-
+  yes writes y, or the text you give it, again and again until something stops it. Its classic
+  use is to feed a command that keeps asking for confirmation. Combined with head it makes a
+  file with many identical lines. On its own it never ends: press Ctrl-C to stop it.
+intents:
+  - 'answer yes to every question'
+  - 'automatically confirm prompts'
+  - 'repeat a line many times'
+  - 'create a test file with many lines'
+  - 'keep the cpu busy'
+tags:
+  - scripts
+  - text
+notes:
+  - kind: safety
+    text: >-
+      Piping yes into a command accepts everything it asks, including questions you did not
+      expect, such as deleting or overwriting files. Run the command once by hand first.
+examples:
+  - id: yes-limited
+    desc: 'Print y only a few times'
+    cmd: 'yes | head -n {{count}}'
+    verify:
+      mode: exec
+      bind:
+        count: '3'
+      stdout_regex: '\Ay\ny\ny\n\Z'
+  - id: yes-text
+    desc: 'Repeat your own text'
+    cmd: 'yes ''{{text}}'' | head -n {{count}}'
+    verify:
+      mode: exec
+      bind:
+        text: 'hello there'
+        count: '2'
+      stdout_regex: '\Ahello there\nhello there\n\Z'
+  - id: yes-confirm
+    desc: 'Accept every question of a command, here the overwrite question of cp'
+    cmd: 'yes | cp -i {{source}} {{target}} 2>/dev/null; cat {{target}}'
+    danger: 'overwrites the target, because the confirmation is answered automatically'
+    verify:
+      mode: exec
+      setup: 'echo new > a.txt; echo old > b.txt'
+      bind:
+        source: 'a.txt'
+        target: 'b.txt'
+      stdout_regex: '\Anew\n\Z'
+  - id: yes-file
+    desc: 'Create a test file with 1000 equal lines'
+    cmd: 'yes ''{{text}}'' | head -n 1000 > {{file}}; wc -l < {{file}}'
+    danger: 'replaces the file if it already exists'
+    verify:
+      mode: exec
+      bind:
+        text: 'sample line'
+        file: 'big.txt'
+      stdout_regex: '\A *1000\n\Z'
+related:
+  - 'head'
+  - 'seq'
+  - 'xargs'

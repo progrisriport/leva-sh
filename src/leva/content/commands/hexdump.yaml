@@ -1,0 +1,96 @@
+schema: 1
+kind: command
+name: hexdump
+section: "1"
+summary: Show the bytes of a file as hexadecimal, octal or decimal numbers next to their characters.
+explain: >-
+  hexdump reads a file, or standard input, and prints its bytes in a form you can read. The
+  most useful form is -C, which prints an offset, sixteen bytes in hexadecimal and the same
+  bytes as text between vertical bars. Use it to see what is really inside a file: hidden
+  characters, line endings or binary data. -n limits how many bytes to read, -s skips bytes at
+  the start and -e lets you write your own output format.
+intents:
+  - show a file in hex
+  - see the bytes of a file
+  - view binary file content
+  - hex dump with ASCII
+  - find hidden characters in a file
+  - check line endings of a file
+  - print bytes in a custom format
+tags:
+  - bytes
+  - files
+  - debugging
+notes:
+  - kind: macos
+    text: >-
+      Without -v, hexdump replaces any run of identical output lines with a single asterisk, so
+      a file full of zero bytes shows only a few lines. Add -v to print every line.
+  - kind: macos
+    text: >-
+      -s and -n count bytes. For -s you can also write a hexadecimal number with 0x in front, or
+      add b, k, m or g for blocks of 512 bytes, kilobytes, megabytes and gigabytes.
+examples:
+  - id: hexdump-canonical
+    desc: Show the bytes of a file in hex with the matching text on the right
+    cmd: hexdump -C {{file}}
+    verify:
+      mode: exec
+      setup: printf 'Hello\n' > hello.txt
+      bind:
+        file: hello.txt
+      stdout_regex: '\A00000000 +48 65 6c 6c 6f 0a +\|Hello\.\|\n00000006\n\Z'
+  - id: hexdump-length
+    desc: Show only the first 4 bytes
+    cmd: hexdump -C -n 4 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'Hello\n' > hello.txt
+      bind:
+        file: hello.txt
+      stdout_regex: '\A00000000 +48 65 6c 6c +\|Hell\|\n00000004\n\Z'
+  - id: hexdump-skip
+    desc: Skip the first 2 bytes, then show the rest
+    cmd: hexdump -C -s 2 {{file}}
+    verify:
+      mode: exec
+      setup: printf 'Hello\n' > hello.txt
+      bind:
+        file: hello.txt
+      stdout_regex: '\A00000002 +6c 6c 6f 0a +\|llo\.\|\n00000006\n\Z'
+  - id: hexdump-characters
+    desc: Show every byte as a character, which makes the newline visible
+    cmd: hexdump -c {{file}}
+    verify:
+      mode: exec
+      setup: printf 'Hi\n' > hi.txt
+      bind:
+        file: hi.txt
+      stdout_regex: '\A0000000 +H +i +\\n *\n0000003\n\Z'
+  - id: hexdump-format
+    desc: Print one byte at a time in your own format, here two hex digits each
+    cmd: hexdump -v -e '1/1 "%02x " "\n"' {{file}}
+    verify:
+      mode: exec
+      setup: printf 'AB' > ab.txt
+      bind:
+        file: ab.txt
+      stdout_regex: '\A41 \n42 \n\Z'
+  - id: hexdump-all-lines
+    desc: Show a repeated block in full instead of a single asterisk
+    cmd: head -c 48 /dev/zero | hexdump -v -C
+    verify:
+      mode: exec
+      stdout_regex: '\A00000000 .*\n00000010 .*\n00000020 .*\n00000030\n\Z'
+  - id: hexdump-pipe
+    desc: Look at the bytes produced by another command
+    cmd: printf 'a\tb' | hexdump -C
+    verify:
+      mode: exec
+      stdout_regex: '\A00000000 +61 09 62 +\|a\.b\|\n00000003\n\Z'
+related:
+  - xxd
+  - od
+  - dd
+  - strings
+  - cmp

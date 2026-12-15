@@ -1,0 +1,88 @@
+schema: 1
+kind: command
+name: 'seq'
+section: "1"
+summary: 'Print a sequence of numbers, one per line, to count or to drive a loop.'
+explain: >-
+  seq 5 counts from 1 to 5, seq 3 7 from 3 to 7, and with three numbers the middle one is the
+  step, as in seq 0 10 50. It counts down when the first number is larger. -w pads with zeros
+  so every number has the same width, -s puts something other than a newline between the
+  numbers and -f formats each one in the style of printf. It is often combined with a for loop
+  or xargs.
+intents:
+  - 'print numbers from 1 to 10'
+  - 'generate a sequence of numbers'
+  - 'count down'
+  - 'loop a number of times'
+  - 'numbers with leading zeros'
+  - 'generate numbered file names'
+tags:
+  - numbers
+  - scripts
+notes:
+  - kind: zsh-bash
+    text: >-
+      For fixed limits both shells can count without seq: {1..5} expands to 1 2 3 4 5. In bash
+      the limits cannot be variables there, so seq is useful when they are.
+  - kind: bsd-gnu
+    text: >-
+      The -t option, which adds text at the very end of the sequence, belongs to this version;
+      GNU seq does not have it.
+examples:
+  - id: seq-count
+    desc: 'Count from 1 to a number'
+    cmd: 'seq {{last}}'
+    verify:
+      mode: exec
+      bind:
+        last: '3'
+      stdout_regex: '\A1\n2\n3\n\Z'
+  - id: seq-step
+    desc: 'Count in steps'
+    cmd: 'seq {{first}} {{step}} {{last}}'
+    verify:
+      mode: exec
+      bind:
+        first: '0'
+        step: '10'
+        last: '30'
+      stdout_regex: '\A0\n10\n20\n30\n\Z'
+  - id: seq-down
+    desc: 'Count down'
+    cmd: 'seq {{first}} {{last}}'
+    verify:
+      mode: exec
+      bind:
+        first: '3'
+        last: '1'
+      stdout_regex: '\A3\n2\n1\n\Z'
+  - id: seq-padded
+    desc: 'Pad the numbers with zeros to the same width'
+    cmd: 'seq -w {{first}} {{last}}'
+    verify:
+      mode: exec
+      bind:
+        first: '8'
+        last: '10'
+      stdout_regex: '\A08\n09\n10\n\Z'
+  - id: seq-names
+    desc: 'Build numbered file names'
+    cmd: 'seq -f ''photo-%03g.jpg'' {{last}}'
+    verify:
+      mode: exec
+      bind:
+        last: '2'
+      stdout_regex: '\Aphoto-001\.jpg\nphoto-002\.jpg\n\Z'
+  - id: seq-loop
+    desc: 'Repeat a command a number of times'
+    cmd: 'for i in $(seq {{times}}); do echo "round $i"; done'
+    verify:
+      mode: exec
+      bind:
+        times: '2'
+      stdout_regex: '\Around 1\nround 2\n\Z'
+related:
+  - 'printf'
+  - 'xargs'
+  - 'yes'
+  - 'bc'

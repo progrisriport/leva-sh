@@ -1,0 +1,102 @@
+schema: 1
+kind: command
+name: 'xxd'
+section: "1"
+summary: 'Show a file as hexadecimal, and turn a hex dump back into the original bytes.'
+explain: >-
+  xxd prints an offset, the bytes in hexadecimal and the same bytes as text. Its special skill
+  is the way back: -r reads a hex dump and writes the bytes it describes, so you can edit a
+  binary file as text. -p prints only the hex digits, without offsets or text, which is easy to
+  paste elsewhere. -b shows bits instead of hex, and -l and -s choose how much to read and
+  where to start.
+intents:
+  - 'show a file in hexadecimal'
+  - 'convert text to hex'
+  - 'convert hex to text'
+  - 'turn a hex dump back into a binary file'
+  - 'show the bits of a file'
+  - 'edit a binary file as hex'
+  - 'embed a file in c source code'
+tags:
+  - bytes
+  - files
+  - debugging
+notes:
+  - kind: safety
+    text: >-
+      When xxd -r writes to a named output file, it patches the bytes in place and does not cut
+      the file short. Writing with > instead replaces the whole file.
+  - kind: macos
+    text: >-
+      xxd -r never reports a bad dump: it skips what it cannot read. After editing a dump by
+      hand, compare the result with the original. Changes in the text column on the right have
+      no effect.
+examples:
+  - id: xxd-file
+    desc: 'Show a file in hex with its text on the right'
+    cmd: 'xxd {{file}}'
+    verify:
+      mode: exec
+      setup: 'printf ''Hello\n'' > hello.txt'
+      bind:
+        file: 'hello.txt'
+      stdout_regex: '\A00000000: 4865 6c6c 6f0a +Hello\.\n\Z'
+  - id: xxd-plain
+    desc: 'Convert text to plain hex digits'
+    cmd: 'printf ''{{text}}'' | xxd -p'
+    verify:
+      mode: exec
+      bind:
+        text: 'Hi!'
+      stdout_regex: '\A486921\n\Z'
+  - id: xxd-from-hex
+    desc: 'Convert plain hex digits back to text'
+    cmd: 'echo {{hex}} | xxd -r -p'
+    verify:
+      mode: exec
+      bind:
+        hex: '486921'
+      stdout_regex: '\AHi!\Z'
+  - id: xxd-first-bytes
+    desc: 'Show only the first bytes, for example to recognise a file type'
+    cmd: 'xxd -l {{count}} {{file}}'
+    verify:
+      mode: exec
+      setup: 'printf ''PK\003\004rest of it'' > archive.bin'
+      bind:
+        count: '4'
+        file: 'archive.bin'
+      stdout_regex: '\A00000000: 504b 0304 +PK\.\.\n\Z'
+  - id: xxd-bits
+    desc: 'Show the bits of each byte'
+    cmd: 'printf ''{{text}}'' | xxd -b'
+    verify:
+      mode: exec
+      bind:
+        text: 'A'
+      stdout_regex: '\A00000000: 01000001 +A\n\Z'
+  - id: xxd-round-trip
+    desc: 'Save a dump, then rebuild the file from it'
+    cmd: 'xxd {{file}} > dump.txt && xxd -r dump.txt > rebuilt.bin && cmp {{file}} rebuilt.bin && echo same'
+    danger: 'replaces dump.txt and rebuilt.bin if they already exist'
+    verify:
+      mode: exec
+      setup: 'printf ''a secret'' > data.bin'
+      bind:
+        file: 'data.bin'
+      stdout_regex: '\Asame\n\Z'
+  - id: xxd-c-array
+    desc: 'Print a file as a C array'
+    cmd: 'xxd -i {{file}}'
+    verify:
+      mode: exec
+      setup: 'printf ''AB'' > logo.bin'
+      bind:
+        file: 'logo.bin'
+      stdout_regex: 'unsigned char logo_bin\[\] = \{\n +0x41, 0x42\n\};'
+related:
+  - 'hexdump'
+  - 'od'
+  - 'base64'
+  - 'cmp'
+  - 'strings'
