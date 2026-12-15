@@ -49,3 +49,6 @@ scripts/ralph.sh
 # Agent instructions and settings (local only; the Ralph loop copies them into worktrees)
 CLAUDE.md
 .claude/
+
+# pytest-textual-snapshot failure report
+snapshot_report.html

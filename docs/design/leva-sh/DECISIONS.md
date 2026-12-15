@@ -440,8 +440,9 @@ Rules for editing this file:
 - **D-079 Startup measurement (2026-12-15).** Reason: PLAN T-11.1 and NFR-1 (first frame within 300 ms, median, Apple Silicon).
   - `tools/bench_startup.py` starts the installed `leva` in a 120x40 pseudo-terminal and times spawn to header tagline, 10 runs after one warm-up. Over the real index of the development Mac: 276 to 281 ms in four series. No code changed: the budget is met.
   - Where the time goes (approximate): imports 135 ms (half is Textual), `manpath` 16, `sw_vers` 6, fingerprint of the man and executable directories 17, content version 4, the rest Python and the first frame.
-  - The margin is about 20 ms. Next step if it goes: defer the SYSTEM_CHANGED part (`manpath`, `sw_vers`, directory stats, about 40 ms) to a worker after the first frame, as D-020 allows.
+  - Next step if the margin goes: defer the SYSTEM_CHANGED part (`manpath`, `sw_vers`, directory stats, about 40 ms) to a worker after the first frame, as D-020 allows.
   - `test_startup_perf.py` takes the best of up to three medians, and runs only on Apple Silicon outside CI.
+  - Corrected the same day: the shell of those runs had `PYTHONDONTWRITEBYTECODE=1`, so Leva's own modules were compiled at every start (and on Python 3.11 the standard library too: 548 ms). `measure` now lets the warm-up write the bytecode to a temporary directory. Median of an installed app: 250 ms on Python 3.13 and 3.11, a margin of about 50 ms.
 - **D-080 Scrolling the Overview (2026-12-15).** Reason: the first run of the installed app in an 80x24 terminal. Opening a card gave the focus to the example list, and Textual scrolled the list into view: the explanation was off the screen. The notes below the examples could be reached only with the mouse wheel, against "every mouse action has a keyboard equivalent".
   - `CardView.focus_content` moves the focus with `scroll_visible=False`: a card opens, and a tab returns, where its body was.
   - `OverviewExampleList` (Overview only) scrolls the body to the selected example once a cursor key was pressed, so `c` never copies an example that is off the screen.

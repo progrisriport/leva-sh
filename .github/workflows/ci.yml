@@ -1,0 +1,55 @@
+# Manual runs only (D-023): GitHub bills macOS runners at 10x. Triggers are the user's choice (U-6).
+name: CI
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+env:
+  UV_PYTHON_PREFERENCE: only-managed
+
+jobs:
+  static:
+    name: lint, types, architecture
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+      - run: uv lock --check
+      - run: uv run ruff format --check .
+      - run: make lint
+      - run: make type
+      - run: make arch
+
+  test:
+    name: test (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.11", "3.13"]
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install mandoc
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install --yes mandoc
+      - run: uv sync --locked
+      - run: make test
+
+  live:
+    name: live (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+      - run: make live

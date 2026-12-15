@@ -946,7 +946,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
   - no `leva/verify`; no man pages.
 - Accept: `uv run pytest -m integration tests/integration/test_packaging.py -q`; `make check`.
 
-- [ ] T-11.4 CI workflow (manual trigger only, D-023) and Python 3.11 run
+- [x] T-11.4 CI workflow (manual trigger only, D-023) and Python 3.11 run
 - Files: `.github/workflows/ci.yml`, Makefile `py311`.
 - Steps:
   - Jobs: lint, type, arch, test on ubuntu and macOS; live on macOS; `on: workflow_dispatch` only.

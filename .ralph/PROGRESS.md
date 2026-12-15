@@ -670,3 +670,8 @@
 ## 2026-12-15T15:42:24+01:00 repair: Overview scrolling — DONE
 - Interactive session, no Ralph. The user asked to install leva on this Mac today: `uv tool install` from the repo with the locked versions; `leva doctor` all ok, first run builds 3433 entries in 8 s. The installed app in an 80x24 terminal showed the two Overview scrolling bugs fixed here (D-080).
 - make check green (2516 passed). Next: T-11.4.
+
+## 2026-12-15T15:54:38+01:00 T-11.4 CI workflow and Python 3.11 — DONE
+- Interactive session, no Ralph. `ci.yml` (manual only) and its test; the workflow has never run on GitHub (U-6). `make py311` found that the benchmark measured uncompiled modules (`PYTHONDONTWRITEBYTECODE=1` in the shell); fixed, 250 ms on both versions (D-079).
+- `snapshot_report.html` had been committed by mistake in `489fcde`: removed and ignored.
+- make py311 and make check green (2520 passed each). Next: T-11.5.

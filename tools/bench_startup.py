@@ -96,9 +96,15 @@ def time_to_header(
 
 
 def measure(home: Path, env: Mapping[str, str], runs: int = RUNS) -> list[float]:
-    """Return the startup times of `runs` starts over the index in `home`, after one warm-up."""
-    child = {**env, "LEVA_HOME": str(home)}
-    times = [time_to_header([str(LEVA)], child) for _ in range(runs + 1)]
+    """Return the startup times of `runs` starts over the index in `home`, after one warm-up.
+
+    The starts load compiled modules, as an installed `leva` does: the warm-up writes them to a
+    temporary directory, whatever `PYTHONDONTWRITEBYTECODE` says.
+    """
+    child = {key: value for key, value in env.items() if key != "PYTHONDONTWRITEBYTECODE"}
+    with tempfile.TemporaryDirectory(prefix="leva-pycache-") as cache:
+        child |= {"LEVA_HOME": str(home), "PYTHONPYCACHEPREFIX": cache}
+        times = [time_to_header([str(LEVA)], child) for _ in range(runs + 1)]
     return times[1:]
 
 
