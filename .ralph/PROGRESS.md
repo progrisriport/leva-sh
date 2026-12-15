@@ -675,3 +675,7 @@
 - Interactive session, no Ralph. `ci.yml` (manual only) and its test; the workflow has never run on GitHub (U-6). `make py311` found that the benchmark measured uncompiled modules (`PYTHONDONTWRITEBYTECODE=1` in the shell); fixed, 250 ms on both versions (D-079).
 - `snapshot_report.html` had been committed by mistake in `489fcde`: removed and ignored.
 - make py311 and make check green (2520 passed each). Next: T-11.5.
+
+## 2026-12-15T15:58:29+01:00 T-11.5 Documentation — DONE
+- Interactive session, no Ralph. README rewritten for an installed 0.1.0 (not released), LICENSE-CONTENT path wording, `tests/unit/test_readme.py` keeps options, keys and the curated count current.
+- make check green (2528 passed). Next: documentation check by the morasca agent (requested by the user), then T-11.R.

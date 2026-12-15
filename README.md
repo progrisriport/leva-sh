@@ -59,25 +59,35 @@ flowchart LR
     index --> search["Search"] --> card["Card"] --> clip["Clipboard"]
 ```
 
-## Try it
+## Install
 
-Requires macOS, Python 3.11+ and [uv](https://docs.astral.sh/uv/).
+Requires macOS and [uv](https://docs.astral.sh/uv/), which brings Python 3.11+ if
+you do not have it.
 
 ```
-git clone <this repo> && cd leva-sh
-uv sync
-uv run leva
+git clone https://github.com/progrisriport/leva-sh.git
+uv tool install ./leva-sh
+leva
 ```
 
 The first launch builds the index, which takes about ten seconds and 60 MB of
-disk. To try it without touching your real data directory, use an isolated one:
+disk; after that Leva starts in about a quarter of a second. If something looks
+wrong, run `leva doctor`.
+
+| | |
+|---|---|
+| Update | `git pull` in the clone, then `uv tool install --reinstall ./leva-sh` |
+| Uninstall | `uv tool uninstall leva`, then delete the two folders below |
+| Index | `~/Library/Application Support/leva/` |
+| Log | `~/Library/Logs/leva/` |
+
+To try it without installing anything or touching those folders:
 
 ```
-LEVA_HOME=$(mktemp -d) uv run leva
+cd leva-sh && LEVA_HOME=$(mktemp -d) uv run leva
 ```
 
-A packaged install (`pipx install leva` or a Homebrew tap) is planned, not
-available yet.
+There is no package on PyPI or Homebrew yet.
 
 ## Usage
 
@@ -87,6 +97,7 @@ leva <words>         open the card of that command, or search for the words
 leva --rebuild       rebuild the index without the TUI
 leva --version       show the leva and content versions
 leva --about         show version, index facts, licences and attribution
+leva --help          show the options
 leva doctor          check the installation (--offline: skip man pages and index)
 ```
 
@@ -95,7 +106,10 @@ Inside the TUI:
 | Key | Action |
 |---|---|
 | `/` | search |
-| `↑` `↓`, `j` `k` | move |
+| `↑` `↓`, `j` `k` | move; in the Manual tab: scroll |
+| `PgUp` `PgDn` | page up / down, also in the overview and the manual |
+| `g` `G`, `Home` `End` | first / last line or result |
+| `Shift+←` `Shift+→` | in the Manual tab: scroll sideways |
 | `Enter` | open the highlighted result or copy the highlighted example |
 | `1`–`5` | card tabs: Overview, Examples, Subcommands, Related, Manual |
 | `←` `→`, `h` `l` | previous / next tab |
@@ -107,28 +121,36 @@ Inside the TUI:
 | `a` | about |
 | `?` | help |
 | `Esc` | back / close |
-| `q`, `Ctrl+C` | quit |
+| `q`, `Ctrl+C` | quit (`q` only outside the search box) |
+
+The mouse works too: click a result, a tab, an example (it is copied) or a related
+command, and scroll with the wheel.
+
+### Configuration
+
+Optional, in `~/Library/Application Support/leva/config.toml`:
+
+```toml
+sections = ["1", "8"]                  # man sections to index
+extra_bin_dirs = ["~/bin"]             # more folders of commands
+extra_man_paths = ["~/share/man"]      # more folders of man pages
+```
+
+Run `leva --rebuild` after a change.
 
 ## Status
 
-In development, usable from source. The TUI, the CLI and `leva doctor` work;
-curated content and the final polish are still in progress.
-Last updated 2026-12-10: 70 of 97 planned tasks done.
+Version 0.1.0, not released yet: complete and usable from source.
+Last updated 2026-12-15.
 
-| Phase | Scope | State |
-|---|---|---|
-| 0 | Foundations, conventions, spikes | done |
-| 1 | Domain types, placeholders, paths, clipboard, config | done |
-| 2 | System sources, man page parsing, subcommands | done |
-| 3 | Curated content: schema, validation, loaders | done |
-| 4 | Index storage (SQLite + FTS5) and repository | done |
-| 5 | Search and library | done |
-| 6 | Ingest (building the index from this Mac) | done |
-| 7 | Example verification and first curated commands | done |
-| 8 | TUI | done, except the new visual conventions |
-| 9 | CLI and `doctor` | done |
-| 10 | Curated content expansion | in progress (86 of 150+ commands curated) |
-| 11 | Performance, robustness, polish | planned |
+- 198 curated commands with 1236 examples, all verified: 65% by running them in a
+  sandbox, the rest against the manual.
+- About 3400 commands indexed on the development Mac (macOS 27).
+- 50 "I forgot the command" queries: the right one is in the first three results
+  48 times. On 30 other queries, not used for tuning, 27 times.
+
+Known limits: long summaries wrap in the result list; the placeholders of an
+example are not highlighted; the interface and the content are in English only.
 
 Recipes are planned for v1.x and tutorials for v2.
 
@@ -138,8 +160,10 @@ Recipes are planned for v1.x and tutorials for v2.
 |---|---|
 | `make check` | lock check, ruff, format check, mypy strict, import contracts, tests with coverage, coverage gate |
 | `make test` | tests (without the live macOS suite) |
+| `make py311` | tests on Python 3.11 |
 | `make live` | tests against this Mac's real man pages and executables |
 | `make verify CMD=<name>` | rebuild the index, then verify the curated examples of one command in a sandbox |
+| `uv run python -m tools.bench_startup` | measure the startup time |
 
 Curated commands live in `src/leva/content/commands/<name>.yaml`; see
 `docs/CONTENT-GUIDE.md` for how to write one. Design documents are in

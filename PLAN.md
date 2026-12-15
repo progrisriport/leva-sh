@@ -955,7 +955,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
 
 - [ ] U-6 [USER] Decide whether to enable push/PR triggers for CI (GitHub Actions minutes cost; macOS runners bill at 10x). Non-blocking.
 
-- [ ] T-11.5 Documentation
+- [x] T-11.5 Documentation
 - Files: `README.md`, `LICENSE-CONTENT` (path wording `src/leva/content/`), `docs/CONTENT-GUIDE.md`.
 - Steps: status, features, keys table, usage, install from source (documented only, not executed), development commands, content authoring, licences/attribution.
 - Accept: README covers every CLI flag and every binding in DITS §14; `make check`.
