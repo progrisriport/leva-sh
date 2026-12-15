@@ -1,0 +1,64 @@
+# Gold set of "I forgot the command" queries for the live search test (T-10.18, PRD §7).
+# The queries are how a person would type them. They were written before the first measurement:
+# when the test fails, tune intents or Weights, never a query (PLAN T-10.18).
+# `expect` lists every command that is a good answer; one of them in the top 3 is a hit.
+
+# files and folders
+- {query: compress a folder, expect: [tar, zip]}
+- {query: unpack a tar.gz file, expect: [tar]}
+- {query: open a zip file, expect: [unzip]}
+- {query: rename a file, expect: [mv]}
+- {query: delete a folder and everything in it, expect: [rm]}
+- {query: copy a folder, expect: [cp, ditto]}
+- {query: make a new folder, expect: [mkdir]}
+- {query: show hidden files, expect: [ls]}
+- {query: find a file by name, expect: [find, mdfind]}
+- {query: how big is this folder, expect: [du]}
+- {query: free disk space, expect: [df]}
+- {query: create a symbolic link, expect: [ln]}
+- {query: make a script executable, expect: [chmod]}
+- {query: change the owner of a file, expect: [chown]}
+- {query: remove quarantine from an app, expect: [xattr]}
+- {query: compare two files, expect: [diff, cmp]}
+
+# text
+- {query: search for text in files, expect: [grep]}
+- {query: replace a word in a file, expect: [sed]}
+- {query: count lines in a file, expect: [wc]}
+- {query: remove duplicate lines, expect: [uniq, sort]}
+- {query: sort lines by number, expect: [sort]}
+- {query: show the last lines of a log, expect: [tail]}
+- {query: follow a log file live, expect: [tail]}
+- {query: extract a column from a csv, expect: [cut, awk]}
+- {query: pretty print json, expect: [jq]}
+- {query: convert to uppercase, expect: [tr, dd]}
+
+# processes and system
+- {query: kill a process by name, expect: [killall, pkill]}
+- {query: what is using port 8080, expect: [lsof]}
+- {query: list running processes, expect: [ps, top]}
+- {query: which macos version do i have, expect: [sw_vers]}
+- {query: keep the mac awake, expect: [caffeinate]}
+- {query: how long has the computer been on, expect: [uptime]}
+- {query: run a command every day, expect: [crontab, launchctl]}
+- {query: measure how long a command takes, expect: [time]}
+- {query: set an environment variable, expect: [export]}
+- {query: reload my zshrc, expect: [source]}
+- {query: make a shortcut for a long command, expect: [alias]}
+
+# network
+- {query: download a file from a url, expect: [curl]}
+- {query: what is my ip address, expect: [ifconfig, networksetup]}
+- {query: check if a site is reachable, expect: [ping, curl]}
+- {query: copy a file to a server, expect: [scp, sftp, openrsync]}
+- {query: log in to a remote machine, expect: [ssh]}
+- {query: create an ssh key, expect: [ssh-keygen]}
+- {query: look up the dns of a domain, expect: [dig, nslookup, host]}
+
+# macOS and development
+- {query: take a screenshot, expect: [screencapture]}
+- {query: copy output to the clipboard, expect: [pbcopy]}
+- {query: make the mac talk, expect: [say]}
+- {query: resize an image, expect: [sips]}
+- {query: undo the last commit, expect: [git, git-reset, git-revert]}
+- {query: eject a usb drive, expect: [diskutil, hdiutil]}

@@ -9,7 +9,7 @@ explain: >-
   redirects unless you add -L, so a download that turns out empty or very small usually needs
   it. It can also send data, which makes it the usual tool for trying out a web API.
 intents:
-  - download a file from the internet
+  - download a file from the internet by its url
   - save a web page
   - resume a download
   - check if a website is up

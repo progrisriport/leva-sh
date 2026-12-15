@@ -13,7 +13,7 @@ explain: >-
   whole folder tree.
 intents:
   - make a file executable
-  - make a script runnable
+  - make a script executable so i can run it
   - change file permissions
   - remove write permission for others
   - make a file read only

@@ -640,3 +640,8 @@
 - `true`/`false` carry `section: "1"` and quoted names (YAML booleans). `od` pads its last line, so its regexes end with `\s*\Z`.
 - Cumulative stats: 1236 examples, exec 804 (65.0%), static 432 (35.0%), skip 0.
 - Live attach tests 11 passed; make check green (2485 passed), on macOS 27.3.
+
+## 2026-12-15T15:01:54+01:00 T-10.18 Live gold set (50 queries) — DONE
+- Interactive session, no Ralph. `tests/live/gold_queries.yaml` (50 queries written before measuring) and `tests/live/test_gold_set.py` (well-formed set; top-3 share >= 90%).
+- First run 43/50; after adding everyday wordings to the intents of five cards 48/50 (96%). Control set of 30 unseen queries: 27/30. Details and the two known misses in D-077.
+- make live 1269 passed; make check green (2485 passed).

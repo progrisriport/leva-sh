@@ -11,7 +11,7 @@ explain: >-
   other connections safely, for example to reach a database on the server from your Mac.
 intents:
   - connect to a server
-  - log in to another computer
+  - log in to another computer or a remote machine
   - run a command on a server
   - access a remote machine
   - use an ssh key

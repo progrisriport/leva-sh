@@ -11,6 +11,7 @@ explain: >-
 intents:
   - is my internet working
   - check if a server is up
+  - check if a site or a computer is reachable
   - measure network latency
   - is a website down
   - am i losing packets

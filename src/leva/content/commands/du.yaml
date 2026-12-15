@@ -11,6 +11,7 @@ explain: >-
   into sort to find what takes the most space.
 intents:
   - how much space does a folder use
+  - see how big a folder is
   - find the biggest folders
   - show folder sizes in human readable form
   - get the total size of a directory
