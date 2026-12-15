@@ -963,7 +963,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
 - [x] T-11.R Phase 11 review (RC on everything touched)
 - Accept: review note; `make check`.
 
-- [ ] T-FINAL Full quality gate
+- [x] T-FINAL Full quality gate
 - Steps:
   1. Run `make check` (ruff check, ruff format --check, `mypy --strict` on src+tools, `lint-imports`, arch tests, pytest non-live with the coverage gates).
   2. Run `make live`: ingest coverage, curated examples, gold set ≥90%, clipboard round trip.

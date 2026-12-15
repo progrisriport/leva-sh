@@ -683,3 +683,6 @@
 ## 2026-12-15T16:09:08+01:00 T-11.R Phase 11 review — DONE
 - Interactive session, no Ralph. Review note `reviews/phase-11.md`; documentation audit by the morasca agent (read-only), its findings verified and fixed. New D-081.
 - make check and make py311 green (2528 passed each). Next: T-FINAL.
+
+## 2026-12-15T16:09:11+01:00 T-FINAL Full quality gate — DONE
+- Interactive session, no Ralph. All eight steps pass, see `reviews/final.md`. Only T-8.11 (U-2) and the [USER] tasks are open; steps 1-7 run again when T-8.11 is done.
