@@ -1,0 +1,66 @@
+schema: 1
+kind: command
+name: bundle
+section: "1"
+summary: Install and use the exact gems that a Ruby project needs.
+explain: >-
+  bundle reads the Gemfile of a project and installs the gems listed there. It writes
+  the versions it chose in Gemfile.lock, so everyone gets the same ones. Put bundle exec
+  before a command to run it with those gems and not with the ones installed on the Mac.
+intents:
+  - install the gems of a project
+  - start a ruby project
+  - run a command with the gems of the project
+  - update the gems of a project
+tags:
+  - development
+  - ruby
+  - packages
+notes:
+  - kind: macos
+    text: >-
+      The Ruby of macOS is version 2.6, too old for many current gems. For a project of
+      your own install a newer one, for example with brew install ruby, and put it first
+      in your PATH.
+examples:
+  - id: bundle-init
+    desc: Create an empty Gemfile
+    cmd: bundle init
+    verify:
+      mode: exec
+      files_exist:
+        - Gemfile
+  - id: bundle-install
+    desc: Install the gems of the project
+    cmd: bundle install
+    verify:
+      mode: static
+      reason: needs the network, which the sandbox denies
+  - id: bundle-exec
+    desc: Run a command with those gems
+    cmd: bundle exec {{command}}
+    verify:
+      mode: static
+      reason: needs the gems of a project
+  - id: bundle-add
+    desc: Add a gem to the project
+    cmd: bundle add {{gem}}
+    verify:
+      mode: static
+      reason: needs the network, which the sandbox denies
+  - id: bundle-update
+    desc: Update one gem
+    cmd: bundle update {{gem}}
+    verify:
+      mode: static
+      reason: needs the network, which the sandbox denies
+  - id: bundle-outdated
+    desc: See which gems have a newer version
+    cmd: bundle outdated
+    verify:
+      mode: static
+      reason: needs the network, which the sandbox denies
+related:
+  - gem
+  - ruby
+  - rake

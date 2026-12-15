@@ -1,0 +1,90 @@
+schema: 1
+kind: command
+name: jar
+summary: Pack Java classes into one .jar file, or list and extract one.
+explain: >-
+  A .jar file holds the classes and the other files of a Java program, so that it can be
+  shared as one file. It is a zip archive with a manifest, a small text file that can
+  name the class to start. The options work like those of tar: c creates, t lists, x
+  extracts, and f is followed by the file name.
+intents:
+  - create a jar file
+  - see what is inside a jar
+  - extract a jar file
+  - make a runnable jar
+  - package a java program
+tags:
+  - development
+  - java
+  - archives
+notes:
+  - kind: macos
+    text: >-
+      macOS has no Java of its own: without a JDK this command only shows a message.
+      Install one from adoptium.net or with Homebrew; /usr/libexec/java_home -V lists
+      the ones you have.
+  - kind: safety
+    text: >-
+      Extracting writes into the current folder and replaces files that have the same
+      name. Add --keep-old-files on a recent JDK, or extract in an empty folder.
+examples:
+  - id: jar-create
+    desc: Pack a folder of classes
+    cmd: jar cf {{file}} -C {{folder}} .
+    danger: replaces the .jar file without asking if it already exists
+    verify:
+      mode: exec
+      setup: mkdir out && echo a > out/a.txt
+      bind:
+        file: 'app.jar'
+        folder: 'out'
+      files_exist:
+        - app.jar
+  - id: jar-runnable
+    desc: Make a .jar that java -jar can start
+    cmd: jar cfe {{file}} {{class}} -C {{folder}} . && java -jar {{file}}
+    danger: replaces the .jar file without asking if it already exists
+    verify:
+      mode: exec
+      setup: printf 'public class Hello {\n  public static void main(String[] args) {\n    System.out.println("hello " + args.length);\n  }\n}\n' > Hello.java && javac -d out Hello.java
+      bind:
+        file: 'app.jar'
+        class: 'Hello'
+        folder: 'out'
+      stdout_regex: '^hello 0$'
+  - id: jar-list
+    desc: List what is inside
+    cmd: jar tf {{file}}
+    verify:
+      mode: exec
+      setup: echo a > a.txt && jar cf app.jar a.txt
+      bind:
+        file: 'app.jar'
+      stdout_regex: '^a\.txt$'
+  - id: jar-extract
+    desc: Extract everything into the current folder
+    cmd: jar xf {{file}}
+    danger: replaces files of the same name in the current folder without asking
+    verify:
+      mode: exec
+      setup: echo a > a.txt && jar cf app.jar a.txt && rm a.txt
+      bind:
+        file: 'app.jar'
+      files_exist:
+        - a.txt
+        - META-INF/MANIFEST.MF
+  - id: jar-manifest
+    desc: Read the manifest
+    cmd: unzip -p {{file}} META-INF/MANIFEST.MF
+    verify:
+      mode: exec
+      setup: echo a > a.txt && jar cf app.jar a.txt
+      bind:
+        file: 'app.jar'
+      stdout_contains:
+        - 'Manifest-Version: 1.0'
+related:
+  - java
+  - javac
+  - unzip
+  - tar

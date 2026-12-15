@@ -1,0 +1,68 @@
+schema: 1
+kind: command
+name: docker-compose
+summary: Start several containers together from one file.
+explain: >-
+  The file compose.yaml describes the containers of a project, for example a web server
+  and its database. docker-compose up starts them all and down stops and removes them.
+  With up -d they run in the background and you get the terminal back.
+intents:
+  - start all the containers of a project
+  - run docker compose
+  - stop docker compose
+  - see the logs of all containers
+tags:
+  - development
+  - containers
+notes:
+  - kind: macos
+    text: >-
+      docker is not part of macOS: this card appears only on a Mac where it is
+      installed. Get it with Docker Desktop, and open that app first: without it docker
+      says that it cannot connect to the daemon.
+  - kind: macos
+    text: >-
+      Newer guides write docker compose, with a space: it is the same tool.
+examples:
+  - id: docker-compose-up
+    desc: Start everything and follow the output
+    cmd: docker-compose up
+    verify:
+      mode: static
+      reason: docker-compose is not part of macOS and is not on the PATH of the sandbox
+  - id: docker-compose-down
+    desc: Stop and remove the containers
+    cmd: docker-compose down
+    verify:
+      mode: static
+      reason: docker-compose is not part of macOS and is not on the PATH of the sandbox
+  - id: docker-compose-ps
+    desc: List the containers of the project
+    cmd: docker-compose ps
+    verify:
+      mode: static
+      reason: docker-compose is not part of macOS and is not on the PATH of the sandbox
+  - id: docker-compose-logs
+    desc: Read the output of one service
+    cmd: docker-compose logs {{service}}
+    verify:
+      mode: static
+      reason: docker-compose is not part of macOS and is not on the PATH of the sandbox
+  - id: docker-compose-build
+    desc: Build the images again
+    cmd: docker-compose build
+    verify:
+      mode: static
+      reason: docker-compose is not part of macOS and is not on the PATH of the sandbox
+  - id: docker-compose-exec
+    desc: Open a shell in a service
+    cmd: docker-compose exec {{service}} sh
+    verify:
+      mode: static
+      reason: docker-compose is not part of macOS and is not on the PATH of the sandbox
+related:
+  - docker
+  - kubectl
+help_probe:
+  args: ["--help"]
+  profile: two-col

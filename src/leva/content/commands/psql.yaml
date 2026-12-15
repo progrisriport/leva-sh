@@ -1,0 +1,69 @@
+schema: 1
+kind: command
+name: psql
+section: "1"
+summary: Query a PostgreSQL database.
+explain: >-
+  psql connects to a PostgreSQL server and lets you write SQL. End every query with a
+  semicolon, or it keeps waiting. Commands that start with a backslash are its own: \l
+  lists the databases, \dt the tables, \d with a name describes a table and \q leaves.
+intents:
+  - connect to a postgres database
+  - list postgres tables
+  - run a sql file in postgres
+  - export a postgres query to csv
+tags:
+  - development
+  - databases
+  - sql
+notes:
+  - kind: macos
+    text: >-
+      psql is not part of macOS: this card appears only on a Mac where it is installed.
+      It comes with PostgreSQL; with Homebrew, brew install libpq is enough for psql
+      alone.
+  - kind: macos
+    text: >-
+      An error about the socket .s.PGSQL.5432 means that the server is not running. With
+      Homebrew start it with brew services start and the name of the formula.
+examples:
+  - id: psql-connect
+    desc: Open a database on this Mac
+    cmd: psql {{database}}
+    verify:
+      mode: static
+      reason: psql is not part of macOS and is not on the PATH of the sandbox
+  - id: psql-remote
+    desc: Connect to another computer
+    cmd: psql -h {{host}} -U {{user}} {{database}}
+    verify:
+      mode: static
+      reason: psql is not part of macOS and is not on the PATH of the sandbox
+  - id: psql-list
+    desc: List the databases
+    cmd: psql -l
+    verify:
+      mode: static
+      reason: psql is not part of macOS and is not on the PATH of the sandbox
+  - id: psql-query
+    desc: Run one query and leave
+    cmd: psql -c '{{query}}' {{database}}
+    verify:
+      mode: static
+      reason: psql is not part of macOS and is not on the PATH of the sandbox
+  - id: psql-file
+    desc: Run the SQL of a file
+    cmd: psql -f {{file}} {{database}}
+    verify:
+      mode: static
+      reason: psql is not part of macOS and is not on the PATH of the sandbox
+  - id: psql-csv
+    desc: Save the result of a query as CSV
+    cmd: psql --csv -c '{{query}}' {{database}} > {{file}}
+    danger: replaces the file if it already exists
+    verify:
+      mode: static
+      reason: psql is not part of macOS and is not on the PATH of the sandbox
+related:
+  - sqlite3
+  - brew

@@ -1,0 +1,94 @@
+schema: 1
+kind: command
+name: keytool
+summary: Manage the keys and certificates that Java programs use.
+explain: >-
+  Java keeps keys and certificates in a keystore, a file protected by a password.
+  keytool creates one, lists what is in it and adds certificates to it. You meet it when
+  you sign an Android app, or when a Java program must trust a server with a certificate
+  of its own.
+intents:
+  - create a java keystore
+  - list the certificates in a keystore
+  - add a certificate to java
+  - make a key to sign an android app
+tags:
+  - development
+  - java
+  - security
+  - certificates
+notes:
+  - kind: macos
+    text: >-
+      macOS has no Java of its own: without a JDK this command only shows a message.
+      Install one from adoptium.net or with Homebrew; /usr/libexec/java_home -V lists
+      the ones you have.
+  - kind: safety
+    text: >-
+      Keep the keystore and its password in a safe place: without them you cannot sign
+      an update of your app. A password written with -storepass stays in the history of
+      the shell: leave the option out and keytool asks for it.
+examples:
+  - id: keytool-create
+    desc: Create a keystore with a new key
+    cmd: keytool -genkeypair -keystore {{keystore}} -alias {{alias}} -keyalg RSA -validity 10000 -dname CN={{name}} -storepass {{password}}
+    verify:
+      mode: exec
+      bind:
+        keystore: 'my.jks'
+        alias: 'app'
+        name: 'Leva'
+        password: 'secret1'
+      files_exist:
+        - my.jks
+  - id: keytool-list
+    desc: List what a keystore holds
+    cmd: keytool -list -keystore {{keystore}} -storepass {{password}}
+    verify:
+      mode: exec
+      setup: keytool -genkeypair -keystore my.jks -alias app -keyalg RSA -dname CN=Leva -storepass secret1
+      bind:
+        keystore: 'my.jks'
+        password: 'secret1'
+      stdout_regex: '^app, '
+  - id: keytool-export
+    desc: Save the certificate of a key to a file
+    cmd: keytool -exportcert -rfc -keystore {{keystore}} -alias {{alias}} -file {{certificate}} -storepass {{password}}
+    danger: replaces the certificate file if it already exists
+    verify:
+      mode: exec
+      setup: keytool -genkeypair -keystore my.jks -alias app -keyalg RSA -dname CN=Leva -storepass secret1
+      bind:
+        keystore: 'my.jks'
+        alias: 'app'
+        certificate: 'app.pem'
+        password: 'secret1'
+      files_exist:
+        - app.pem
+  - id: keytool-import
+    desc: Trust the certificate of a server
+    cmd: keytool -importcert -noprompt -keystore {{keystore}} -alias {{alias}} -file {{certificate}} -storepass {{password}}
+    verify:
+      mode: exec
+      setup: keytool -genkeypair -keystore my.jks -alias app -keyalg RSA -dname CN=Leva -storepass secret1 && keytool -exportcert -rfc -keystore my.jks -alias app -file app.pem -storepass secret1
+      bind:
+        keystore: 'trust.jks'
+        alias: 'server'
+        certificate: 'app.pem'
+        password: 'secret1'
+      files_exist:
+        - trust.jks
+  - id: keytool-certificate
+    desc: Read a certificate file
+    cmd: keytool -printcert -file {{certificate}}
+    verify:
+      mode: exec
+      setup: keytool -genkeypair -keystore my.jks -alias app -keyalg RSA -dname CN=Leva -storepass secret1 && keytool -exportcert -rfc -keystore my.jks -alias app -file app.pem -storepass secret1
+      bind:
+        certificate: 'app.pem'
+      stdout_contains:
+        - 'CN=Leva'
+related:
+  - openssl
+  - security
+  - java

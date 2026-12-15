@@ -1,0 +1,55 @@
+schema: 1
+kind: command
+name: leaks
+section: "1"
+summary: Find memory that a program allocated and never freed.
+explain: >-
+  leaks looks at a running program and lists the blocks of memory that nothing points to
+  any more: the program cannot free them, so it grows over time. With -atExit it starts
+  the program for you and checks it when it ends, which is the easiest way for a small
+  program.
+intents:
+  - find memory leaks
+  - check a c program for leaks
+  - why does my program use more and more memory
+  - valgrind for mac
+tags:
+  - development
+  - c
+  - debugging
+notes:
+  - kind: macos
+    text: >-
+      valgrind does not support current Macs: leaks is the usual replacement. Set
+      MallocStackLogging=1 before you start the program to see where each block was
+      allocated.
+examples:
+  - id: leaks-program
+    desc: Run a program and check it when it ends
+    cmd: leaks -atExit -- ./{{program}}
+    verify:
+      mode: static
+      reason: needs the permission to inspect another process, which the sandbox denies
+  - id: leaks-process
+    desc: Check a program that is running, by name or process id
+    cmd: leaks {{process}}
+    verify:
+      mode: static
+      reason: needs the permission to inspect another process, which the sandbox denies
+  - id: leaks-stacks
+    desc: Show where the lost memory was allocated
+    cmd: MallocStackLogging=1 leaks -atExit -- ./{{program}}
+    verify:
+      mode: static
+      reason: needs the permission to inspect another process, which the sandbox denies
+  - id: leaks-quiet
+    desc: 'Show less: only the leaks'
+    cmd: leaks -quiet {{process}}
+    verify:
+      mode: static
+      reason: needs the permission to inspect another process, which the sandbox denies
+related:
+  - sample
+  - lldb
+  - clang
+  - top

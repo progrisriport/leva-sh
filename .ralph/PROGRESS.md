@@ -695,3 +695,8 @@
 - Interactive session, no Ralph. Asked for by the user after the first use of the app; decisions in D-082.
 - The tests of the tabs inside the preview were removed with the feature. The README screenshots still show the old screen.
 - make check green (2538 passed); gold set 48 of 50.
+
+## 2026-12-15T21:03:59+01:00 curated cards for programming (D-083) — DONE
+- Interactive session, no Ralph. Asked for by the user; list of the cards and what was left out in D-083.
+- make check green (2538 passed); live suite green (1455 passed); gold set 48 of 50.
+- Open: tools in ~/.local/bin and ~/.bun/bin (uv, bun) are not indexed (D-004), so they cannot have a card.

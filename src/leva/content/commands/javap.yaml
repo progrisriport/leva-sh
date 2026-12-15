@@ -1,0 +1,75 @@
+schema: 1
+kind: command
+name: javap
+summary: 'Look inside a compiled Java class: its methods, fields and bytecode.'
+explain: >-
+  javap reads a .class file and prints what the class offers, also when you do not have
+  its source. Without options it shows the members that other classes can use; -p adds
+  the private ones and -c the bytecode, the instructions that the virtual machine runs.
+  It works on the classes of Java itself too.
+intents:
+  - see the methods of a java class
+  - show java bytecode
+  - inspect a class file
+  - which java version was a class compiled for
+tags:
+  - development
+  - java
+notes:
+  - kind: macos
+    text: >-
+      macOS has no Java of its own: without a JDK this command only shows a message.
+      Install one from adoptium.net or with Homebrew; /usr/libexec/java_home -V lists
+      the ones you have.
+examples:
+  - id: javap-members
+    desc: Show the methods and fields of a class
+    cmd: javap {{file}}
+    verify:
+      mode: exec
+      setup: printf 'public class Hello {\n  public static void main(String[] args) {\n    System.out.println("hello " + args.length);\n  }\n}\n' > Hello.java && javac Hello.java
+      bind:
+        file: 'Hello.class'
+      stdout_contains:
+        - 'public static void main(java.lang.String[]);'
+  - id: javap-private
+    desc: Include the private members
+    cmd: javap -p {{file}}
+    verify:
+      mode: exec
+      setup: printf 'class A { private int secret; }\n' > A.java && javac A.java
+      bind:
+        file: 'A.class'
+      stdout_contains:
+        - 'private int secret;'
+  - id: javap-bytecode
+    desc: Show the bytecode
+    cmd: javap -c {{file}}
+    verify:
+      mode: exec
+      setup: printf 'public class Hello {\n  public static void main(String[] args) {\n    System.out.println("hello " + args.length);\n  }\n}\n' > Hello.java && javac Hello.java
+      bind:
+        file: 'Hello.class'
+      stdout_regex: '^ +\d+: getstatic'
+  - id: javap-library
+    desc: Look up a class of Java itself
+    cmd: javap {{class}}
+    verify:
+      mode: exec
+      bind:
+        class: 'java.lang.Runnable'
+      stdout_contains:
+        - 'public abstract void run();'
+  - id: javap-version
+    desc: 'Find the class version: 61 is Java 17, 65 is Java 21'
+    cmd: javap -v {{file}} | grep major
+    verify:
+      mode: exec
+      setup: printf 'public class Hello {\n  public static void main(String[] args) {\n    System.out.println("hello " + args.length);\n  }\n}\n' > Hello.java && javac --release 17 Hello.java
+      bind:
+        file: 'Hello.class'
+      stdout_regex: 'major version: 61$'
+related:
+  - javac
+  - java
+  - jdeps

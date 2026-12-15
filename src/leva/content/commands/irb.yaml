@@ -1,0 +1,47 @@
+schema: 1
+kind: command
+name: irb
+section: "1"
+summary: Try Ruby line by line.
+explain: >-
+  irb opens a prompt where you type Ruby and see the value of every line after the sign
+  =>. Leave it with exit. It is handy to try a method or to make a quick calculation.
+intents:
+  - try ruby code
+  - ruby interactive prompt
+  - test a line of ruby
+tags:
+  - development
+  - ruby
+notes:
+  - kind: macos
+    text: >-
+      The Ruby of macOS is version 2.6, too old for many current gems. For a project of
+      your own install a newer one, for example with brew install ruby, and put it first
+      in your PATH.
+examples:
+  - id: irb-open
+    desc: Open the prompt
+    cmd: irb
+    verify:
+      mode: static
+      reason: opens a prompt, which needs a terminal
+  - id: irb-library
+    desc: Load a library first
+    cmd: irb -r {{library}}
+    verify:
+      mode: static
+      reason: opens a prompt, which needs a terminal
+  - id: irb-pipe
+    desc: Run one line and see its value
+    cmd: echo '{{code}}' | irb -f
+    verify:
+      mode: exec
+      bind:
+        code: '6 * 7'
+      stdout_regex: '^42$'
+related:
+  - ruby
+  - gem
+  - python3
+  - jshell

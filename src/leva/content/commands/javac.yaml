@@ -1,0 +1,96 @@
+schema: 1
+kind: command
+name: javac
+summary: Compile Java source files into classes that java can run.
+explain: >-
+  javac reads .java files and writes a .class file for each class in them. Then java
+  runs the result: javac Hello.java, then java Hello. With -d the classes go to a folder
+  of their own, so they do not mix with the sources.
+intents:
+  - compile a java program
+  - compile java files
+  - turn java into class files
+  - check java code for errors
+tags:
+  - development
+  - java
+notes:
+  - kind: macos
+    text: >-
+      macOS has no Java of its own: without a JDK this command only shows a message.
+      Install one from adoptium.net or with Homebrew; /usr/libexec/java_home -V lists
+      the ones you have.
+  - kind: macos
+    text: >-
+      A class compiled with a newer JDK does not run on an older Java: it stops with
+      UnsupportedClassVersionError. Use --release with the older version.
+examples:
+  - id: javac-file
+    desc: Compile a program and run it
+    cmd: javac {{file}} && java {{class}}
+    verify:
+      mode: exec
+      setup: printf 'public class Hello {\n  public static void main(String[] args) {\n    System.out.println("hello " + args.length);\n  }\n}\n' > Hello.java
+      bind:
+        file: 'Hello.java'
+        class: 'Hello'
+      stdout_regex: '^hello 0$'
+  - id: javac-folder
+    desc: Put the classes in a folder of their own
+    cmd: javac -d {{folder}} {{file}}
+    verify:
+      mode: exec
+      setup: printf 'public class Hello {\n  public static void main(String[] args) {\n    System.out.println("hello " + args.length);\n  }\n}\n' > Hello.java
+      bind:
+        folder: 'out'
+        file: 'Hello.java'
+      files_exist:
+        - out/Hello.class
+  - id: javac-all
+    desc: Compile every source file of a folder
+    cmd: javac -d {{folder}} {{sources}}/*.java
+    verify:
+      mode: exec
+      setup: mkdir src && cd src && printf 'public class Hello {\n  public static void main(String[] args) {\n    System.out.println("hello " + args.length);\n  }\n}\n' > Hello.java
+      bind:
+        folder: 'out'
+        sources: 'src'
+      files_exist:
+        - out/Hello.class
+  - id: javac-library
+    desc: Compile with a library
+    cmd: javac -cp {{library}} {{file}}
+    verify:
+      mode: exec
+      setup: printf 'public class Util { static int two() { return 2; } }\n' > Util.java && javac Util.java && jar --create --file util.jar Util.class && rm Util.java Util.class && printf 'public class App { int x = Util.two(); }\n' > App.java
+      bind:
+        library: 'util.jar'
+        file: 'App.java'
+      files_exist:
+        - App.class
+  - id: javac-release
+    desc: Compile for an older Java
+    cmd: javac --release {{version}} {{file}}
+    verify:
+      mode: exec
+      setup: printf 'public class Hello {\n  public static void main(String[] args) {\n    System.out.println("hello " + args.length);\n  }\n}\n' > Hello.java
+      bind:
+        version: '17'
+        file: 'Hello.java'
+      files_exist:
+        - Hello.class
+  - id: javac-warnings
+    desc: Show every warning
+    cmd: javac -Xlint:all {{file}} 2>&1
+    verify:
+      mode: exec
+      setup: printf 'import java.util.*;\npublic class A { List x = new ArrayList(); }\n' > A.java
+      bind:
+        file: 'A.java'
+      stdout_contains:
+        - '[rawtypes]'
+related:
+  - java
+  - jar
+  - javap
+  - mvn

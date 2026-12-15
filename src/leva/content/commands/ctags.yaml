@@ -1,0 +1,50 @@
+schema: 1
+kind: command
+name: ctags
+section: "1"
+summary: Index the functions of your code so that an editor can jump to them.
+explain: >-
+  ctags writes a file called tags that says where each function is defined. vim reads
+  it: put the cursor on a name and press Ctrl-] to jump to its definition, Ctrl-T to
+  come back. Run it again after big changes.
+intents:
+  - jump to a function definition in vim
+  - index source code
+  - list the functions in a c file
+tags:
+  - development
+  - c
+notes:
+  - kind: macos
+    text: >-
+      The ctags of macOS is the old BSD one: it knows C, Pascal, Fortran, yacc, lex and
+      Lisp, and has no -R. For other languages install universal-ctags with Homebrew.
+examples:
+  - id: ctags-files
+    desc: Index the C files of the folder
+    cmd: ctags *.c && cat tags
+    verify:
+      mode: exec
+      setup: printf 'int add(int a, int b)\n{\n  return a+b;\n}\n' > add.c
+      stdout_regex: '^add\tadd\.c\t'
+  - id: ctags-list
+    desc: List the functions with their line numbers
+    cmd: ctags -x {{file}}
+    verify:
+      mode: exec
+      setup: printf 'int add(int a, int b)\n{\n  return a+b;\n}\n' > add.c
+      bind:
+        file: 'add.c'
+      stdout_regex: '^add +1 +add\.c'
+  - id: ctags-folders
+    desc: Index the C files of every folder
+    cmd: find . -name '*.c' | xargs ctags
+    verify:
+      mode: exec
+      setup: mkdir lib && printf 'int add(int a, int b)\n{\n  return a+b;\n}\n' > lib/add.c
+      files_exist:
+        - tags
+related:
+  - vim
+  - grep
+  - nm

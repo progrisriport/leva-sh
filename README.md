@@ -5,7 +5,7 @@
 Leva is a terminal encyclopedia of shell commands for macOS. Type a command, or
 what you want to do, and get a clear explanation with examples ready to copy.
 
-![Searching for "compress a folder": the results on the left, the card of tar on the right](docs/images/search.png)
+![Searching for "compress a folder": the results on the left, a preview of tar on the right](docs/images/search.png)
 
 ## Why
 
@@ -39,8 +39,8 @@ builtins installed on this machine. Curated cards add notes on where macOS
 differs from GNU/Linux.
 
 **Stays on your Mac.** Leva makes no network connections. To build the index it runs
-only `mandoc`, `manpath`, `sw_vers` and the command lists of `brew` and
-`launchctl`; to copy, `pbcopy`.
+only `mandoc`, `manpath`, `sw_vers` and the command lists of `brew`, `launchctl`,
+`docker`, `docker-compose` and `kubectl`; to copy, `pbcopy`.
 
 ## Where the content comes from
 
@@ -51,7 +51,8 @@ only `mandoc`, `manpath`, `sw_vers` and the command lists of `brew` and
 | [tldr-pages](https://tldr.sh) | a snapshot with more examples for thousands of commands |
 
 Curated examples are tested: most run in a sandbox and have their output checked;
-those that cannot run safely there are checked against the manual instead.
+those that cannot run there are checked against the manual instead. A tool without a
+manual, such as npm or docker, is only checked to exist.
 
 ```mermaid
 flowchart LR
@@ -146,8 +147,8 @@ Run `leva --rebuild` after a change.
 Version 0.1.0, not released yet: complete and usable from source.
 Last updated 2026-12-15.
 
-- 198 curated commands with 1236 examples, all verified: 65% by running them in a
-  sandbox, the rest against the manual.
+- 234 curated commands with 1420 examples, all verified: 63% by running them in a
+  sandbox, the rest against the manual, or only by name when the tool has none.
 - About 3400 commands indexed on the development Mac (macOS 27).
 - 50 "I forgot the command" queries: the right one is in the first three results
   48 times. Five cards were tuned on queries that had failed; on 30 other queries,

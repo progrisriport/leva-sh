@@ -1,0 +1,70 @@
+schema: 1
+kind: command
+name: mvn
+summary: Build, test and package a Java project with Maven.
+explain: >-
+  mvn reads pom.xml, the file that describes the project, and downloads the libraries
+  listed there. You name the step to reach and it runs all the ones before it: compile,
+  test, package, install. The result goes to the folder target.
+intents:
+  - build a maven project
+  - run java tests
+  - package a java project
+  - see the dependencies of a java project
+  - skip tests in maven
+tags:
+  - development
+  - java
+  - build
+notes:
+  - kind: macos
+    text: >-
+      mvn is not part of macOS: this card appears only on a Mac where it is installed.
+      Install it with brew install maven.
+  - kind: macos
+    text: >-
+      If the project has a file called mvnw, use ./mvnw in place of mvn: it runs the
+      version of Maven that the project wants.
+examples:
+  - id: mvn-compile
+    desc: Compile the code
+    cmd: mvn compile
+    verify:
+      mode: static
+      reason: mvn is not part of macOS and is not on the PATH of the sandbox
+  - id: mvn-test
+    desc: Run the tests
+    cmd: mvn test
+    verify:
+      mode: static
+      reason: mvn is not part of macOS and is not on the PATH of the sandbox
+  - id: mvn-package
+    desc: Build the .jar or .war file
+    cmd: mvn package
+    verify:
+      mode: static
+      reason: mvn is not part of macOS and is not on the PATH of the sandbox
+  - id: mvn-clean
+    desc: Delete the old results and build again
+    cmd: mvn clean package
+    danger: deletes the folder target with everything in it
+    verify:
+      mode: static
+      reason: mvn is not part of macOS and is not on the PATH of the sandbox
+  - id: mvn-install
+    desc: Build it and make it available to your other projects
+    cmd: mvn install
+    verify:
+      mode: static
+      reason: mvn is not part of macOS and is not on the PATH of the sandbox
+  - id: mvn-tree
+    desc: Show the tree of the libraries in use
+    cmd: mvn dependency:tree
+    verify:
+      mode: static
+      reason: mvn is not part of macOS and is not on the PATH of the sandbox
+related:
+  - java
+  - javac
+  - make
+  - brew

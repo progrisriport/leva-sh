@@ -1,0 +1,70 @@
+schema: 1
+kind: command
+name: gem
+section: "1"
+summary: Install Ruby packages, called gems.
+explain: >-
+  gem downloads libraries and tools written in Ruby and installs them. The gems of a
+  project are usually listed in a Gemfile and handled by bundle, so use gem for the
+  tools that you want everywhere.
+intents:
+  - install a ruby gem
+  - list ruby gems
+  - where are my gems installed
+  - update ruby gems
+tags:
+  - development
+  - ruby
+  - packages
+notes:
+  - kind: macos
+    text: >-
+      The Ruby of macOS is version 2.6, too old for many current gems. For a project of
+      your own install a newer one, for example with brew install ruby, and put it first
+      in your PATH.
+  - kind: safety
+    text: >-
+      Do not use sudo gem install with the Ruby of macOS: it writes into a folder that
+      the system owns. Use another Ruby.
+examples:
+  - id: gem-install
+    desc: Install a gem
+    cmd: gem install {{gem}}
+    verify:
+      mode: static
+      reason: needs the network, which the sandbox denies
+  - id: gem-list
+    desc: List the installed gems
+    cmd: gem list
+    verify:
+      mode: exec
+      stdout_regex: '^json \('
+  - id: gem-where
+    desc: Show where gems are installed
+    cmd: gem environment gemdir
+    verify:
+      mode: exec
+      stdout_regex: '^/.*Ruby'
+  - id: gem-contents
+    desc: List the files of a gem
+    cmd: gem contents {{gem}}
+    verify:
+      mode: static
+      reason: depends on the installed gems
+  - id: gem-update
+    desc: Update every gem
+    cmd: gem update
+    verify:
+      mode: static
+      reason: needs the network, which the sandbox denies
+  - id: gem-uninstall
+    desc: Remove a gem
+    cmd: gem uninstall {{gem}}
+    verify:
+      mode: static
+      reason: changes the installed gems
+related:
+  - bundle
+  - ruby
+  - brew
+  - npm

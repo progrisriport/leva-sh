@@ -1,0 +1,63 @@
+schema: 1
+kind: command
+name: jdeps
+summary: Show which packages and modules a Java program needs.
+explain: >-
+  jdeps reads classes or a .jar and lists the packages they use and where those come
+  from. Use it to find out which parts of Java a program needs, or whether it relies on
+  internal classes that a newer Java may remove.
+intents:
+  - what does a jar depend on
+  - find java dependencies
+  - which java modules do i need
+  - check java internal apis
+tags:
+  - development
+  - java
+notes:
+  - kind: macos
+    text: >-
+      macOS has no Java of its own: without a JDK this command only shows a message.
+      Install one from adoptium.net or with Homebrew; /usr/libexec/java_home -V lists
+      the ones you have.
+examples:
+  - id: jdeps-packages
+    desc: List the packages that a .jar uses
+    cmd: jdeps {{file}}
+    verify:
+      mode: exec
+      setup: printf 'public class Hello {\n  public static void main(String[] args) {\n    System.out.println("hello " + args.length);\n  }\n}\n' > Hello.java && javac Hello.java && jar cf app.jar Hello.class
+      bind:
+        file: 'app.jar'
+      stdout_regex: '-> java\.io'
+  - id: jdeps-summary
+    desc: Show only the modules
+    cmd: jdeps -s {{file}}
+    verify:
+      mode: exec
+      setup: printf 'public class Hello {\n  public static void main(String[] args) {\n    System.out.println("hello " + args.length);\n  }\n}\n' > Hello.java && javac Hello.java && jar cf app.jar Hello.class
+      bind:
+        file: 'app.jar'
+      stdout_contains:
+        - 'app.jar -> java.base'
+  - id: jdeps-modules
+    desc: Print the modules as a list for jlink
+    cmd: jdeps --print-module-deps {{file}}
+    verify:
+      mode: exec
+      setup: printf 'public class Hello {\n  public static void main(String[] args) {\n    System.out.println("hello " + args.length);\n  }\n}\n' > Hello.java && javac Hello.java && jar cf app.jar Hello.class
+      bind:
+        file: 'app.jar'
+      stdout_regex: '\Ajava\.base\n'
+  - id: jdeps-internals
+    desc: Look for internal classes that may go away
+    cmd: jdeps --jdk-internals {{file}}
+    verify:
+      mode: exec
+      setup: printf 'public class Hello {\n  public static void main(String[] args) {\n    System.out.println("hello " + args.length);\n  }\n}\n' > Hello.java && javac Hello.java && jar cf app.jar Hello.class
+      bind:
+        file: 'app.jar'
+related:
+  - javap
+  - jar
+  - java

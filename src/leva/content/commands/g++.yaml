@@ -1,0 +1,85 @@
+schema: 1
+kind: command
+name: g++
+summary: Compile C++ programs. On macOS this name runs clang++.
+explain: >-
+  g++ turns C++ source code into a program and links the C++ library, which gcc alone
+  does not do. Give it the source files and a name for the result with -o. The common
+  commands of Linux guides work here too.
+intents:
+  - compile a c++ program with g++
+  - compile cpp file
+  - use c++20
+  - build a c++ program
+tags:
+  - development
+  - c++
+notes:
+  - kind: macos
+    text: >-
+      On macOS g++ is not the GNU compiler: it runs Apple clang. The real one comes from
+      Homebrew with its version in the name, for example g++-15.
+  - kind: macos
+    text: >-
+      Apple clang uses an old version of C++ unless you ask: features such as auto give
+      a warning and newer ones an error. Add -std=c++17 or -std=c++20.
+  - kind: bsd-gnu
+    text: >-
+      The header bits/stdc++.h, common in programming contests, belongs to the GNU
+      compiler and is missing here: include the headers you need.
+examples:
+  - id: g++-build
+    desc: Compile a program and run it
+    cmd: g++ {{file}} -o {{program}} && ./{{program}}
+    verify:
+      mode: exec
+      setup: printf '#include <iostream>\nint main(){ auto word = "hello"; std::cout << word << "\\n"; }\n' > hello.cpp
+      bind:
+        file: 'hello.cpp'
+        program: 'hello'
+      stdout_regex: '\Ahello\n'
+  - id: g++-standard
+    desc: Use a newer version of the language
+    cmd: g++ -std=c++20 {{file}} -o {{program}} && ./{{program}}
+    verify:
+      mode: exec
+      setup: printf '#include <iostream>\n#include <numbers>\nint main(){ std::cout << std::numbers::pi << "\\n"; }\n' > pi.cpp
+      bind:
+        file: 'pi.cpp'
+        program: 'pi'
+      stdout_regex: '\A3\.14159\n'
+  - id: g++-warnings
+    desc: Compile with the common warnings
+    cmd: g++ -Wall -Wextra {{file}} -o {{program}} 2>&1
+    verify:
+      mode: exec
+      setup: echo 'int main(){int x; return 0;}' > a.cpp
+      bind:
+        file: 'a.cpp'
+        program: 'a'
+      stdout_contains:
+        - 'warning: unused variable ''x'''
+  - id: g++-fast
+    desc: Compile a faster program
+    cmd: g++ -O2 {{file}} -o {{program}} && ./{{program}}
+    verify:
+      mode: exec
+      setup: printf '#include <iostream>\nint main(){ auto word = "hello"; std::cout << word << "\\n"; }\n' > hello.cpp
+      bind:
+        file: 'hello.cpp'
+        program: 'hello'
+      stdout_regex: '\Ahello\n'
+  - id: g++-all
+    desc: Build one program from every C++ file of the folder
+    cmd: g++ *.cpp -o {{program}} && ./{{program}}
+    verify:
+      mode: exec
+      setup: printf '#include <iostream>\nint main(){ auto word = "hello"; std::cout << word << "\\n"; }\n' > hello.cpp
+      bind:
+        program: 'hello'
+      stdout_regex: '\Ahello\n'
+related:
+  - clang++
+  - gcc
+  - make
+  - lldb

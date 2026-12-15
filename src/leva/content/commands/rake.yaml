@@ -1,0 +1,64 @@
+schema: 1
+kind: command
+name: rake
+summary: Run the tasks of a Ruby project.
+explain: >-
+  rake is like make for Ruby. A file called Rakefile describes tasks, such as running
+  the tests or preparing a database, and rake followed by a name runs one. Without a
+  name it runs the task called default.
+intents:
+  - run a rake task
+  - list the tasks of a ruby project
+  - run the tests of a ruby project
+tags:
+  - development
+  - ruby
+  - build
+notes:
+  - kind: macos
+    text: >-
+      The Ruby of macOS is version 2.6, too old for many current gems. For a project of
+      your own install a newer one, for example with brew install ruby, and put it first
+      in your PATH.
+  - kind: macos
+    text: >-
+      In a project with a Gemfile write bundle exec rake, so that the task finds the
+      right gems.
+examples:
+  - id: rake-default
+    desc: Run the default task
+    cmd: rake
+    verify:
+      mode: exec
+      setup: 'printf ''desc "Say hello"\ntask :hello do\n  puts "hello"\nend\ntask :clean do\n  puts "clean"\nend\ntask default: :hello\n'' > Rakefile'
+      stdout_regex: '\Ahello\n'
+  - id: rake-task
+    desc: Run one task
+    cmd: rake {{task}}
+    verify:
+      mode: exec
+      setup: 'printf ''desc "Say hello"\ntask :hello do\n  puts "hello"\nend\ntask :clean do\n  puts "clean"\nend\ntask default: :hello\n'' > Rakefile'
+      bind:
+        task: 'clean'
+      stdout_regex: '\Aclean\n'
+  - id: rake-list
+    desc: List the tasks with their descriptions
+    cmd: rake -T
+    verify:
+      mode: exec
+      setup: 'printf ''desc "Say hello"\ntask :hello do\n  puts "hello"\nend\ntask :clean do\n  puts "clean"\nend\ntask default: :hello\n'' > Rakefile'
+      stdout_regex: '^rake hello +# Say hello'
+  - id: rake-dry-run
+    desc: See what a task would run, without running it
+    cmd: rake -n {{task}} 2>&1
+    verify:
+      mode: exec
+      setup: 'printf ''desc "Say hello"\ntask :hello do\n  puts "hello"\nend\ntask :clean do\n  puts "clean"\nend\ntask default: :hello\n'' > Rakefile'
+      bind:
+        task: 'hello'
+      stdout_contains:
+        - '(dry run) hello'
+related:
+  - bundle
+  - ruby
+  - make

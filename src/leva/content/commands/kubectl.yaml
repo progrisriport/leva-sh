@@ -1,0 +1,77 @@
+schema: 1
+kind: command
+name: kubectl
+summary: Control the programs that run in a Kubernetes cluster.
+explain: >-
+  Kubernetes runs containers on a group of machines, the cluster. kubectl talks to it:
+  get lists things, describe explains one, logs shows its output. A pod is the smallest
+  unit, one or more containers. To create or change things you write them in a file and
+  send it with kubectl apply and the option -f.
+intents:
+  - list kubernetes pods
+  - see the logs of a pod
+  - switch kubernetes cluster
+  - why does my pod not start
+tags:
+  - development
+  - containers
+  - kubernetes
+notes:
+  - kind: macos
+    text: >-
+      kubectl is not part of macOS: this card appears only on a Mac where it is
+      installed. It comes with Docker Desktop, or from Homebrew.
+  - kind: safety
+    text: >-
+      Check the cluster with kubectl config current-context before you change or delete
+      something: it is easy to be on the wrong one.
+examples:
+  - id: kubectl-pods
+    desc: List the pods
+    cmd: kubectl get pods
+    verify:
+      mode: static
+      reason: kubectl is not part of macOS and is not on the PATH of the sandbox
+  - id: kubectl-describe
+    desc: See the details and the latest events of a pod
+    cmd: kubectl describe pod {{pod}}
+    verify:
+      mode: static
+      reason: kubectl is not part of macOS and is not on the PATH of the sandbox
+  - id: kubectl-logs
+    desc: Read the output of a pod
+    cmd: kubectl logs {{pod}}
+    verify:
+      mode: static
+      reason: kubectl is not part of macOS and is not on the PATH of the sandbox
+  - id: kubectl-contexts
+    desc: List the clusters you can use
+    cmd: kubectl config get-contexts
+    verify:
+      mode: static
+      reason: kubectl is not part of macOS and is not on the PATH of the sandbox
+  - id: kubectl-switch
+    desc: Move to another cluster
+    cmd: kubectl config use-context {{context}}
+    verify:
+      mode: static
+      reason: kubectl is not part of macOS and is not on the PATH of the sandbox
+  - id: kubectl-forward
+    desc: Reach a port of a pod from your Mac
+    cmd: kubectl port-forward {{pod}} {{local_port}}:{{pod_port}}
+    verify:
+      mode: static
+      reason: kubectl is not part of macOS and is not on the PATH of the sandbox
+  - id: kubectl-delete
+    desc: Delete a pod
+    cmd: kubectl delete pod {{pod}}
+    danger: stops the pod at once; it comes back only if something such as a deployment manages it
+    verify:
+      mode: static
+      reason: kubectl is not part of macOS and is not on the PATH of the sandbox
+related:
+  - docker
+  - docker-compose
+help_probe:
+  args: ["--help"]
+  profile: two-col

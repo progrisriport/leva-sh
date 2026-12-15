@@ -1,0 +1,54 @@
+schema: 1
+kind: command
+name: c++filt
+section: "1"
+summary: Turn the coded names of C++ functions back into readable ones.
+explain: >-
+  The C++ compiler stores a function such as add(int, int) under a coded name, for
+  example __Z3addii, which is what you find in linker errors and crash reports. c++filt
+  prints the readable name. It also reads text from a pipe and translates only the names
+  in it.
+intents:
+  - read c++ symbol names
+  - demangle a c++ name
+  - understand a c++ linker error
+tags:
+  - development
+  - c++
+notes:
+  - kind: macos
+    text: >-
+      Names on macOS start with one more underscore than on Linux: __Z in place of _Z.
+examples:
+  - id: c++filt-name
+    desc: Translate one name
+    cmd: c++filt {{name}}
+    verify:
+      mode: exec
+      bind:
+        name: '__Z3addii'
+      stdout_regex: '\Aadd\(int, int\)\n'
+  - id: c++filt-pipe
+    desc: Read the functions of an object file
+    cmd: nm {{file}} | c++filt
+    verify:
+      mode: exec
+      setup: printf 'int add(int a, int b){return a+b;}\n' > add.cpp && clang++ -c add.cpp
+      bind:
+        file: 'add.o'
+      stdout_contains:
+        - 'T add(int, int)'
+  - id: c++filt-file
+    desc: Translate the names in a saved error message
+    cmd: c++filt < {{file}}
+    verify:
+      mode: exec
+      setup: echo 'undefined symbol __Z3addii in main.o' > error.txt
+      bind:
+        file: 'error.txt'
+      stdout_contains:
+        - 'undefined symbol add(int, int) in main.o'
+related:
+  - nm
+  - clang++
+  - otool-classic

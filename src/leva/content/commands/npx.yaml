@@ -1,0 +1,54 @@
+schema: 1
+kind: command
+name: npx
+summary: Run a JavaScript command without installing it first.
+explain: >-
+  npx looks for the command in the project, and if it is not there it downloads the
+  package, runs it and leaves your project as it was. It is the usual way to create a
+  new project from a template or to run a tool that the project has installed.
+intents:
+  - run a npm package without installing
+  - create a new react app
+  - run a tool of my project
+  - use a node tool once
+tags:
+  - development
+  - javascript
+  - packages
+notes:
+  - kind: macos
+    text: >-
+      npx is not part of macOS: this card appears only on a Mac where it is installed.
+      It comes with node, together with npm.
+  - kind: safety
+    text: >-
+      npx downloads and runs the code of others: check the spelling of the name. It asks
+      before it downloads a package.
+examples:
+  - id: npx-run
+    desc: Run a command, downloading it if needed
+    cmd: npx {{package}}
+    verify:
+      mode: static
+      reason: npx is not part of macOS and is not on the PATH of the sandbox
+  - id: npx-version
+    desc: Run a given version
+    cmd: npx {{package}}@{{version}}
+    verify:
+      mode: static
+      reason: npx is not part of macOS and is not on the PATH of the sandbox
+  - id: npx-create
+    desc: Create a project from a template
+    cmd: npx create-vite {{folder}}
+    verify:
+      mode: static
+      reason: npx is not part of macOS and is not on the PATH of the sandbox
+  - id: npx-typescript
+    desc: Check the TypeScript of a project that has it installed
+    cmd: npx tsc
+    verify:
+      mode: static
+      reason: npx is not part of macOS and is not on the PATH of the sandbox
+related:
+  - npm
+  - node

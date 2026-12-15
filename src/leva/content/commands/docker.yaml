@@ -1,0 +1,87 @@
+schema: 1
+kind: command
+name: docker
+summary: Run programs in containers, isolated from the rest of your Mac.
+explain: >-
+  An image is a packed program with everything it needs; a container is one running copy
+  of it. docker run starts a container from an image and downloads the image the first
+  time. Common options of docker run are -it to type in it, --rm to delete it when it
+  ends, -d to leave it in the background and -p 8080:80 to reach its port 80 on port
+  8080 of the Mac.
+intents:
+  - run a docker container
+  - list running containers
+  - build a docker image
+  - see the logs of a container
+  - open a shell in a container
+  - free space used by docker
+tags:
+  - development
+  - containers
+notes:
+  - kind: macos
+    text: >-
+      docker is not part of macOS: this card appears only on a Mac where it is
+      installed. Get it with Docker Desktop, and open that app first: without it docker
+      says that it cannot connect to the daemon.
+  - kind: macos
+    text: >-
+      Containers run Linux in a small virtual machine. On Apple silicon an image made
+      only for Intel is slower: look for one for arm64.
+examples:
+  - id: docker-run
+    desc: Start a container from an image
+    cmd: docker run {{image}}
+    verify:
+      mode: static
+      reason: docker is not part of macOS and is not on the PATH of the sandbox
+  - id: docker-ps
+    desc: List the running containers
+    cmd: docker ps
+    verify:
+      mode: static
+      reason: docker is not part of macOS and is not on the PATH of the sandbox
+  - id: docker-build
+    desc: Build an image from the Dockerfile of this folder
+    cmd: docker build .
+    verify:
+      mode: static
+      reason: docker is not part of macOS and is not on the PATH of the sandbox
+  - id: docker-images
+    desc: List the images you have
+    cmd: docker images
+    verify:
+      mode: static
+      reason: docker is not part of macOS and is not on the PATH of the sandbox
+  - id: docker-logs
+    desc: Read what a container printed
+    cmd: docker logs {{container}}
+    verify:
+      mode: static
+      reason: docker is not part of macOS and is not on the PATH of the sandbox
+  - id: docker-exec
+    desc: Run a command in a running container
+    cmd: docker exec {{container}} {{command}}
+    verify:
+      mode: static
+      reason: docker is not part of macOS and is not on the PATH of the sandbox
+  - id: docker-stop
+    desc: Stop a container
+    cmd: docker stop {{container}}
+    verify:
+      mode: static
+      reason: docker is not part of macOS and is not on the PATH of the sandbox
+  - id: docker-prune
+    desc: Free the space of what is not used
+    cmd: docker system prune
+    danger: deletes stopped containers, unused networks, dangling images and build cache
+    verify:
+      mode: static
+      reason: docker is not part of macOS and is not on the PATH of the sandbox
+related:
+  - docker-compose
+  - kubectl
+  - brew
+help_probe:
+  args: ["--help"]
+  profile: two-col

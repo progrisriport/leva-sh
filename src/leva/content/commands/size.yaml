@@ -1,0 +1,55 @@
+schema: 1
+kind: command
+name: size
+section: "1"
+summary: Show how much space the code and the data of a program take.
+explain: >-
+  size reads a compiled program and prints how many bytes its segments need: __TEXT
+  holds the code and the constants, __DATA the variables. It tells you what makes a
+  program big, while ls -l only gives the size of the file.
+intents:
+  - how big is the code of a program
+  - why is my binary so big
+  - size of program sections
+tags:
+  - development
+  - c
+notes:
+  - kind: bsd-gnu
+    text: >-
+      The columns are the segments of Mach-O, the format of macOS programs, not the
+      text, data and bss of Linux.
+examples:
+  - id: size-program
+    desc: Show the size of each segment
+    cmd: size {{program}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c && clang hello.c -o hello
+      bind:
+        program: 'hello'
+      stdout_contains:
+        - '__TEXT'
+  - id: size-sections
+    desc: Show every section in detail
+    cmd: size -m {{program}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c && clang hello.c -o hello
+      bind:
+        program: 'hello'
+      stdout_contains:
+        - 'Section __text'
+  - id: size-hex
+    desc: Use hexadecimal numbers
+    cmd: size -m -x {{program}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c && clang hello.c -o hello
+      bind:
+        program: 'hello'
+      stdout_regex: 'Segment __TEXT: 0x'
+related:
+  - nm
+  - strip
+  - ls

@@ -1,0 +1,86 @@
+schema: 1
+kind: command
+name: java
+summary: Run Java programs.
+explain: >-
+  java starts a program written in Java. You can give it the name of a compiled class, a
+  .jar file with -jar, or, from Java 11 on, a single source file directly, with no need
+  to compile it first. When you give a class, write its name without .class; -cp says in
+  which folders and .jar files to look for it.
+intents:
+  - run a java program
+  - run a jar file
+  - which java version do i have
+  - run a java file without compiling
+  - give java more memory
+tags:
+  - development
+  - java
+notes:
+  - kind: macos
+    text: >-
+      macOS has no Java of its own: without a JDK this command only shows a message.
+      Install one from adoptium.net or with Homebrew; /usr/libexec/java_home -V lists
+      the ones you have.
+  - kind: macos
+    text: >-
+      With several versions installed, the newest one runs unless you set JAVA_HOME:
+      export JAVA_HOME=$(/usr/libexec/java_home -v 21).
+examples:
+  - id: java-source
+    desc: Run a single source file, without compiling it
+    cmd: java {{file}}
+    verify:
+      mode: exec
+      setup: printf 'public class Hello {\n  public static void main(String[] args) {\n    System.out.println("hello " + args.length);\n  }\n}\n' > Hello.java
+      bind:
+        file: 'Hello.java'
+      stdout_regex: '^hello 0$'
+  - id: java-class
+    desc: Run a compiled class from the current folder
+    cmd: java -cp . {{class}}
+    verify:
+      mode: exec
+      setup: printf 'public class Hello {\n  public static void main(String[] args) {\n    System.out.println("hello " + args.length);\n  }\n}\n' > Hello.java && javac Hello.java
+      bind:
+        class: 'Hello'
+      stdout_regex: '^hello 0$'
+  - id: java-jar
+    desc: Run a .jar file
+    cmd: java -jar {{file}}
+    verify:
+      mode: exec
+      setup: printf 'public class Hello {\n  public static void main(String[] args) {\n    System.out.println("hello " + args.length);\n  }\n}\n' > Hello.java && javac Hello.java && jar --create --file app.jar --main-class Hello Hello.class
+      bind:
+        file: 'app.jar'
+      stdout_regex: '^hello 0$'
+  - id: java-arguments
+    desc: Pass arguments to the program
+    cmd: java {{file}} {{arguments}}
+    verify:
+      mode: exec
+      setup: printf 'public class Hello {\n  public static void main(String[] args) {\n    System.out.println("hello " + args.length);\n  }\n}\n' > Hello.java
+      bind:
+        file: 'Hello.java'
+        arguments: 'one two'
+      stdout_regex: '^hello 2$'
+  - id: java-memory
+    desc: Let the program use up to 2 GB of memory
+    cmd: java -Xmx2g -jar {{file}}
+    verify:
+      mode: exec
+      setup: printf 'public class Hello {\n  public static void main(String[] args) {\n    System.out.println("hello " + args.length);\n  }\n}\n' > Hello.java && javac Hello.java && jar --create --file app.jar --main-class Hello Hello.class
+      bind:
+        file: 'app.jar'
+      stdout_regex: '^hello 0$'
+  - id: java-version
+    desc: Show the version
+    cmd: java --version
+    verify:
+      mode: exec
+      stdout_regex: '^(openjdk|java) \d+'
+related:
+  - javac
+  - jar
+  - jshell
+  - mvn

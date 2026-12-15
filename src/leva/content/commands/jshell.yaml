@@ -1,0 +1,47 @@
+schema: 1
+kind: command
+name: jshell
+summary: Try Java line by line, without writing a class.
+explain: >-
+  jshell opens a prompt where you type Java and see the result at once: expressions,
+  variables and methods, with no class and no main around them. /exit leaves it, /list
+  shows what you typed and /save keeps it in a file. Given a file, it runs the lines in
+  it first; --class-path adds the classes of a library.
+intents:
+  - try java code quickly
+  - java interactive prompt
+  - test a line of java
+  - java repl
+tags:
+  - development
+  - java
+notes:
+  - kind: macos
+    text: >-
+      macOS has no Java of its own: without a JDK this command only shows a message.
+      Install one from adoptium.net or with Homebrew; /usr/libexec/java_home -V lists
+      the ones you have.
+examples:
+  - id: jshell-open
+    desc: Open the prompt
+    cmd: jshell
+    verify:
+      mode: static
+      reason: jshell talks to a helper program over the local network, which the sandbox denies
+  - id: jshell-file
+    desc: Run the lines of a file, then stay in the prompt
+    cmd: jshell {{file}}
+    verify:
+      mode: static
+      reason: jshell talks to a helper program over the local network, which the sandbox denies
+  - id: jshell-pipe
+    desc: Run one line and leave
+    cmd: echo '{{code}}' | jshell -
+    verify:
+      mode: static
+      reason: jshell talks to a helper program over the local network, which the sandbox denies
+related:
+  - java
+  - javac
+  - irb
+  - python3

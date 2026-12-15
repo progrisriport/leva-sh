@@ -1,0 +1,54 @@
+schema: 1
+kind: command
+name: sample
+section: "1"
+summary: See what a running program is busy with.
+explain: >-
+  sample pauses a program many times a second, notes which functions are running and
+  prints a summary as a tree. Functions with high counts are where the time goes. It
+  needs no change to the program, so it also works when an app is stuck.
+intents:
+  - why is my program slow
+  - profile a program
+  - what is a frozen app doing
+  - find slow functions
+tags:
+  - development
+  - debugging
+  - processes
+notes:
+  - kind: macos
+    text: >-
+      You can sample your own programs; those of other users and of the system need
+      administrator rights. Activity Monitor has the same feature under Sample Process.
+examples:
+  - id: sample-process
+    desc: Watch a program for ten seconds
+    cmd: sample {{process}}
+    verify:
+      mode: static
+      reason: needs the permission to inspect another process, which the sandbox denies
+  - id: sample-seconds
+    desc: Choose how many seconds to watch
+    cmd: sample {{process}} {{seconds}}
+    verify:
+      mode: static
+      reason: needs the permission to inspect another process, which the sandbox denies
+  - id: sample-file
+    desc: Save the report to a file
+    cmd: sample {{process}} {{seconds}} -file {{file}}
+    danger: replaces the file if it already exists
+    verify:
+      mode: static
+      reason: needs the permission to inspect another process, which the sandbox denies
+  - id: sample-wait
+    desc: Wait for a program to start, then watch it
+    cmd: sample {{process}} -wait
+    verify:
+      mode: static
+      reason: needs the permission to inspect another process, which the sandbox denies
+related:
+  - leaks
+  - top
+  - ps
+  - lldb

@@ -1,0 +1,84 @@
+schema: 1
+kind: command
+name: patch
+section: "1"
+summary: Apply the changes saved in a diff file.
+explain: >-
+  A patch file, made with diff -u or git diff, lists the lines to add and to remove.
+  patch finds those lines in your files and changes them. With -p1 it ignores the first
+  part of each path, which is what you need for a patch made by git.
+intents:
+  - apply a patch file
+  - apply a diff
+  - undo a patch
+  - use a .patch file
+tags:
+  - development
+  - files
+notes:
+  - kind: safety
+    text: >-
+      Try with -C first: it checks the patch without touching anything. What does not
+      fit is saved in a file ending in .rej.
+  - kind: bsd-gnu
+    text: >-
+      In a git repository git apply or git am is often a better choice: git apply
+      changes nothing when one part does not fit.
+examples:
+  - id: patch-apply
+    desc: Apply a patch to the files it names
+    cmd: patch < {{patch}} && cat {{file}}
+    danger: changes your files in place, keep a copy or use -b
+    verify:
+      mode: exec
+      setup: printf 'one\ntwo\n' > a.txt && printf 'one\nTWO\n' > b.txt; diff -u a.txt b.txt > fix.patch; true
+      bind:
+        patch: 'fix.patch'
+        file: 'a.txt'
+      stdout_regex: '^TWO$'
+  - id: patch-check
+    desc: Check whether it fits, without changing anything
+    cmd: patch -C {{file}} {{patch}} && cat {{file}}
+    verify:
+      mode: exec
+      setup: printf 'one\ntwo\n' > a.txt && printf 'one\nTWO\n' > b.txt; diff -u a.txt b.txt > fix.patch; true
+      bind:
+        patch: 'fix.patch'
+        file: 'a.txt'
+      stdout_regex: '^two$'
+  - id: patch-git
+    desc: Apply a patch made by git
+    cmd: patch -p1 < {{patch}} && cat {{file}}
+    danger: changes your files in place, keep a copy or use -b
+    verify:
+      mode: exec
+      setup: printf 'one\ntwo\n' > a.txt && git init -q && git add a.txt && printf 'one\nTWO\n' > a.txt && git diff > fix.patch && printf 'one\ntwo\n' > a.txt
+      bind:
+        patch: 'fix.patch'
+        file: 'a.txt'
+      stdout_regex: '^TWO$'
+  - id: patch-backup
+    desc: Keep a copy of the original as .orig
+    cmd: patch -b {{file}} {{patch}}
+    verify:
+      mode: exec
+      setup: printf 'one\ntwo\n' > a.txt && printf 'one\nTWO\n' > b.txt; diff -u a.txt b.txt > fix.patch; true
+      bind:
+        patch: 'fix.patch'
+        file: 'a.txt'
+      files_exist:
+        - a.txt.orig
+  - id: patch-undo
+    desc: Take the changes out again
+    cmd: patch -R {{file}} {{patch}} && cat {{file}}
+    verify:
+      mode: exec
+      setup: printf 'one\ntwo\n' > a.txt && printf 'one\nTWO\n' > b.txt; diff -u a.txt b.txt > fix.patch; true; cp b.txt a.txt
+      bind:
+        patch: 'fix.patch'
+        file: 'a.txt'
+      stdout_regex: '^two$'
+related:
+  - diff
+  - git
+  - cmp

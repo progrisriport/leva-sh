@@ -1,0 +1,62 @@
+schema: 1
+kind: command
+name: javadoc
+summary: Build web pages from the documentation comments of Java code.
+explain: >-
+  javadoc reads the comments that start with /** in your source files and writes a small
+  web site that describes the classes and their methods, like the official pages of
+  Java. The main page is index.html. Use -d to choose the folder, or the many files land
+  in the current one.
+intents:
+  - generate java documentation
+  - create html docs from java comments
+  - document java code
+tags:
+  - development
+  - java
+  - documentation
+notes:
+  - kind: macos
+    text: >-
+      macOS has no Java of its own: without a JDK this command only shows a message.
+      Install one from adoptium.net or with Homebrew; /usr/libexec/java_home -V lists
+      the ones you have.
+examples:
+  - id: javadoc-file
+    desc: Document one file in a folder of its own
+    cmd: javadoc -d {{folder}} {{file}}
+    verify:
+      mode: exec
+      setup: printf '/** A friendly class. */\npublic class Hi { }\n' > Hi.java
+      bind:
+        folder: 'docs'
+        file: 'Hi.java'
+      files_exist:
+        - docs/index.html
+        - docs/Hi.html
+  - id: javadoc-package
+    desc: Document a package and the ones inside it
+    cmd: javadoc -d {{folder}} -sourcepath {{sources}} -subpackages {{package}}
+    verify:
+      mode: exec
+      setup: mkdir -p src/app && printf 'package app;\n/** Hi. */\npublic class Hi { }\n' > src/app/Hi.java
+      bind:
+        folder: 'docs'
+        sources: 'src'
+        package: 'app'
+      files_exist:
+        - docs/app/Hi.html
+  - id: javadoc-private
+    desc: Include the private members
+    cmd: javadoc -private -d {{folder}} {{file}}
+    verify:
+      mode: exec
+      setup: printf '/** Hi. */\npublic class Hi { /** Hidden. */ private int secret; }\n' > Hi.java
+      bind:
+        folder: 'docs'
+        file: 'Hi.java'
+      files_exist:
+        - docs/Hi.html
+related:
+  - javac
+  - java

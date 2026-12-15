@@ -1,0 +1,77 @@
+schema: 1
+kind: command
+name: gh
+section: "1"
+summary: 'Use GitHub from the terminal: repositories, pull requests, issues.'
+explain: >-
+  gh does from the terminal what you do on github.com. Sign in once with gh auth login.
+  Inside the folder of a repository it already knows which project you mean, so gh pr
+  list shows its pull requests.
+intents:
+  - open a pull request from the terminal
+  - clone a github repository
+  - list github issues
+  - check out a pull request
+  - see if github actions passed
+  - create a github repository
+tags:
+  - development
+  - git
+  - github
+notes:
+  - kind: macos
+    text: >-
+      gh is not part of macOS: this card appears only on a Mac where it is installed.
+      Install it with brew install gh.
+examples:
+  - id: gh-login
+    desc: Sign in
+    cmd: gh auth login
+    verify:
+      mode: static
+      reason: gh is not part of macOS and is not on the PATH of the sandbox
+  - id: gh-clone
+    desc: Download a repository
+    cmd: gh repo clone {{owner}}/{{repository}}
+    verify:
+      mode: static
+      reason: gh is not part of macOS and is not on the PATH of the sandbox
+  - id: gh-pr-create
+    desc: Open a pull request for the current branch
+    cmd: gh pr create
+    verify:
+      mode: static
+      reason: gh is not part of macOS and is not on the PATH of the sandbox
+  - id: gh-pr-list
+    desc: List the open pull requests
+    cmd: gh pr list
+    verify:
+      mode: static
+      reason: gh is not part of macOS and is not on the PATH of the sandbox
+  - id: gh-pr-checkout
+    desc: Try a pull request on your Mac
+    cmd: gh pr checkout {{number}}
+    verify:
+      mode: static
+      reason: gh is not part of macOS and is not on the PATH of the sandbox
+  - id: gh-issues
+    desc: List the open issues
+    cmd: gh issue list
+    verify:
+      mode: static
+      reason: gh is not part of macOS and is not on the PATH of the sandbox
+  - id: gh-runs
+    desc: See the latest runs of GitHub Actions
+    cmd: gh run list
+    verify:
+      mode: static
+      reason: gh is not part of macOS and is not on the PATH of the sandbox
+  - id: gh-repo-create
+    desc: Create a repository
+    cmd: gh repo create
+    verify:
+      mode: static
+      reason: gh is not part of macOS and is not on the PATH of the sandbox
+related:
+  - git
+  - brew

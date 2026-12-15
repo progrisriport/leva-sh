@@ -1,0 +1,82 @@
+schema: 1
+kind: command
+name: clang++
+section: "1"
+summary: Compile C++ programs with the compiler of macOS.
+explain: >-
+  clang++ is clang for C++: it compiles the source files and links the C++ library. Give
+  the program a name with -o, otherwise it is called a.out. Choose the version of the
+  language with -std.
+intents:
+  - compile a c++ program
+  - compile c++ with clang
+  - choose the c++ version
+  - build cpp files
+tags:
+  - development
+  - c++
+notes:
+  - kind: macos
+    text: >-
+      Apple clang uses an old version of C++ unless you ask: features such as auto give
+      a warning and newer ones an error. Add -std=c++17 or -std=c++20.
+  - kind: macos
+    text: >-
+      It comes with the Command Line Tools. If it is missing, run xcode-select
+      --install.
+examples:
+  - id: clang++-build
+    desc: Compile a program and run it
+    cmd: clang++ {{file}} -o {{program}} && ./{{program}}
+    verify:
+      mode: exec
+      setup: printf '#include <iostream>\nint main(){ auto word = "hello"; std::cout << word << "\\n"; }\n' > hello.cpp
+      bind:
+        file: 'hello.cpp'
+        program: 'hello'
+      stdout_regex: '\Ahello\n'
+  - id: clang++-standard
+    desc: Use a newer version of the language
+    cmd: clang++ -std=c++20 {{file}} -o {{program}} && ./{{program}}
+    verify:
+      mode: exec
+      setup: printf '#include <iostream>\n#include <numbers>\nint main(){ std::cout << std::numbers::pi << "\\n"; }\n' > pi.cpp
+      bind:
+        file: 'pi.cpp'
+        program: 'pi'
+      stdout_regex: '\A3\.14159\n'
+  - id: clang++-warnings
+    desc: Compile with the common warnings
+    cmd: clang++ -Wall -Wextra {{file}} -o {{program}} 2>&1
+    verify:
+      mode: exec
+      setup: echo 'int main(){int x; return 0;}' > a.cpp
+      bind:
+        file: 'a.cpp'
+        program: 'a'
+      stdout_contains:
+        - 'warning: unused variable ''x'''
+  - id: clang++-fast
+    desc: Compile a faster program
+    cmd: clang++ -O2 {{file}} -o {{program}} && ./{{program}}
+    verify:
+      mode: exec
+      setup: printf '#include <iostream>\nint main(){ auto word = "hello"; std::cout << word << "\\n"; }\n' > hello.cpp
+      bind:
+        file: 'hello.cpp'
+        program: 'hello'
+      stdout_regex: '\Ahello\n'
+  - id: clang++-all
+    desc: Build one program from every C++ file of the folder
+    cmd: clang++ *.cpp -o {{program}} && ./{{program}}
+    verify:
+      mode: exec
+      setup: printf '#include <iostream>\nint main(){ auto word = "hello"; std::cout << word << "\\n"; }\n' > hello.cpp
+      bind:
+        program: 'hello'
+      stdout_regex: '\Ahello\n'
+related:
+  - clang
+  - g++
+  - make
+  - lldb

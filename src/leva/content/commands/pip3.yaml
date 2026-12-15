@@ -1,0 +1,76 @@
+schema: 1
+kind: command
+name: pip3
+summary: Install Python packages.
+explain: >-
+  pip3 downloads packages from the Python index and installs them. Use it inside a
+  virtual environment, a folder with the packages of one project: create it with python3
+  -m venv .venv and enter it with source .venv/bin/activate. The list of what a project
+  needs is usually in requirements.txt, installed with the option -r.
+intents:
+  - install a python package
+  - list python packages
+  - save the python packages of a project
+  - remove a python package
+  - pip externally managed environment
+tags:
+  - development
+  - python
+  - packages
+notes:
+  - kind: macos
+    text: >-
+      The Python of Homebrew refuses to install packages outside a virtual environment,
+      with the error externally-managed-environment. Create one in place of forcing it.
+  - kind: macos
+    text: >-
+      With several versions of Python, pip3 may belong to another one than python3.
+      python3 -m pip always uses the right one.
+examples:
+  - id: pip3-install
+    desc: Install a package
+    cmd: pip3 install {{package}}
+    verify:
+      mode: static
+      reason: needs the network, which the sandbox denies
+  - id: pip3-list
+    desc: List what is installed
+    cmd: pip3 list 2>&1
+    verify:
+      mode: exec
+      stdout_regex: '^pip +\d'
+  - id: pip3-show
+    desc: Show the details of a package
+    cmd: pip3 show {{package}}
+    verify:
+      mode: exec
+      bind:
+        package: 'pip'
+      stdout_regex: '^Name: pip$'
+  - id: pip3-freeze
+    desc: Save the list of packages with their versions
+    cmd: pip3 freeze > {{file}}
+    danger: replaces the file if it already exists
+    verify:
+      mode: exec
+      bind:
+        file: 'requirements.txt'
+      files_exist:
+        - requirements.txt
+  - id: pip3-check
+    desc: Look for packages that do not fit together
+    cmd: pip3 check
+    verify:
+      mode: static
+      reason: pip3 is not part of macOS and is not on the PATH of the sandbox
+  - id: pip3-uninstall
+    desc: Remove a package
+    cmd: pip3 uninstall {{package}}
+    verify:
+      mode: static
+      reason: changes the installed packages
+related:
+  - python3
+  - brew
+  - npm
+  - gem

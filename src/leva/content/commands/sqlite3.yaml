@@ -1,0 +1,108 @@
+schema: 1
+kind: command
+name: sqlite3
+section: "1"
+summary: Open and query SQLite databases, which are single files.
+explain: >-
+  SQLite keeps a whole database in one file, with no server to start, and many apps of
+  the Mac use it. sqlite3 opens the file and lets you write SQL; end every query with a
+  semicolon. Commands that start with a dot are its own: .tables, .schema and .quit.
+intents:
+  - open a sqlite database
+  - query a .db file
+  - list the tables of a database
+  - import a csv into a database
+  - export a table to csv
+tags:
+  - development
+  - databases
+  - sql
+notes:
+  - kind: safety
+    text: >-
+      Work on a copy of the database of an app, and close the app first. Add -readonly
+      to be sure that you change nothing.
+  - kind: macos
+    text: >-
+      sqlite3 creates the file when it does not exist, so a wrong name gives an empty
+      database in place of an error.
+examples:
+  - id: sqlite3-tables
+    desc: List the tables
+    cmd: sqlite3 {{database}} .tables
+    verify:
+      mode: exec
+      setup: sqlite3 shop.db "create table items(name text, price int); insert into items values('pen', 2), ('book', 12);"
+      bind:
+        database: 'shop.db'
+      stdout_regex: '\Aitems\s*\Z'
+  - id: sqlite3-schema
+    desc: Show how the tables are made
+    cmd: sqlite3 {{database}} .schema
+    verify:
+      mode: exec
+      setup: sqlite3 shop.db "create table items(name text, price int); insert into items values('pen', 2), ('book', 12);"
+      bind:
+        database: 'shop.db'
+      stdout_contains:
+        - 'CREATE TABLE items'
+  - id: sqlite3-query
+    desc: Run a query and print a neat table
+    cmd: sqlite3 -box {{database}} '{{query}}'
+    verify:
+      mode: exec
+      setup: sqlite3 shop.db "create table items(name text, price int); insert into items values('pen', 2), ('book', 12);"
+      bind:
+        database: 'shop.db'
+        query: 'select * from items where price > 10'
+      stdout_regex: '│ book │ +12 +│'
+  - id: sqlite3-json
+    desc: Get the result as JSON
+    cmd: sqlite3 -json {{database}} '{{query}}'
+    verify:
+      mode: exec
+      setup: sqlite3 shop.db "create table items(name text, price int); insert into items values('pen', 2), ('book', 12);"
+      bind:
+        database: 'shop.db'
+        query: 'select * from items where price > 10'
+      stdout_contains:
+        - '{"name":"book","price":12}'
+  - id: sqlite3-export
+    desc: Save a table as CSV
+    cmd: sqlite3 -csv -header {{database}} 'select * from {{table}}' > {{file}} && cat {{file}}
+    danger: replaces the file if it already exists
+    verify:
+      mode: exec
+      setup: sqlite3 shop.db "create table items(name text, price int); insert into items values('pen', 2), ('book', 12);"
+      bind:
+        database: 'shop.db'
+        table: 'items'
+        file: 'items.csv'
+      stdout_regex: '\Aname,price\r?\npen,2'
+  - id: sqlite3-import
+    desc: Load a CSV file into a table
+    cmd: sqlite3 {{database}} '.import --csv {{file}} {{table}}' && sqlite3 {{database}} 'select count(*) from {{table}}'
+    verify:
+      mode: exec
+      setup: printf 'name,price\npen,2\nbook,12\n' > items.csv
+      bind:
+        database: 'shop.db'
+        file: 'items.csv'
+        table: 'items'
+      stdout_regex: '\A2\n'
+  - id: sqlite3-backup
+    desc: Copy a database safely, also while it is in use
+    cmd: sqlite3 {{database}} '.backup {{copy}}'
+    danger: replaces the content of the copy if it already exists
+    verify:
+      mode: exec
+      setup: sqlite3 shop.db "create table items(name text, price int); insert into items values('pen', 2), ('book', 12);"
+      bind:
+        database: 'shop.db'
+        copy: 'copy.db'
+      files_exist:
+        - copy.db
+related:
+  - psql
+  - jq
+  - python3

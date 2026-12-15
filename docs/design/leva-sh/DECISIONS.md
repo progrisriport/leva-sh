@@ -462,3 +462,9 @@ Rules for editing this file:
   - Rows: no tag for a macOS command of section 1, the ordinary case. The other tags stay, and the legend lists only those.
   - Tabs with nothing to show are hidden, and their keys do nothing. The others keep their number.
   - An entry without a summary of its own takes the first sentence of its tldr description (48 entries on the development Mac, among them docker, npm and gcc). The card no longer points to a manual that does not exist.
+- **D-083 Curated cards for programming (2026-12-15).** Reason: asked for by the user, whose first search was `java`. 36 new cards, 234 in all.
+  - Java: java, javac, jar, javap, jshell, javadoc, keytool, jdeps, mvn. C and C++: gcc, g++, clang++, ar, strip, size, c++filt, gcov, leaks, sample, patch, ctags. JavaScript: node, npm, npx. Python and Ruby: pip3, gem, bundle, irb, rake. Containers: docker, docker-compose, kubectl. Others: gh, psql, sqlite3, vim.
+  - Tools outside macOS follow D-074 rule 2: `static` examples and a note. Those without a man page (npm, npx, docker, docker-compose, kubectl, mvn) cannot have a flag in an example, because the checker has no text to find it in; the common flags are named in `explain`, read from `--help` by hand.
+  - docker, docker-compose and kubectl have a `help_probe` (`--help`, `two-col`), so the index build runs those three programs when they are installed.
+  - The `exec` examples of the Java cards need a JDK; on a Mac without one the live suite fails there.
+  - Left out: jps and jstack (the sandbox hides the other processes), rails (macOS has only a stub), and tools in folders that D-004 does not scan, such as `~/.local/bin` and `~/.bun/bin` (uv, bun): they have no index entry, so a card could not attach.

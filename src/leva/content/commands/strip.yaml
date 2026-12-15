@@ -1,0 +1,63 @@
+schema: 1
+kind: command
+name: strip
+section: "1"
+summary: Make a program smaller by removing its symbols.
+explain: >-
+  A compiled program carries the names of its functions, which help a debugger but are
+  not needed to run it. strip removes them from the file itself. Keep a copy with the
+  symbols: without them a crash report shows addresses in place of names.
+intents:
+  - make a binary smaller
+  - remove debug symbols
+  - shrink a program
+tags:
+  - development
+  - c
+notes:
+  - kind: safety
+    text: >-
+      strip changes the file in place. Use -o to write the result to another file.
+  - kind: macos
+    text: >-
+      Changing a program breaks its signature, and Apple silicon refuses to run it.
+      strip renews the simple signature that the compiler makes, but an app signed with
+      a certificate has to be signed again with codesign.
+examples:
+  - id: strip-copy
+    desc: Write a smaller copy and keep the original
+    cmd: strip -o {{output}} {{program}} && ./{{output}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c && clang hello.c -o hello
+      bind:
+        output: 'small'
+        program: 'hello'
+      stdout_regex: '\Ahello world\n'
+  - id: strip-program
+    desc: Strip the program itself
+    cmd: strip {{program}}
+    danger: changes the file itself, the removed names cannot be put back
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c && clang hello.c -o hello
+      bind:
+        program: 'hello'
+      files_exist:
+        - hello
+  - id: strip-library
+    desc: Remove only the local names from a library
+    cmd: strip -x {{library}}
+    danger: changes the file itself, the removed names cannot be put back
+    verify:
+      mode: exec
+      setup: printf 'int two(void){return 2;}\n' > two.c && clang -dynamiclib two.c -o libtwo.dylib
+      bind:
+        library: 'libtwo.dylib'
+      files_exist:
+        - libtwo.dylib
+related:
+  - nm
+  - size
+  - codesign
+  - clang

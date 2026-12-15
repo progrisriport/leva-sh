@@ -1,0 +1,71 @@
+schema: 1
+kind: command
+name: node
+section: "1"
+summary: Run JavaScript outside the browser.
+explain: >-
+  node runs a JavaScript file, for example a server or a build tool. Without arguments
+  it opens a prompt where you can try code; leave it with .exit. The packages that a
+  project uses are handled by npm, which comes with it.
+intents:
+  - run a javascript file
+  - run js in the terminal
+  - which node version do i have
+  - try javascript code
+  - restart a script when a file changes
+tags:
+  - development
+  - javascript
+notes:
+  - kind: macos
+    text: >-
+      node is not part of macOS: this card appears only on a Mac where it is installed.
+      Get it from nodejs.org or with Homebrew.
+examples:
+  - id: node-file
+    desc: Run a file
+    cmd: node {{file}}
+    verify:
+      mode: static
+      reason: node is not part of macOS and is not on the PATH of the sandbox
+  - id: node-code
+    desc: Run a single line
+    cmd: node -e '{{code}}'
+    verify:
+      mode: static
+      reason: node is not part of macOS and is not on the PATH of the sandbox
+  - id: node-print
+    desc: Run a single line and print its result
+    cmd: node -p '{{code}}'
+    verify:
+      mode: static
+      reason: node is not part of macOS and is not on the PATH of the sandbox
+  - id: node-watch
+    desc: Run it again every time you save
+    cmd: node --watch {{file}}
+    verify:
+      mode: static
+      reason: node is not part of macOS and is not on the PATH of the sandbox
+  - id: node-test
+    desc: Run the tests of the project
+    cmd: node --test
+    verify:
+      mode: static
+      reason: node is not part of macOS and is not on the PATH of the sandbox
+  - id: node-check
+    desc: Check a file for errors without running it
+    cmd: node --check {{file}}
+    verify:
+      mode: static
+      reason: node is not part of macOS and is not on the PATH of the sandbox
+  - id: node-version
+    desc: Show the version
+    cmd: node --version
+    verify:
+      mode: static
+      reason: node is not part of macOS and is not on the PATH of the sandbox
+related:
+  - npm
+  - npx
+  - python3
+  - ruby

@@ -1,0 +1,72 @@
+schema: 1
+kind: command
+name: ar
+section: "1"
+summary: Put object files together into a static library.
+explain: >-
+  ar keeps several object files, the .o files of a compiler, in one .a archive called a
+  static library. The linker copies from it what a program needs, so the program does
+  not need the library afterwards. The letters are the action and its modifiers: r adds
+  or replaces, c creates without a message, s writes the index that the linker needs.
+intents:
+  - create a static library
+  - make a .a file
+  - list the files in a library
+  - extract object files
+tags:
+  - development
+  - c
+  - libraries
+notes:
+  - kind: macos
+    text: >-
+      The .a libraries made here hold code for one kind of processor. Use libtool or
+      lipo to make one for both Apple silicon and Intel.
+examples:
+  - id: ar-create
+    desc: Make a library from object files
+    cmd: ar -rcs {{library}} {{objects}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c && clang -c hello.c
+      bind:
+        library: 'libhello.a'
+        objects: 'hello.o'
+      files_exist:
+        - libhello.a
+  - id: ar-list
+    desc: List what is inside
+    cmd: ar -t {{library}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c && clang -c hello.c && ar -rcs libhello.a hello.o
+      bind:
+        library: 'libhello.a'
+      stdout_regex: '^hello\.o$'
+  - id: ar-extract
+    desc: Extract the object files
+    cmd: ar -x {{library}}
+    danger: replaces files of the same name in the current folder without asking
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c && clang -c hello.c && ar -rcs libhello.a hello.o && rm hello.o
+      bind:
+        library: 'libhello.a'
+      files_exist:
+        - hello.o
+  - id: ar-use
+    desc: Build a program with the library
+    cmd: clang {{file}} {{library}} -o {{program}} && ./{{program}}
+    verify:
+      mode: exec
+      setup: printf 'int two(void){return 2;}\n' > two.c && clang -c two.c && ar -rcs libtwo.a two.o && printf '#include <stdio.h>\nint two(void);\nint main(void){printf("%%d\\n", two());return 0;}\n' > main.c
+      bind:
+        file: 'main.c'
+        library: 'libtwo.a'
+        program: 'app'
+      stdout_regex: '\A2\n'
+related:
+  - ld
+  - nm
+  - lipo
+  - clang

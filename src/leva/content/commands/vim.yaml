@@ -1,0 +1,73 @@
+schema: 1
+kind: command
+name: vim
+section: "1"
+summary: Edit text files in the terminal.
+explain: >-
+  vim starts in normal mode, where keys are commands. Press i to write, Esc to go back
+  to normal mode, then type :wq and Enter to save and leave, or :q! to leave without
+  saving. Other keys worth knowing: dd deletes a line, u undoes, / searches. vimtutor is
+  a lesson of half an hour.
+intents:
+  - edit a file in the terminal
+  - how do i exit vim
+  - compare two files in vim
+  - open a file at a line
+  - replace text in a file with vim
+tags:
+  - development
+  - editor
+  - files
+notes:
+  - kind: macos
+    text: >-
+      vi is the same program on macOS. It is the editor that git opens for a commit
+      message unless you choose another one with git config core.editor.
+examples:
+  - id: vim-file
+    desc: Open a file, or start a new one
+    cmd: vim {{file}}
+    verify:
+      mode: static
+      reason: opens an editor on the whole screen, which needs a terminal
+  - id: vim-line
+    desc: Open a file at a given line
+    cmd: vim +{{line}} {{file}}
+    verify:
+      mode: static
+      reason: opens an editor on the whole screen, which needs a terminal
+  - id: vim-view
+    desc: Read a file without the risk of changing it
+    cmd: vim -R {{file}}
+    verify:
+      mode: static
+      reason: opens an editor on the whole screen, which needs a terminal
+  - id: vim-diff
+    desc: Compare two files side by side
+    cmd: vim -d {{file1}} {{file2}}
+    verify:
+      mode: static
+      reason: opens an editor on the whole screen, which needs a terminal
+  - id: vim-split
+    desc: Open several files side by side
+    cmd: vim -O {{file1}} {{file2}}
+    verify:
+      mode: static
+      reason: opens an editor on the whole screen, which needs a terminal
+  - id: vim-replace
+    desc: Replace a word in the whole file without opening it
+    cmd: vim -es -c '%s/{{old}}/{{new}}/g' -c wq {{file}} && cat {{file}}
+    danger: saves the changes over the original file
+    verify:
+      mode: exec
+      setup: printf 'old one\nsecond\nold two\n' > notes.txt
+      bind:
+        old: 'old'
+        new: 'new'
+        file: 'notes.txt'
+      stdout_regex: '\Anew one\nsecond\nnew two\n'
+related:
+  - nl
+  - less
+  - sed
+  - ctags

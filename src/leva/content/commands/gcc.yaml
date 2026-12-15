@@ -1,0 +1,102 @@
+schema: 1
+kind: command
+name: gcc
+summary: Compile C programs. On macOS this name runs clang.
+explain: >-
+  gcc turns C source code into a program. Give it the source files and a name for the
+  result with -o, otherwise the program is called a.out. Most guides for Linux use gcc,
+  and their usual commands work here too, because clang accepts the same common options.
+  For C++ use g++.
+intents:
+  - compile a c program with gcc
+  - compile c code
+  - build a c program from several files
+  - link a library in c
+tags:
+  - development
+  - c
+notes:
+  - kind: macos
+    text: >-
+      On macOS gcc is not the GNU compiler: it runs Apple clang. To use the real one,
+      install it with Homebrew and call it with its version, for example gcc-15.
+  - kind: bsd-gnu
+    text: >-
+      Options and warnings that only the GNU compiler knows can fail or be ignored. gcc
+      --version tells which compiler answers.
+examples:
+  - id: gcc-build
+    desc: Compile a program and run it
+    cmd: gcc {{file}} -o {{program}} && ./{{program}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c
+      bind:
+        file: 'hello.c'
+        program: 'hello'
+      stdout_regex: '\Ahello world\n'
+  - id: gcc-warnings
+    desc: Compile with the common warnings
+    cmd: gcc -Wall -Wextra {{file}} -o {{program}} 2>&1
+    verify:
+      mode: exec
+      setup: echo 'int main(void){int x; return 0;}' > a.c
+      bind:
+        file: 'a.c'
+        program: 'a'
+      stdout_contains:
+        - 'warning: unused variable ''x'''
+  - id: gcc-several
+    desc: Build one program from several files
+    cmd: gcc {{file1}} {{file2}} -o {{program}} && ./{{program}}
+    verify:
+      mode: exec
+      setup: printf 'int two(void){return 2;}\n' > two.c && printf '#include <stdio.h>\nint two(void);\nint main(void){printf("%%d\\n", two());return 0;}\n' > main.c
+      bind:
+        file1: 'main.c'
+        file2: 'two.c'
+        program: 'app'
+      stdout_regex: '\A2\n'
+  - id: gcc-object
+    desc: Compile without linking, to get an object file
+    cmd: gcc -c {{file}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c
+      bind:
+        file: 'hello.c'
+      files_exist:
+        - hello.o
+  - id: gcc-library
+    desc: Link a library, here zlib
+    cmd: gcc {{file}} -o {{program}} -lz && ./{{program}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\n#include <zlib.h>\nint main(void){puts(zlibVersion());return 0;}\n' > z.c
+      bind:
+        file: 'z.c'
+        program: 'z'
+      stdout_regex: '\A1\.'
+  - id: gcc-debug
+    desc: Find memory errors while the program runs
+    cmd: gcc -g -fsanitize=address {{file}} -o {{program}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c
+      bind:
+        file: 'hello.c'
+        program: 'hello'
+      files_exist:
+        - hello
+  - id: gcc-which
+    desc: See which compiler it really is
+    cmd: gcc --version
+    verify:
+      mode: exec
+      stdout_contains:
+        - 'clang'
+related:
+  - clang
+  - g++
+  - make
+  - lldb

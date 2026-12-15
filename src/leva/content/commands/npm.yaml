@@ -1,0 +1,88 @@
+schema: 1
+kind: command
+name: npm
+summary: Install the packages of a JavaScript project and run its scripts.
+explain: >-
+  npm reads package.json, the file that describes a project. npm install downloads the
+  packages listed there into the folder node_modules, and npm install with a name adds a
+  new one. npm run starts one of the scripts of the project, such as dev or build. Add
+  -D for a package needed only while developing, or -g to install a command for the
+  whole Mac.
+intents:
+  - install a javascript package
+  - install the dependencies of a project
+  - run npm scripts
+  - start a javascript project
+  - update npm packages
+tags:
+  - development
+  - javascript
+  - packages
+notes:
+  - kind: macos
+    text: >-
+      npm is not part of macOS: this card appears only on a Mac where it is installed.
+      It comes with node.
+  - kind: safety
+    text: >-
+      Packages can run their own scripts while they are installed. Check the spelling of
+      the name before you install one.
+  - kind: macos
+    text: >-
+      If npm install -g fails with EACCES, do not use sudo: install node with Homebrew
+      or a version manager, so that the folder is yours.
+examples:
+  - id: npm-install
+    desc: Install everything the project needs
+    cmd: npm install
+    verify:
+      mode: static
+      reason: npm is not part of macOS and is not on the PATH of the sandbox
+  - id: npm-add
+    desc: Add a package
+    cmd: npm install {{package}}
+    verify:
+      mode: static
+      reason: npm is not part of macOS and is not on the PATH of the sandbox
+  - id: npm-run
+    desc: Run a script of the project
+    cmd: npm run {{script}}
+    verify:
+      mode: static
+      reason: npm is not part of macOS and is not on the PATH of the sandbox
+  - id: npm-scripts
+    desc: List the scripts you can run
+    cmd: npm run
+    verify:
+      mode: static
+      reason: npm is not part of macOS and is not on the PATH of the sandbox
+  - id: npm-init
+    desc: Start a new project in this folder
+    cmd: npm init
+    verify:
+      mode: static
+      reason: npm is not part of macOS and is not on the PATH of the sandbox
+  - id: npm-clean
+    desc: Install exactly the versions of package-lock.json
+    cmd: npm ci
+    danger: deletes the folder node_modules before installing again
+    verify:
+      mode: static
+      reason: npm is not part of macOS and is not on the PATH of the sandbox
+  - id: npm-outdated
+    desc: See which packages have a newer version
+    cmd: npm outdated
+    verify:
+      mode: static
+      reason: npm is not part of macOS and is not on the PATH of the sandbox
+  - id: npm-remove
+    desc: Remove a package
+    cmd: npm uninstall {{package}}
+    verify:
+      mode: static
+      reason: npm is not part of macOS and is not on the PATH of the sandbox
+related:
+  - npx
+  - node
+  - brew
+  - pip3

@@ -1,0 +1,64 @@
+schema: 1
+kind: command
+name: gcov
+section: "1"
+summary: See which lines of a C program ran, and how many times.
+explain: >-
+  gcov measures coverage: how much of your code the tests really run. Compile with
+  --coverage, run the program, then give gcov the source file. It prints a percentage
+  and writes a copy of the source, named like hello.c.gcov, with a count beside every
+  line.
+intents:
+  - measure c code coverage
+  - which lines of my code run
+  - test coverage for c
+tags:
+  - development
+  - c
+  - testing
+notes:
+  - kind: macos
+    text: >-
+      The gcov of macOS belongs to clang and replaces the GNU one for the common
+      options.
+  - kind: safety
+    text: >-
+      Each run adds to the counts of the previous ones. Delete the .gcda files to start
+      again.
+examples:
+  - id: gcov-report
+    desc: Show how much of a file ran
+    cmd: gcov {{file}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c && clang --coverage -c hello.c && clang --coverage hello.o -o hello && ./hello
+      bind:
+        file: 'hello.c'
+      stdout_contains:
+        - 'Lines executed:100.00%'
+  - id: gcov-whole
+    desc: Compile, run and measure in one go
+    cmd: clang --coverage -c {{file}}.c && clang --coverage {{file}}.o -o {{file}} && ./{{file}} && gcov {{file}}.c
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c
+      bind:
+        file: 'hello'
+      stdout_contains:
+        - 'Lines executed:'
+      files_exist:
+        - hello.c.gcov
+  - id: gcov-branches
+    desc: Include the branches of every if
+    cmd: gcov -b {{file}}
+    verify:
+      mode: exec
+      setup: printf '#include <stdio.h>\nint main(void){puts("hello world");return 0;}\n' > hello.c && clang --coverage -c hello.c && clang --coverage hello.o -o hello && ./hello
+      bind:
+        file: 'hello.c'
+      files_exist:
+        - hello.c.gcov
+related:
+  - clang
+  - leaks
+  - make
