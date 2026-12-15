@@ -679,3 +679,7 @@
 ## 2026-12-15T15:58:29+01:00 T-11.5 Documentation — DONE
 - Interactive session, no Ralph. README rewritten for an installed 0.1.0 (not released), LICENSE-CONTENT path wording, `tests/unit/test_readme.py` keeps options, keys and the curated count current.
 - make check green (2528 passed). Next: documentation check by the morasca agent (requested by the user), then T-11.R.
+
+## 2026-12-15T16:09:08+01:00 T-11.R Phase 11 review — DONE
+- Interactive session, no Ralph. Review note `reviews/phase-11.md`; documentation audit by the morasca agent (read-only), its findings verified and fixed. New D-081.
+- make check and make py311 green (2528 passed each). Next: T-FINAL.

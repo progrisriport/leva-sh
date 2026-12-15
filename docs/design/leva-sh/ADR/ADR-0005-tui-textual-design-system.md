@@ -5,6 +5,8 @@
 - Doc collegati: [PRD](../PRD.md) · [ARCHITECTURE](../ARCHITECTURE.md) · [ADR-0001](ADR-0001-stack.md)
 - Fonte vincolante: `/Users/flosh/Desktop/Coding.nosync/Progetti/PyDF Tool/CLAUDE.md`
 
+> Documento di progetto del 2026-11-20. [DECISIONS](../DECISIONS.md) lo raffina: dove i due differiscono, vale DECISIONS.
+
 ## Contesto
 
 Il design system e' scritto per prompt_toolkit+rich, ma ammette esplicitamente `$surface`/`$surface-soft` per Textual. Alcune sue regole (1-4) riguardano pt/rich e non si applicano a Textual; le regole sul visual (palette, bordi, header/footer, no emoji, sfondo trasparente) si applicano integralmente. La regola 5 di "Applicare" impone di aggiornare il file prima di introdurre dipendenze grafiche nuove; la regola 6 di documentare prima nuove convenzioni visive.

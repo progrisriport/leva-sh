@@ -1,7 +1,9 @@
 # PRD — Leva
 
-- Progetto: Leva (`leva-sh`, comando `leva`) · Data: 2026-11-20 · Versione: 0.1 · Stato: reviewed (in attesa di approvazione umana)
+- Progetto: Leva (`leva-sh`, comando `leva`) · Data: 2026-11-20 · Versione: 0.1 · Stato: reviewed
 - Doc collegati: [ARCHITECTURE](ARCHITECTURE.md) · [DESIGN-PATTERNS](DESIGN-PATTERNS.md) · [DESIGN-IN-THE-SMALL](DESIGN-IN-THE-SMALL.md) · [TEST-STRATEGY](TEST-STRATEGY.md) · [DESIGN-STATUS](DESIGN-STATUS.md) · ADR: [0001](ADR/ADR-0001-stack.md) [0002](ADR/ADR-0002-ingest-man-mandoc.md) [0003](ADR/ADR-0003-storage-sqlite-fts5.md) [0004](ADR/ADR-0004-curated-content-verifiable.md) [0005](ADR/ADR-0005-tui-textual-design-system.md) [0006](ADR/ADR-0006-distribuzione.md)
+
+> Documento di progetto del 2026-11-20. [DECISIONS](DECISIONS.md) lo raffina: dove i due differiscono, vale DECISIONS.
 
 ## 1. Problema
 
@@ -132,4 +134,4 @@ Chi lavora in shell su macOS dimentica spesso nome, opzioni o differenze (BSD vs
 2. Ingest reale + schermata di avanzamento.
 3. TUI: ricerca, scheda, copia.
 4. Contenuto curato: primi 30 comandi + `leva-verify`; poi ampliamento a 150.
-5. Release PyPI + tap.
+5. Release PyPI + tap (rinviata: la 0.1.0 si installa dai sorgenti, D-081).

@@ -1,8 +1,10 @@
 # ADR-0006 — Distribuzione: PyPI, brew tap, repo
 
 - Progetto: Leva · Data: 2026-11-20 · Versione: 0.1 · Stato doc: reviewed
-- Stato ADR: Accepted
+- Stato ADR: Accepted, non ancora attuata (D-081)
 - Doc collegati: [PRD](../PRD.md) · [ARCHITECTURE](../ARCHITECTURE.md) · [ADR-0001](ADR-0001-stack.md)
+
+> Documento di progetto del 2026-11-20. [DECISIONS](../DECISIONS.md) lo raffina: dove i due differiscono, vale DECISIONS.
 
 ## Contesto
 

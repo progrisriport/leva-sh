@@ -4,6 +4,8 @@
 - Stato ADR: Accepted
 - Doc collegati: [PRD](../PRD.md) · [ARCHITECTURE](../ARCHITECTURE.md) · [ADR-0001](ADR-0001-stack.md) · [ADR-0003](ADR-0003-storage-sqlite-fts5.md)
 
+> Documento di progetto del 2026-11-20. [DECISIONS](../DECISIONS.md) lo raffina: dove i due differiscono, vale DECISIONS.
+
 ## Contesto
 
 Livello 1 dell'enciclopedia: indice automatico dei comandi del Mac dell'utente (~1300 eseguibili in `/bin /sbin /usr/bin /usr/sbin`, ~2000 man page sez. 1/8, 103 builtin zsh, man Homebrew in `/opt/homebrew/share/man`). Deve essere offline e coerente con la versione di macOS. Le man page sono materiale di terzi (Apple/BSD/GNU): non redistribuibili nel pacchetto. Ottenere sottocomandi richiede talvolta `--help`, ma eseguire binari arbitrari e' pericoloso (`reboot --help`, comandi interattivi, side effect).

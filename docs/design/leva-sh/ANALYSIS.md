@@ -3,6 +3,8 @@
 Progetto: Leva (leva-sh) · Data: 2026-11-20 · Versione: 0.1 · Stato: reviewed
 Documenti collegati: [PRD](PRD.md), [ARCHITECTURE](ARCHITECTURE.md), [DESIGN-PATTERNS](DESIGN-PATTERNS.md), [DESIGN-IN-THE-SMALL](DESIGN-IN-THE-SMALL.md), [TEST-STRATEGY](TEST-STRATEGY.md), [DESIGN-STATUS](DESIGN-STATUS.md), [ADR-0001](ADR/ADR-0001-stack.md)
 
+> Documento di progetto del 2026-11-20. [DECISIONS](DECISIONS.md) lo raffina: dove i due differiscono, vale DECISIONS.
+
 ## 1. Discovery
 
 - Greenfield (cartella `leva-sh` nuova).
@@ -34,7 +36,7 @@ Attori: utente, autore contenuto, CI/maintainer, macOS.
 | ID | Rischio | P | I | Score | Mitigazione |
 |---|---|---|---|---|---|
 | R-1 | Ingest primo avvio >30 s | 3 | 4 | 12 | Spike S-2, pool 8 worker, piano B rendering lazy |
-| R-2 | mandoc assente / output diverso tra versioni macOS | 2 | 4 | 8 | Fallback `man -P cat` + `col -bx`, golden test, doctor |
+| R-2 | mandoc assente / output diverso tra versioni macOS | 2 | 4 | 8 | Golden test, doctor (nessun fallback `man -P cat`: D-081) |
 | R-3 | Euristiche di parsing fragili | 4 | 3 | 12 | Degradazione elegante, extractor pluggabili |
 | R-4 | Sfondo trasparente non ottenibile in Textual | 3 | 3 | 9 | Spike S-1, fallback `$surface` neutro |
 | R-5 | Esempi errati o obsoleti | 3 | 5 | 15 | leva-verify su più macOS, gate di release |
@@ -43,7 +45,7 @@ Attori: utente, autore contenuto, CI/maintainer, macOS.
 | R-8 | Breaking change Textual | 3 | 3 | 9 | Pin `<9`, snapshot |
 | R-9 | Python di sistema 3.9 | 3 | 3 | 9 | brew/uv/pipx |
 | R-10 | Help probe pericolosa | 1 | 5 | 5 | Allowlist, read-only, sandbox |
-| R-11 | FTS5 assente | 1 | 3 | 3 | Doctor, degradazione a LIKE |
+| R-11 | FTS5 assente | 1 | 3 | 3 | Doctor (nessuna degradazione a LIKE: D-032) |
 | R-12 | Indice stale | 3 | 2 | 6 | Fingerprint + hint |
 | R-13 | Scope creep | 3 | 3 | 9 | Non-obiettivi espliciti |
 
@@ -105,4 +107,4 @@ Nessun follow-up in questa prima sessione. Assunzioni registrate:
 - Copia placeholder "sbracketati" (`{{x}}` → `x`).
 - Ricette (v1.x) e tutorial (v2) non progettati nel dettaglio: riservati `kind` YAML, tabella `content_item` e punti di estensione.
 - Licenze confermate dall'utente: codice MIT, contenuto CC BY 4.0, titolare progrisriport (chiude NB-1).
-- GitHub: `progrisriport/leva-sh` (privata) (chiude NB-4 per la parte repo).
+- GitHub: `progrisriport/leva-sh` (pubblica) (chiude NB-4 per la parte repo).

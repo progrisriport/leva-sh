@@ -66,7 +66,7 @@ For each command:
 4. After a batch run `uv run python -m leva.verify --index .cache/leva/index.db --stats`
    and record the cumulative ratios. The targets are exec at least 60% and skip under 15%.
 
-`make verify` builds the index into `.cache/leva/index.db` first (about 6 s) and says
+`make verify` builds the index into `.cache/leva/index.db` first (about 8 s) and says
 `index fresh: <path>` when nothing changed, then verifies the command. Editing any curated
 YAML counts as a content change, so the next run rebuilds. Probe failures during the build
 print as `warning: ...` lines; they are not errors of your YAML.
@@ -180,7 +180,7 @@ invocation whose output Leva parses at build time (D-009, D-044):
 | Command | What it does |
 |---|---|
 | `make verify CMD=<name>` | Build the index if stale, then verify every example of one command. |
-| `uv run python -m leva.verify --index .cache/leva/index.db --stats` | Count the modes of all curated examples (no index needed). |
+| `uv run python -m leva.verify --index .cache/leva/index.db --stats` | Count the modes of all curated examples (`--index` is required, but the file is not read). |
 | `uv run python -m leva.verify --index .cache/leva/index.db --source tldr` | Static check of the vendored tldr examples; a report, it can fail. |
 | `make live` | The live suite: every curated example must pass, the tldr static report is logged. |
 | `make check` | The full gate. |

@@ -960,7 +960,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
 - Steps: status, features, keys table, usage, install from source (documented only, not executed), development commands, content authoring, licences/attribution.
 - Accept: README covers every CLI flag and every binding in DITS §14; `make check`.
 
-- [ ] T-11.R Phase 11 review (RC on everything touched)
+- [x] T-11.R Phase 11 review (RC on everything touched)
 - Accept: review note; `make check`.
 
 - [ ] T-FINAL Full quality gate

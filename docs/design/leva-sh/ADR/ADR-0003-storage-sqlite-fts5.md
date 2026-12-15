@@ -4,6 +4,8 @@
 - Stato ADR: Accepted
 - Doc collegati: [PRD](../PRD.md) · [ARCHITECTURE](../ARCHITECTURE.md) · [DESIGN-IN-THE-SMALL](../DESIGN-IN-THE-SMALL.md) · [ADR-0002](ADR-0002-ingest-man-mandoc.md)
 
+> Documento di progetto del 2026-11-20. [DECISIONS](../DECISIONS.md) lo raffina: dove i due differiscono, vale DECISIONS.
+
 ## Contesto
 
 Serve un archivio unico interrogabile in pochi millisecondi che unisca: man page locali (dipendenti dalla macchina), contenuto curato e snapshot tldr (distribuiti col pacchetto). Deve essere ricostruibile da zero (cache, non fonte di verita') e predisposto per i contenuti v1.x (ricette) e v2 (tutorial).

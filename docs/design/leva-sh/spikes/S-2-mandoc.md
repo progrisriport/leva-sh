@@ -2,7 +2,7 @@
 
 - Project: Leva (`leva-sh`) · Date: 2026-11-21 · Task: T-0.4 · Status: done
 - Related: [ADR-0002](../ADR/ADR-0002-ingest-man-mandoc.md) · [ANALYSIS §9](../ANALYSIS.md) · [DECISIONS](../DECISIONS.md) (D-004, D-005, D-007, D-008, D-027)
-- Code: [`spikes/s2_mandoc.py`](../../../../spikes/s2_mandoc.py)
+- Code: `spikes/s2_mandoc.py` (local code, not in the repository: D-024)
 
 Verdict: `mandoc -T ascii -O width=80` renders every section 1/8 page on this Mac in about
 4 s with 8 workers (2598 pages, 0 failures). That is well under the 20 s threshold, so plan B

@@ -2,7 +2,7 @@
 
 - Project: Leva (`leva-sh`) · Date: 2026-11-22 · Task: T-0.6 (automated part) · Status: automated part done, U-1 manual checks pending
 - Related: [ADR-0005](../ADR/ADR-0005-tui-textual-design-system.md) · [DECISIONS](../DECISIONS.md) (D-012, D-024) · [design system snapshot](../../design-system-snapshot.md)
-- Code: [`spikes/s1_textual_background.py`](../../../../spikes/s1_textual_background.py)
+- Code: `spikes/s1_textual_background.py` (local code, not in the repository: D-024)
 
 Verdict: a Textual 8.2.8 theme with `ansi=True`, `ansi_default` for background/surface/panel/boost
 and palette hex for everything else keeps the app on the terminal's own background, provided

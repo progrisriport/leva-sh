@@ -5,6 +5,8 @@
 
 Le firme sono contratti di design (Python 3.11+, type hints completi), non implementazione. Il corpo e' omesso.
 
+> Documento di progetto del 2026-11-20. [DECISIONS](DECISIONS.md) lo raffina: dove i due differiscono, vale DECISIONS.
+
 ## 0. Convenzioni
 
 **Naming**

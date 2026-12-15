@@ -3,6 +3,8 @@
 - Progetto: Leva (`leva-sh`) · Data: 2026-11-20 · Versione: 0.1 · Stato: reviewed
 - Doc collegati: [PRD](PRD.md) · [ARCHITECTURE](ARCHITECTURE.md) · [DESIGN-IN-THE-SMALL](DESIGN-IN-THE-SMALL.md) · [DESIGN-PATTERNS](DESIGN-PATTERNS.md) · [ANALYSIS](ANALYSIS.md) · [DESIGN-STATUS](DESIGN-STATUS.md)
 
+> Documento di progetto del 2026-11-20. [DECISIONS](DECISIONS.md) lo raffina: dove i due differiscono, vale DECISIONS.
+
 ## 1. Piramide
 
 ```

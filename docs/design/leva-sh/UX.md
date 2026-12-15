@@ -1,6 +1,6 @@
 # UX — Leva v1 screens and flow
 
-Status: approved by the user on 2026-11-21 (web demo v2). Binding; recorded as D-028..D-031 in DECISIONS.md.
+Status: approved by the user on 2026-11-21 (web demo v2). Binding; recorded as D-028..D-031 in [DECISIONS](DECISIONS.md), which refines it in D-062..D-076 and D-080 and wins where they differ.
 Inputs: user choices of 2026-11-21 (concept "launcher + card"; v1 originals: intent search, danger warnings), research in `docs/research/2026-11-21-competitors-and-tui-patterns.md`, ADR-0005, DITS §14, design system snapshot.
 
 ## 1. Principles
@@ -66,10 +66,10 @@ copied: tar -czf archive.tar.gz folder
 Header breadcrumb shows the history: `search › tar` or `search › git › git commit`.
 Tabs (`1`–`5`, `h/l`, `←/→`, click):
 1. **Overview** — summary, explanation (2–6 sentences), top 3 examples, notes (`[bsd]`, `[zsh]`, `[macos]`, `[danger]`), related.
-2. **Examples** — all examples (curated first, then tldr with `[tldr]` badge), each with description and command; placeholders `<name>` in amber.
+2. **Examples** — all examples (curated first, then tldr with `[tldr]` badge), each with description and command; placeholders `<name>` in amber (not in 0.1.0, which shows the bare names: T-8.11 waits for U-2).
 3. **Subcommands** — list (name + summary); `Enter` opens the subcommand card.
 4. **Related** — list; `Enter` opens.
-5. **Manual** — rendered man page; `[`/`]` previous/next section; `/` inside = find in page.
+5. **Manual** — rendered man page; `[`/`]` previous/next section. Find in page is not in v1 (D-069).
 Uncurated entries: Overview shows NAME/SYNOPSIS summary from the man page plus "No curated card yet — see Manual (5)."
 
 ### 3.3 Danger warnings (D-030)
@@ -130,7 +130,6 @@ leva [query] ──► index present? ──no──► IngestScreen ──┐
 | card | `↑/↓` | select example (Overview/Examples) |
 | card | `c` or click | copy selected example |
 | card | `m` | jump to Manual tab |
-| manual | `/` | find in page; `n`/`N` next/previous |
 All other bindings as DITS §14.
 
 ## 6. Decisions to record

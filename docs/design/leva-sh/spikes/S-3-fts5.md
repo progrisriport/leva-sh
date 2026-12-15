@@ -2,7 +2,7 @@
 
 - Project: Leva (`leva-sh`) · Date: 2026-11-22 · Task: T-0.5 · Status: done
 - Related: [ADR-0003](../ADR/ADR-0003-storage-sqlite-fts5.md) · [ANALYSIS R-11](../ANALYSIS.md) · [DECISIONS](../DECISIONS.md) (D-006, D-024, D-027) · [S-2](S-2-mandoc.md)
-- Code: [`spikes/s3_probe.py`](../../../../spikes/s3_probe.py) · [`spikes/s3_fts5.py`](../../../../spikes/s3_fts5.py)
+- Code: `spikes/s3_probe.py` · `spikes/s3_fts5.py` (local code, not in the repository: D-024)
 
 Verdict: every interpreter found on this Mac (3.13 project, 3.12 at `/usr/local/bin`, 3.9
 system) has SQLite with everything the index design needs: FTS5 with

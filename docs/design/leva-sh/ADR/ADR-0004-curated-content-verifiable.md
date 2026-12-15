@@ -4,6 +4,8 @@
 - Stato ADR: Accepted
 - Doc collegati: [PRD](../PRD.md) · [ARCHITECTURE](../ARCHITECTURE.md) · [DESIGN-IN-THE-SMALL](../DESIGN-IN-THE-SMALL.md) · [TEST-STRATEGY](../TEST-STRATEGY.md)
 
+> Documento di progetto del 2026-11-20. [DECISIONS](../DECISIONS.md) lo raffina: dove i due differiscono, vale DECISIONS.
+
 ## Contesto
 
 Livello 2: ~150-200 comandi con spiegazione chiara, esempi copiabili, note BSD vs GNU e zsh vs bash, correlati. L'affidabilita' e' il valore del prodotto: un esempio sbagliato distrugge la fiducia. Gli esempi base vengono da tldr-pages (CC BY 4.0 secondo le fonti consultate; la ricerca web riporta anche indicazioni discordanti, quindi `LICENSE.md` del repo va riletto al momento del vendoring).

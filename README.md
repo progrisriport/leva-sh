@@ -25,7 +25,7 @@ a result matched what you meant rather than its name, `via:` says why.
 
 **Explains and copies.** Every command has a card with five tabs: overview,
 examples, subcommands, related commands and the full manual. Pick an example,
-press `c` and paste it in your shell. Leva never runs anything itself.
+press `c` and paste it in your shell. Leva never runs an example.
 
 ![The examples of tar, with the second one just copied to the clipboard](docs/images/examples.png)
 
@@ -38,7 +38,9 @@ you would lose, on screen and again when you copy them.
 builtins installed on this machine. Curated cards add notes on where macOS
 differs from GNU/Linux.
 
-**Stays on your Mac.** Leva makes no network connections.
+**Stays on your Mac.** Leva makes no network connections. To build the index it runs
+only `mandoc`, `manpath`, `sw_vers` and the command lists of `brew` and
+`launchctl`; to copy, `pbcopy`.
 
 ## Where the content comes from
 
@@ -61,7 +63,8 @@ flowchart LR
 
 ## Install
 
-Requires macOS and [uv](https://docs.astral.sh/uv/), which brings Python 3.11+ if
+Requires macOS 13 or later (developed and tested on macOS 27, Apple Silicon) and
+[uv](https://docs.astral.sh/uv/), which brings Python 3.11+ if
 you do not have it.
 
 ```
@@ -147,7 +150,8 @@ Last updated 2026-12-15.
   sandbox, the rest against the manual.
 - About 3400 commands indexed on the development Mac (macOS 27).
 - 50 "I forgot the command" queries: the right one is in the first three results
-  48 times. On 30 other queries, not used for tuning, 27 times.
+  48 times. Five cards were tuned on queries that had failed; on 30 other queries,
+  not used for tuning, it was 27 times.
 
 Known limits: long summaries wrap in the result list; the placeholders of an
 example are not highlighted; the interface and the content are in English only.

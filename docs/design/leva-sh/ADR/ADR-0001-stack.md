@@ -5,6 +5,8 @@
 - Stato ADR: Accepted (stack in larga parte imposto dal brief: Python + Textual)
 - Doc collegati: [PRD](../PRD.md) · [ARCHITECTURE](../ARCHITECTURE.md) · [ANALYSIS](../ANALYSIS.md) · [ADR-0002](ADR-0002-ingest-man-mandoc.md) · [ADR-0003](ADR-0003-storage-sqlite-fts5.md) · [ADR-0004](ADR-0004-curated-content-verifiable.md) · [ADR-0005](ADR-0005-tui-textual-design-system.md) · [ADR-0006](ADR-0006-distribuzione.md)
 
+> Documento di progetto del 2026-11-20. [DECISIONS](../DECISIONS.md) lo raffina: dove i due differiscono, vale DECISIONS.
+
 ## Contesto
 
 Il brief impone Python + Textual per una TUI macOS. Restano da scegliere: versione di Python, storage/ricerca, fuzzy matching, parsing YAML, gestione dipendenze/build, test. Vincoli: avvio rapido, offline, installabile via PyPI e brew tap, sviluppo rapido ("vibecoded") ma riproducibile.
