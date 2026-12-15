@@ -111,6 +111,11 @@ def _parse_name(filename: str, section: str) -> str | None:
     return None
 
 
+def _is_suffixed(man: ManFile) -> bool:
+    """Whether the extension is longer than the section, as in `passwd.1ssl` in `man1`."""
+    return man.path.name.removesuffix(".gz").rpartition(".")[2] != man.section
+
+
 def _list(subdir: Path) -> list[Path]:
     """Return the children of `subdir` sorted by name; unreadable or missing gives none."""
     try:
@@ -171,18 +176,21 @@ class ManPageLocator:
     def locate(self) -> Iterator[ManFile]:
         """Yield every man page file, sorted by name, section, directory and file name.
 
+        Within a (name, section) a suffixed page (`passwd.1ssl`) comes after every plain one
+        (`passwd.1`), whatever its directory: it documents something else (D-078).
+
         Rescans the file system on every call. The first yielded `ManFile` of each
         (name, section) is the one ingest keeps (D-005). Missing or unreadable directories,
         files whose extension does not start with the directory's section, names that
         cannot be an `Entry.name`, directories and broken or circular symlinks are skipped.
         """
         found = [
-            (man.name, section_index, man.dir_index, man.path.name, man)
+            (man.name, section_index, _is_suffixed(man), man.dir_index, man.path.name, man)
             for dir_index, directory in enumerate(self._dirs)
             for section_index, section in enumerate(self._sections)
             for child in _list(directory / f"man{section}")
             if (man := _man_file(child, section, origin_for(directory), dir_index))
         ]
-        found.sort(key=lambda item: item[:4])
+        found.sort(key=lambda item: item[:5])
         for *_, man in found:
             yield man

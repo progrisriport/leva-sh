@@ -645,3 +645,7 @@
 - Interactive session, no Ralph. `tests/live/gold_queries.yaml` (50 queries written before measuring) and `tests/live/test_gold_set.py` (well-formed set; top-3 share >= 90%).
 - First run 43/50; after adding everyday wordings to the intents of five cards 48/50 (96%). Control set of 30 unseen queries: 27/30. Details and the two known misses in D-077.
 - make live 1269 passed; make check green (2485 passed).
+
+## 2026-12-15T15:10:57+01:00 repair: plain man pages win over suffixed ones — DONE
+- Interactive session, no Ralph. In a normal shell `passwd` and `cmp` showed the Homebrew OpenSSL pages (`passwd.1ssl`), because Homebrew comes first in `manpath`. `ManPageLocator.locate` now puts plain pages first (D-078). `make` hid the bug by setting `MANPATH`.
+- The new unit test failed before the change. Live suite from the plain shell 1269 passed (2 failed before); make check green (2486 passed).

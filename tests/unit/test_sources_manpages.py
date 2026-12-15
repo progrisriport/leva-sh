@@ -243,6 +243,22 @@ def test_locate_orders_same_dir_copies_by_file_name(tmp_path: Path) -> None:
     assert [m.path.name for m in ManPageLocator([tmp_path]).locate()] == ["x.1", "x.1m"]
 
 
+def test_locate_puts_the_exact_section_before_a_suffixed_one_of_an_earlier_dir(
+    tmp_path: Path,
+) -> None:
+    homebrew, system = tmp_path / "homebrew", tmp_path / "system"
+    touch(homebrew, "man1/passwd.1ssl.gz")
+    touch(homebrew, "man1/git.1.gz")
+    touch(system, "man1/passwd.1")
+    touch(system, "man1/git.1")
+    assert keys(ManPageLocator([homebrew, system])) == [
+        ("git", "1", 0, "git.1.gz"),
+        ("git", "1", 1, "git.1"),
+        ("passwd", "1", 1, "passwd.1"),
+        ("passwd", "1", 0, "passwd.1ssl.gz"),
+    ]
+
+
 def test_locate_follows_the_section_order_given(tmp_path: Path) -> None:
     touch(tmp_path, "man1/ls.1")
     touch(tmp_path, "man8/ls.8")
