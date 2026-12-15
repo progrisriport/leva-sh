@@ -5,7 +5,12 @@ from __future__ import annotations
 import io
 import logging
 import os
+import signal
+import subprocess
+import sys
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
@@ -80,6 +85,52 @@ def test_rebuild_builds_the_index_headless(cli_home: CliHome) -> None:
     assert outcome.stderr.splitlines()[0] == "scan..."
     assert f"built {cli_home.path / 'index.db'}: " in outcome.stderr
     assert 0 < (cli_home.path / "index.db").stat().st_size < MAX_INDEX_BYTES
+
+
+@contextmanager
+def rebuilding(home: Path) -> Iterator[subprocess.Popen[str]]:
+    """Run the installed `leva --rebuild` in its own process group; yield while it renders."""
+    process = subprocess.Popen(
+        [str(Path(sys.executable).with_name("leva")), "--rebuild"],
+        env={**os.environ, "LEVA_HOME": str(home)},
+        stderr=subprocess.PIPE,
+        text=True,
+        start_new_session=True,
+    )
+    try:
+        assert process.stderr is not None
+        assert process.stderr.readline() == "scan...\n"
+        assert process.stderr.readline().startswith("render (")
+        yield process
+    finally:
+        if process.poll() is None:
+            os.killpg(process.pid, signal.SIGKILL)
+        process.communicate()
+
+
+def test_ctrl_c_during_a_rebuild_keeps_the_index(cli_home: CliHome) -> None:
+    before = (cli_home.path / "index.db").read_bytes()
+
+    with rebuilding(cli_home.path) as process:
+        os.killpg(process.pid, signal.SIGINT)  # what the terminal does on Ctrl-C
+        _, stderr = process.communicate(timeout=10)
+
+    assert process.returncode == 130
+    assert "Traceback" not in stderr
+    assert (cli_home.path / "index.db").read_bytes() == before
+    assert not list(cli_home.path.glob("index.db?*"))
+
+
+def test_a_second_leva_is_told_to_wait_and_can_still_read(cli_home: CliHome) -> None:
+    with rebuilding(cli_home.path):
+        second = run_cli(cli_home.path, "--rebuild")
+        about = run_cli(cli_home.path, "--about")
+
+    assert second.code == 1
+    assert "error: another leva is building the index" in second.stderr
+    assert "hint: wait for it to finish, then try again" in second.stderr
+    assert about.code == 0
+    assert "entries" in about.stdout
 
 
 def test_about_shows_the_index_facts(cli_home: CliHome) -> None:

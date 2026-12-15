@@ -663,6 +663,32 @@ def test_writer_oserror_becomes_a_cannot_write_error(
     assert make_builder(tree).build(tree.target, NullProgress()).entries == 13
 
 
+def test_a_disk_that_fills_up_inside_sqlite_keeps_the_old_index(
+    tree: Tree, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    make_builder(tree).build(tree.target, NullProgress())
+    before = tree.target.read_bytes()
+    real = IndexWriter.__enter__
+
+    def enter_with_little_space(self: IndexWriter) -> IndexWriter:
+        real(self)
+        assert self._conn is not None
+        used = int(self._conn.execute("PRAGMA page_count").fetchone()[0])
+        # SQLite gives the same error at this limit as on a full disk.
+        self._conn.execute(f"PRAGMA max_page_count = {used}")
+        return self
+
+    with monkeypatch.context() as patch:
+        patch.setattr(IndexWriter, "__enter__", enter_with_little_space)
+        with pytest.raises(IngestError) as caught:
+            make_builder(tree).build(tree.target, NullProgress())
+
+    assert "full" in str(caught.value.__cause__)
+    assert tree.target.read_bytes() == before
+    assert not new_file(tree.target).exists()
+    assert make_builder(tree).build(tree.target, NullProgress()).entries == 13
+
+
 GOOD_PAGE = """\
 .Dd January 1, 2026
 .Dt {upper} 1

@@ -658,3 +658,7 @@
 ## 2026-12-15T15:22:49+01:00 T-11.1 Startup performance — DONE
 - Interactive session, no Ralph. `tools/bench_startup.py` and `tests/integration/test_startup_perf.py` (marker perf, Apple Silicon only). Median 276-281 ms over the real index: budget met without code changes, about 20 ms of margin (D-079).
 - make check green (2492 passed). Next: T-11.2.
+
+## 2026-12-15T15:33:20+01:00 T-11.2 Robustness edge cases — DONE
+- Interactive session, no Ralph. Non-UTF-8 pages, pages over 1 MB, repeated placeholders, long commands and the build lock were already covered (`test_hostile_man_pages_never_abort_the_build`, `test_examples_copy.py`, `test_lock_contention_*`). Added: resize walk, stray clicks, missing pbcopy in the app, SQLite disk full, Ctrl-C and two instances on real processes.
+- No code change needed. make live 1271 passed; make check green (2513 passed). Next: T-11.3.

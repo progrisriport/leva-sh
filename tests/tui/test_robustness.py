@@ -1,0 +1,103 @@
+"""Edge cases of TEST-STRATEGY §3 in the assembled app: resize, stray clicks, no `pbcopy`."""
+
+from __future__ import annotations
+
+from functools import partial
+from pathlib import Path
+from typing import Final
+
+import pytest
+from textual.widgets import Input
+
+from leva.cli._wiring import open_library
+from leva.clipboard import Clipboard, FakeClipboard, PbcopyClipboard
+from leva.paths import LevaPaths
+from leva.tui import LevaApp, StartTarget
+from leva.tui.screens import CardScreen, SearchScreen
+from leva.tui.widgets import CardView, ResultList, StatusLine
+from tests.support.index_factory import build_fixture_index
+from tests.support.tui import MEDIUM, WIDE, type_text
+
+NARROW: Final = (40, 10)
+SIZES: Final = (WIDE, NARROW, MEDIUM, (60, 12), (300, 100), (1, 1), WIDE)
+
+
+@pytest.fixture
+def paths(tmp_path: Path) -> LevaPaths:
+    paths = LevaPaths.resolve({"LEVA_HOME": str(tmp_path)}, tmp_path)
+    build_fixture_index(paths.index_db)
+    return paths
+
+
+def make_app(paths: LevaPaths, start: StartTarget, clipboard: Clipboard) -> LevaApp:
+    library = partial(open_library, paths.index_db)
+    return LevaApp(library, clipboard, None, start, paths, needs_build=False)
+
+
+async def test_resizing_keeps_the_query_and_the_selected_result(paths: LevaPaths) -> None:
+    app = make_app(paths, StartTarget("search", ""), FakeClipboard())
+    async with app.run_test(size=WIDE) as pilot:
+        await type_text(pilot, "file")
+        await pilot.press("down")
+        await pilot.pause()
+        before = app.screen.query_one(ResultList).highlighted_result
+        assert before is not None
+
+        for size in SIZES:
+            await pilot.resize_terminal(*size)
+            await pilot.pause()
+
+        assert isinstance(app.screen, SearchScreen)
+        assert app.screen.query_one(Input).value == "file"
+        assert app.screen.query_one(ResultList).highlighted_result == before
+
+
+async def test_resizing_keeps_the_open_card_and_its_tab(paths: LevaPaths) -> None:
+    clipboard = FakeClipboard()
+    app = make_app(paths, StartTarget("query", "tar"), clipboard)
+    async with app.run_test(size=MEDIUM) as pilot:
+        await pilot.press("2")
+        await pilot.press("down")
+        await pilot.pause()
+
+        for size in SIZES:
+            await pilot.resize_terminal(*size)
+            await pilot.pause()
+        await pilot.press("c")
+        await pilot.pause()
+
+        assert isinstance(app.screen, CardScreen)
+        assert app.screen.query_one(CardView).border_title == "tar"
+        assert clipboard.history == ("tar -xf archive.tar.gz",)
+
+
+@pytest.mark.parametrize("query", ["", "tar"])
+async def test_clicks_on_empty_areas_do_nothing(paths: LevaPaths, query: str) -> None:
+    clipboard = FakeClipboard()
+    app = make_app(paths, StartTarget("query" if query else "search", query), clipboard)
+    async with app.run_test(size=WIDE) as pilot:
+        await pilot.pause()
+        screen = app.screen
+        width, height = WIDE
+
+        for offset in ((0, 0), (width - 1, 0), (width - 1, height // 2), (width - 1, height - 1)):
+            await pilot.click(offset=offset)
+            await pilot.pause()
+
+        assert app.screen is screen
+        assert clipboard.history == ()
+
+
+async def test_a_mac_without_pbcopy_says_so_and_goes_on(paths: LevaPaths, tmp_path: Path) -> None:
+    clipboard = PbcopyClipboard(binary=str(tmp_path / "no-pbcopy"))
+    app = make_app(paths, StartTarget("query", "tar"), clipboard)
+    async with app.run_test(size=MEDIUM) as pilot:
+        await pilot.press("c")
+        await pilot.pause()
+
+        status = app.screen.query_one(StatusLine)
+        assert (status.tone, status.message) == ("error", "clipboard unavailable")
+
+        await pilot.press("2")
+        await pilot.pause()
+        assert app.screen.query_one("#examples-list").display is True

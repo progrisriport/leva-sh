@@ -929,7 +929,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
   - If needed: lazy imports, deferring the SYSTEM_CHANGED check to a worker after the first frame (D-020).
 - Accept: `uv run python tools/bench_startup.py` reports a median ≤300 ms; `make check`.
 
-- [ ] T-11.2 Robustness edge cases (TEST-STRATEGY §3)
+- [x] T-11.2 Robustness edge cases (TEST-STRATEGY §3)
 - Steps: tests (and fixes) for:
   - terminal resize while running; click on an empty area;
   - very long examples; `{{x}}` repeated;
