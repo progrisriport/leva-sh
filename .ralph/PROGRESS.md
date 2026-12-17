@@ -704,3 +704,8 @@
 ## 2026-12-15T21:20:42+01:00 home folder commands, uv and bun (D-084) — DONE
 - Interactive session, no Ralph. Asked for by the user; D-084 amends D-004 and D-083.
 - make check green (2549 passed); live suite green (1471 passed). The Homebrew links of an Intel Mac are covered by a unit test only.
+
+## 2026-12-17T22:48:01+01:00 plan: phases 12 and 13 — DONE
+- Interactive session. Asked for by the user: full test of the app before releasing 0.1.0. Phase 12 is the release (review, facts, end-to-end, visual, documents, gate); Phase 13 (git cards) is optional and comes after the gate.
+- The help texts of npm, npx, mvn, docker, docker-compose, kubectl, gh, bun, node, pip3, gem, bundle, psql and java/javac/jar may be read as listed in the loop permissions: `<tool> --help`, and `<tool> help <cmd>` where the tool has it. Forms like `docker run --help` are denied: use `docker help run`.
+- The user publishes: no tag and no release from the loop.

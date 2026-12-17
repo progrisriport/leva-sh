@@ -975,6 +975,85 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
   8. Write `docs/design/leva-sh/reviews/final.md`: metrics vs PRD §7, coverage table, open `[USER]` tasks, and tasks blocked by them.
 - Accept: every step passes and final.md exists. If a previously blocked task completes after T-FINAL, re-run steps 1–7 in that iteration.
 
+### Phase 12 — Release 0.1.0
+
+Rules of this phase (user, 2026-12-17): only fixes, content and documentation; no new features and no changes to how the interface looks or works. A defect in the interface (cut or overlapping text, wrong colour, dead key, crash, behaviour against UX.md, D-082 or the design system) is a fix and is allowed. A matter of taste is written down, not changed. Never publish: no tag, no GitHub release, no PyPI or brew. Never reinstall or change the `leva` installed on this Mac; every run uses `LEVA_HOME=$(mktemp -d)`. A task of this phase marked `[!]` does not block T-12.5 or T-12.R: they run anyway and report it (exception to R1).
+
+- [ ] T-12.1 Strict review of the commits after T-FINAL (`c6c11b6..bbf150f`)
+- Refs: PLAN §4 RC; D-063, D-082, D-083, D-084; CLAUDE.md
+- Files: the code and tests those commits touched; `docs/design/leva-sh/reviews/phase-12.md` (new). Not the curated cards: T-12.2 owns them.
+- Steps:
+  - Read the whole diff of `src/leva` (without `content/commands`), `tests` and `tools`. Look for bugs, broken CLAUDE.md rules and weak tests.
+  - Fix only real defects, each with a test that fails first. Write findings and fixes in the review note.
+- Accept: review note; `make check`; `make live`.
+
+- [ ] T-12.2 Fact check of the 38 new curated cards
+- Refs: D-074 rule 2, D-083, D-084; CB; CONTENT-GUIDE
+- Files: the 38 files of `src/leva/content/commands/` added in `c6c11b6..bbf150f`; `docs/design/leva-sh/reviews/content-0.1.0.md` (new).
+- Steps:
+  - Check every summary, explanation, note, danger and example against the local man page or `--help`. Most care for npm, npx, mvn, docker, docker-compose, kubectl, uv and bun: their examples were never run.
+  - Never run an example, and never start a container, install a package or contact a cluster: read the help only (R8).
+  - A claim the local documentation cannot confirm is removed or reworded, or listed in the review note as not verified.
+  - Correct only what is wrong. The review note has one line per card: what it was checked against, what changed.
+- Accept: `make verify CMD=<name>` for every changed card; review note with 38 lines; `make live`; `make check`.
+
+- [ ] T-12.3 End-to-end test of the app on the real index
+- Blocked-by: T-12.1
+- Refs: PRD user stories; UX.md; DITS §14; D-062, D-063, D-076, D-080, D-082; README usage and keys
+- Files: `tests/live/test_journeys_live.py` (new); `tests/live/conftest.py` if needed; `src/leva/{tui,cli,library,search}` only for defects found, with their tests; `docs/design/leva-sh/reviews/usability-0.1.0.md` (new, section "Journeys").
+- Steps:
+  - Drive the real app over the real index with `Pilot`, as a user would: first launch and index build; search by name, by intent, with a typing mistake, with no result, with symbols and with very long text; open a card; every tab; copy an example and one with a `danger`; related commands and subcommands; history back and forward; manual and its sections; help and its filter; about; rebuild with `r` twice; quit.
+  - Use every key of the README table, and every mouse action with its keyboard equivalent. Include curated, tldr-only, man-only, builtin, `[homebrew]` and `[other]` entries, and an entry without a man page.
+  - Run every CLI form of the README in a subprocess: exit code, output, no stack trace, also with wrong options, a broken `config.toml`, a damaged index and an unwritable data folder.
+  - Fix defects, each with a test that fails first. List every journey and its result in the report.
+- Accept: `uv run pytest tests/live/test_journeys_live.py -q`; report section; `make live`; `make check`.
+
+- [ ] T-12.4 Visual and usability check of every screen
+- Blocked-by: T-12.3
+- Refs: `docs/design/design-system-snapshot.md` ("Applicare" 1–6); CLAUDE.md "TUI rules"; UX.md; D-012, D-013, D-076, D-082
+- Files: `src/leva/tui` only for defects found, with their tests and snapshots; `docs/design/leva-sh/reviews/usability-0.1.0.md` (sections "Screens" and "Usability").
+- Steps:
+  - With the real index, render every screen and state (empty search, results, weak results open, no results, each tab, danger, copy message, errors, build progress, help, about, too narrow) at 60x12, 80x24, 100x30, 120x40 and 200x60. Save them as SVG in a temporary folder, convert with `qlmanage` and look at every PNG.
+  - Check cut or overlapping text, borders, alignment, palette, one accent, footer keys that really work, focus visible, scrolling, long names and summaries, wide characters, dark and light terminal background.
+  - Usability: as someone who has never seen the app, do five tasks ("compress a folder", "see what uses port 3000", "undo a tar", "what does chmod do", "find big files") and write the number of keys, where one hesitates, and what is unclear.
+  - Fix defects only, each with a test that fails first; review every changed snapshot. Taste and ideas go in the report, ordered by importance, for the user to decide.
+- Accept: report with a table screen x size and its result; no known visual defect left open without a line in the report; `make check`.
+
+- [ ] T-12.5 Release documents and installation from a clean clone
+- Blocked-by: T-12.1, T-12.2, T-12.4
+- Refs: D-081; README; NOTICE.md; `reviews/final.md`
+- Files: `CHANGELOG.md` (new, Keep a Changelog format, 0.1.0 marked as not released yet), `docs/release-notes-0.1.0.md` (new, draft for the GitHub release), `README.md`, `docs/CONTENT-GUIDE.md` if a fact changed, `tests/unit/test_readme.py` if needed.
+- Steps:
+  - Write the changelog and the notes for users: what it does, requirements, install, known limits (the ones of `final.md` and those found in this phase). No claim without a measurement.
+  - Update README numbers, keys, limits and date.
+  - Try the README installation: `git clone --no-local . <tmp>/leva-sh`, then `env UV_TOOL_DIR=<tmp>/tools UV_TOOL_BIN_DIR=<tmp>/bin uv tool install <tmp>/leva-sh`; with a temporary `LEVA_HOME` run that `<tmp>/bin/leva` with `--version`, `--rebuild`, `doctor` and `--about`; then the update and uninstall of the README with the same variables. `uv tool list` without the variables must be the same before and after.
+- Accept: the installation steps pass, with their output in the commit body; `make check`.
+
+- [ ] T-12.R Release gate
+- Refs: T-FINAL steps 1–8; PRD §7
+- Files: `docs/design/leva-sh/reviews/final.md`, `docs/design/leva-sh/reviews/phase-12.md`; fixes of findings.
+- Steps:
+  - Repeat T-FINAL steps 1–7 on the current tree, and run the live suite also as `uv run pytest -m macos_live`. Gold set at least 48 of 50.
+  - RC on everything this phase changed.
+  - Update `final.md` with the date, the real numbers, what is still open and a verdict: can 0.1.0 be released, yes or no, and why. A blocked task of this phase is listed there with its effect on the release.
+- Accept: `make check`; `make live`; `uv run pytest -m macos_live -q`; `make py311`; gold set ≥48/50; `final.md` with the verdict.
+
+### Phase 13 — Curated cards for git subcommands (optional, not needed for 0.1.0)
+
+Content only, after the release gate. T-13.1 and T-13.2 both change the curated counts of README, CHANGELOG and release notes, so they never run at the same time.
+
+- [ ] T-13.1 Batch 21: git-commit, git-add, git-push, git-pull, git-branch, git-switch
+- Blocked-by: T-12.R
+- Refs: CB; D-055, D-061, D-016, D-030; the existing `git.yaml`
+- Files: one YAML per command; the curated counts in `README.md`, `CHANGELOG.md`, `docs/release-notes-0.1.0.md` and `final.md`.
+- Accept: CB for each; `make live` with gold set ≥48/50; `make check`.
+
+- [ ] T-13.2 Batch 22: git-log, git-diff, git-stash, git-merge, git-rebase, git-restore
+- Blocked-by: T-13.1
+- Refs: as T-13.1
+- Files: as T-13.1
+- Accept: as T-13.1.
+
 ## Appendix A — Seed for DECISIONS.md (binding)
 - **D-001 Language.** Code, comments, docstrings, UI strings and content are in English. Existing design docs stay in Italian. New docs (CLAUDE.md, DECISIONS, spikes, reviews, README) are in English.
 - **D-002 Packages and layers.** Every module is a package `leva.<pkg>`. Private submodules use a `_` prefix; other packages import only from the package root.
