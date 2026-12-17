@@ -78,7 +78,7 @@ examples:
         program: 'z'
       stdout_regex: '\A1\.'
   - id: gcc-debug
-    desc: Find memory errors while the program runs
+    desc: Build with checks for memory errors at run time
     cmd: gcc -g -fsanitize=address {{file}} -o {{program}}
     verify:
       mode: exec

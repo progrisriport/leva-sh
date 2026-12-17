@@ -987,7 +987,7 @@ Rules of this phase (user, 2026-12-17): only fixes, content and documentation; n
   - Fix only real defects, each with a test that fails first. Write findings and fixes in the review note.
 - Accept: review note; `make check`; `make live`.
 
-- [ ] T-12.2 Fact check of the 38 new curated cards
+- [x] T-12.2 Fact check of the 38 new curated cards
 - Refs: D-074 rule 2, D-083, D-084; CB; CONTENT-GUIDE
 - Files: the 38 files of `src/leva/content/commands/` added in `c6c11b6..bbf150f`; `docs/design/leva-sh/reviews/content-0.1.0.md` (new).
 - Steps:

@@ -62,10 +62,11 @@ examples:
     cmd: pip3 check
     verify:
       mode: static
-      reason: pip3 is not part of macOS and is not on the PATH of the sandbox
+      reason: the result depends on the packages installed on this Mac
   - id: pip3-uninstall
     desc: Remove a package
     cmd: pip3 uninstall {{package}}
+    danger: removes the package from the Python it belongs to, after one question
     verify:
       mode: static
       reason: changes the installed packages

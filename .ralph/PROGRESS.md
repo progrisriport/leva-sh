@@ -716,3 +716,9 @@
 - Not fixed, noted: `tldr_summary` cuts at `e.g.` (F-4, no installed entry affected), float `==` in `_is_weak` (F-8).
 - Warning for T-12.R: the F-2 real-loop tests exercise the fix only on 3.11 (on 3.13 `resolve` does not raise); `make py311` must pass.
 - make check green (2559 passed); make live and `pytest -m macos_live` 1471 passed. Next: T-12.2–T-12.4.
+## 2026-12-17T23:21:19+01:00 T-12.2 Fact check of the 38 new curated cards — DONE
+- 19 of 38 cards corrected against their man page or allowed help text; one row per card and the kept unconfirmed claims in `reviews/content-0.1.0.md`.
+- 7 `danger` lines added by hand (ctags 2, docker-compose down, gem/npm/pip3 uninstall, patch -R); docker prune and kubectl delete dangers reworded.
+- leaks-stacks now uses `MallocStackLogging=YES` (`-atExit` already sets `lite`, leaks(1)).
+- Warning: clang(1) on this Mac names gnu++98 as the C++ default; the clang++/g++ notes quote the manual. The compiler itself may default to a newer standard; recheck if the Command Line Tools page changes.
+- No YAML intents changed. Verify stats: exec 62.5%, static 37.5%, skip 0%. Gold set 0.96 (48 of 50); make live 1471 passed; make check 2549 passed.

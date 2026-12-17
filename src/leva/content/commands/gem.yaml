@@ -24,8 +24,9 @@ notes:
       in your PATH.
   - kind: safety
     text: >-
-      Do not use sudo gem install with the Ruby of macOS: it writes into a folder that
-      the system owns. Use another Ruby.
+      Do not use sudo gem install with the Ruby of macOS: it writes as root into
+      /Library/Ruby/Gems/2.6.0, which every user of the Mac shares. Use another Ruby, or
+      add --user-install to install only for yourself.
 examples:
   - id: gem-install
     desc: Install a gem
@@ -60,6 +61,7 @@ examples:
   - id: gem-uninstall
     desc: Remove a gem
     cmd: gem uninstall {{gem}}
+    danger: removes the gem from the Mac, so a program that needs it stops working
     verify:
       mode: static
       reason: changes the installed gems

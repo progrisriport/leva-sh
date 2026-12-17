@@ -26,8 +26,8 @@ notes:
       Get it with brew install uv or with the installer of astral.sh/uv.
   - kind: macos
     text: >-
-      The versions of Python that uv installs stay in your home folder and do not touch
-      the python3 of macOS.
+      The versions of Python that uv installs are separate from the python3 of macOS,
+      which stays as it is.
 examples:
   - id: uv-init
     desc: Start a new project
@@ -72,7 +72,7 @@ examples:
       mode: static
       reason: uv lives in your home folder or comes from Homebrew, and has no manual to check
   - id: uv-tool
-    desc: Install a tool for the whole Mac
+    desc: Install a command made with Python, to use from any folder
     cmd: uv tool install {{tool}}
     verify:
       mode: static

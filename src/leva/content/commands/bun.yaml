@@ -3,10 +3,10 @@ kind: command
 name: bun
 summary: Run JavaScript and TypeScript, install packages and run tests.
 explain: >-
-  bun is one program that takes the place of node, npm and a test runner, and it starts
-  faster. It runs TypeScript files as they are and reads the same package.json as npm,
-  so you can try it in a project you already have. bunx runs the command of a package
-  without installing it, as npx does.
+  bun is one program that takes the place of node, npm and a test runner. It runs
+  TypeScript files as they are and reads the package.json of a project, so you can try
+  it in a project you already have. bunx, or bun x, runs the command of a package and
+  installs it first if needed, as npx does.
 intents:
   - run a typescript file
   - install javascript packages fast
@@ -21,11 +21,11 @@ notes:
   - kind: macos
     text: >-
       bun is not part of macOS: this card appears only on a Mac where it is installed.
-      Get it from bun.sh or with Homebrew.
+      Get it from bun.com.
   - kind: safety
     text: >-
-      bun install writes its own lock file, bun.lock. In a project shared with people
-      who use npm, agree on one tool, or the versions can drift apart.
+      bun install writes its own lock file, not the one of npm. In a project shared with
+      people who use npm, agree on one tool, or the versions can drift apart.
 examples:
   - id: bun-run
     desc: Run a file, also in TypeScript

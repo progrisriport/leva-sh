@@ -20,9 +20,10 @@ tags:
 notes:
   - kind: macos
     text: >-
-      valgrind does not support current Macs: leaks is the usual replacement. Set
-      MallocStackLogging=1 before you start the program to see where each block was
-      allocated.
+      leaks is the Mac tool for this job, where Linux guides use valgrind. With
+      -atExit it already records a short history of allocations; set MallocStackLogging
+      to YES before the command to record all of them, or before you start a program that
+      you check later by name.
 examples:
   - id: leaks-program
     desc: Run a program and check it when it ends
@@ -37,13 +38,13 @@ examples:
       mode: static
       reason: needs the permission to inspect another process, which the sandbox denies
   - id: leaks-stacks
-    desc: Show where the lost memory was allocated
-    cmd: MallocStackLogging=1 leaks -atExit -- ./{{program}}
+    desc: Show where the lost memory was allocated, with the full history
+    cmd: MallocStackLogging=YES leaks -atExit -- ./{{program}}
     verify:
       mode: static
       reason: needs the permission to inspect another process, which the sandbox denies
   - id: leaks-quiet
-    desc: 'Show less: only the leaks'
+    desc: Leave out the header and the list of libraries
     cmd: leaks -quiet {{process}}
     verify:
       mode: static

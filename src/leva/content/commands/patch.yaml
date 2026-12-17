@@ -71,6 +71,7 @@ examples:
   - id: patch-undo
     desc: Take the changes out again
     cmd: patch -R {{file}} {{patch}} && cat {{file}}
+    danger: changes your files in place, keep a copy or use -b
     verify:
       mode: exec
       setup: printf 'one\ntwo\n' > a.txt && printf 'one\nTWO\n' > b.txt; diff -u a.txt b.txt > fix.patch; true; cp b.txt a.txt

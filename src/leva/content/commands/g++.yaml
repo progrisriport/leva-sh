@@ -3,9 +3,9 @@ kind: command
 name: g++
 summary: Compile C++ programs. On macOS this name runs clang++.
 explain: >-
-  g++ turns C++ source code into a program and links the C++ library, which gcc alone
-  does not do. Give it the source files and a name for the result with -o. The common
-  commands of Linux guides work here too.
+  g++ turns C++ source code into a program: it compiles the files and links them. Give
+  it the source files and a name for the result with -o, otherwise the program is called
+  a.out. The common commands of Linux guides work here too.
 intents:
   - compile a c++ program with g++
   - compile cpp file
@@ -21,8 +21,9 @@ notes:
       Homebrew with its version in the name, for example g++-15.
   - kind: macos
     text: >-
-      Apple clang uses an old version of C++ unless you ask: features such as auto give
-      a warning and newer ones an error. Add -std=c++17 or -std=c++20.
+      The manual of clang names gnu++98 as the default version of C++, much older than
+      the code most people write today. Add -std=c++17 or -std=c++20 to choose a newer
+      one.
   - kind: bsd-gnu
     text: >-
       The header bits/stdc++.h, common in programming contests, belongs to the GNU

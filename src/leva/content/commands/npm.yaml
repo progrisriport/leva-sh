@@ -78,6 +78,7 @@ examples:
   - id: npm-remove
     desc: Remove a package
     cmd: npm uninstall {{package}}
+    danger: deletes the package and takes it out of package.json and the lock file
     verify:
       mode: static
       reason: npm is not part of macOS and is not on the PATH of the sandbox

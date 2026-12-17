@@ -24,7 +24,7 @@ notes:
       the ones you have.
   - kind: macos
     text: >-
-      With several versions installed, the newest one runs unless you set JAVA_HOME:
+      With several versions installed, set JAVA_HOME to choose one:
       export JAVA_HOME=$(/usr/libexec/java_home -v 21).
 examples:
   - id: java-source

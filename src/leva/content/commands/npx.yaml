@@ -23,7 +23,8 @@ notes:
   - kind: safety
     text: >-
       npx downloads and runs the code of others: check the spelling of the name. It asks
-      before it downloads a package.
+      before it downloads a package, but not in a script or on a CI server, where
+      nobody can answer.
 examples:
   - id: npx-run
     desc: Run a command, downloading it if needed

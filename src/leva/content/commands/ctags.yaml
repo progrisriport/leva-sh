@@ -23,6 +23,7 @@ examples:
   - id: ctags-files
     desc: Index the C files of the folder
     cmd: ctags *.c && cat tags
+    danger: replaces the tags file of the folder if there is one
     verify:
       mode: exec
       setup: printf 'int add(int a, int b)\n{\n  return a+b;\n}\n' > add.c
@@ -39,6 +40,7 @@ examples:
   - id: ctags-folders
     desc: Index the C files of every folder
     cmd: find . -name '*.c' | xargs ctags
+    danger: replaces the tags file of the folder if there is one
     verify:
       mode: exec
       setup: mkdir lib && printf 'int add(int a, int b)\n{\n  return a+b;\n}\n' > lib/add.c

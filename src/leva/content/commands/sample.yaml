@@ -19,8 +19,9 @@ tags:
 notes:
   - kind: macos
     text: >-
-      You can sample your own programs; those of other users and of the system need
-      administrator rights. Activity Monitor has the same feature under Sample Process.
+      Without -file or -e the report is printed and also saved in /tmp, in a file named
+      after the program, the date and the time. Instruments, in the Xcode tools, shows
+      similar information as a graph.
 examples:
   - id: sample-process
     desc: Watch a program for ten seconds

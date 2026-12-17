@@ -33,6 +33,7 @@ examples:
   - id: docker-compose-down
     desc: Stop and remove the containers
     cmd: docker-compose down
+    danger: removes the containers of the project, so data kept only inside them is lost
     verify:
       mode: static
       reason: docker-compose is not part of macOS and is not on the PATH of the sandbox

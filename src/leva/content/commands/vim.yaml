@@ -22,7 +22,7 @@ notes:
   - kind: macos
     text: >-
       vi is the same program on macOS. It is the editor that git opens for a commit
-      message unless you choose another one with git config core.editor.
+      message unless you choose another one, for example with git config core.editor.
 examples:
   - id: vim-file
     desc: Open a file, or start a new one
@@ -37,7 +37,7 @@ examples:
       mode: static
       reason: opens an editor on the whole screen, which needs a terminal
   - id: vim-view
-    desc: Read a file without the risk of changing it
+    desc: Open a file read-only, so that you cannot save over it by mistake
     cmd: vim -R {{file}}
     verify:
       mode: static

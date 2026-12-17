@@ -65,7 +65,7 @@ examples:
   - id: kubectl-delete
     desc: Delete a pod
     cmd: kubectl delete pod {{pod}}
-    danger: stops the pod at once; it comes back only if something such as a deployment manages it
+    danger: deletes the pod and ends its processes; it comes back only if something such as a deployment manages it
     verify:
       mode: static
       reason: kubectl is not part of macOS and is not on the PATH of the sandbox

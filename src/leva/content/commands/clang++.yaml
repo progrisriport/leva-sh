@@ -4,9 +4,9 @@ name: clang++
 section: "1"
 summary: Compile C++ programs with the compiler of macOS.
 explain: >-
-  clang++ is clang for C++: it compiles the source files and links the C++ library. Give
-  the program a name with -o, otherwise it is called a.out. Choose the version of the
-  language with -std.
+  clang++ is clang for C++: it compiles the source files and links them into a program.
+  Give the program a name with -o, otherwise it is called a.out. Choose the version of
+  the language with -std.
 intents:
   - compile a c++ program
   - compile c++ with clang
@@ -18,8 +18,8 @@ tags:
 notes:
   - kind: macos
     text: >-
-      Apple clang uses an old version of C++ unless you ask: features such as auto give
-      a warning and newer ones an error. Add -std=c++17 or -std=c++20.
+      The manual names gnu++98 as the default version of C++, much older than the code
+      most people write today. Add -std=c++17 or -std=c++20 to choose a newer one.
   - kind: macos
     text: >-
       It comes with the Command Line Tools. If it is missing, run xcode-select

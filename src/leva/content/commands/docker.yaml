@@ -7,7 +7,8 @@ explain: >-
   of it. docker run starts a container from an image and downloads the image the first
   time. Common options of docker run are -it to type in it, --rm to delete it when it
   ends, -d to leave it in the background and -p 8080:80 to reach its port 80 on port
-  8080 of the Mac.
+  8080 of the Mac. docker exec takes -it too: put it before the container name and run
+  sh to get a shell in a container that is already running.
 intents:
   - run a docker container
   - list running containers
@@ -74,7 +75,7 @@ examples:
   - id: docker-prune
     desc: Free the space of what is not used
     cmd: docker system prune
-    danger: deletes stopped containers, unused networks, dangling images and build cache
+    danger: deletes unused docker data for good, such as stopped containers and dangling images, after one prompt
     verify:
       mode: static
       reason: docker is not part of macOS and is not on the PATH of the sandbox

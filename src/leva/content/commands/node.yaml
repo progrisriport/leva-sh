@@ -53,7 +53,7 @@ examples:
       mode: static
       reason: node is not part of macOS and is not on the PATH of the sandbox
   - id: node-check
-    desc: Check a file for errors without running it
+    desc: Check the syntax of a file without running it
     cmd: node --check {{file}}
     verify:
       mode: static
