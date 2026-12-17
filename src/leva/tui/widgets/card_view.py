@@ -109,7 +109,8 @@ def _explain_text(card: Card) -> tuple[str, bool]:
     if card.explain:
         return card.explain, False
     if not is_own_card(card):
-        return f"Subcommand of {card.entry.name}. The manual is in tab 5.", True
+        pointer = " The manual is in tab 5." if card.sections else ""
+        return f"Subcommand of {card.entry.name}.{pointer}", True
     if card.entry.curated:
         return "", False
     if card.sections:

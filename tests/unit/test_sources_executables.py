@@ -68,6 +68,43 @@ def test_only_links_of_usr_local_are_followed(monkeypatch: pytest.MonkeyPatch) -
     assert origin_of_file(Path("/usr/bin/ls")) is Origin.MACOS
 
 
+def test_a_circular_link_in_usr_local_keeps_the_origin_of_its_place(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    local = tmp_path / "local"
+    monkeypatch.setattr("leva.sources._origin._LOCAL", local)
+    monkeypatch.setattr("leva.sources._origin._OTHER_PREFIXES", (local,))
+    (local / "bin").mkdir(parents=True)
+    loop = local / "bin" / "loop"
+    loop.symlink_to(loop)
+
+    assert origin_of_file(loop) is Origin.OTHER
+
+
+@pytest.mark.parametrize("error", [RuntimeError("Symlink loop"), OSError(40, "Too many links")])
+def test_a_link_that_cannot_be_resolved_keeps_the_origin_of_its_place(
+    error: Exception, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail(_self: Path) -> Path:
+        raise error
+
+    monkeypatch.setattr(Path, "resolve", fail)
+
+    assert origin_of_file(Path("/usr/local/bin/loop")) is Origin.OTHER
+
+
+def test_scan_skips_a_circular_link_in_usr_local(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    local = tmp_path / "local"
+    monkeypatch.setattr("leva.sources._origin._LOCAL", local)
+    monkeypatch.setattr("leva.sources._origin._OTHER_PREFIXES", (local,))
+    make_file(local / "bin", "ok")
+    (local / "bin" / "loop").symlink_to(local / "bin" / "loop")
+
+    assert names(ExecutableScanner([local / "bin"])) == ["ok"]
+
+
 def test_default_bin_dirs_follow_d004_order() -> None:
     assert [str(path) for path in DEFAULT_BIN_DIRS] == [
         "/opt/homebrew/bin",

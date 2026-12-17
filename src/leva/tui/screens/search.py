@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import ClassVar, Final, Literal, TypeAlias, TypeVar
 
 from rich.text import Text
@@ -379,5 +380,6 @@ class SearchScreen(LevaScreen):
 
     def _remember(self, result: SearchResult) -> None:
         older = [item for item in self._recent if item.entry_id != result.entry_id]
-        self._recent = (result, *older)[:RECENT_LIMIT]
+        # An opened card is never held back behind "more" in Recent, whatever its weight was.
+        self._recent = (replace(result, weak=False), *older)[:RECENT_LIMIT]
         self.query_one("#recent", ResultList).show(self._recent)

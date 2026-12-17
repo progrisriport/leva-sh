@@ -699,3 +699,28 @@ async def test_enter_in_the_input_on_the_more_row_shows_the_weak_results(
         assert names_of(results_of(app)) == ["tar", "cd"]
         assert results_of(app).border_title == "Results  2"
         assert app.messages_of(OpenCard) == []
+
+
+async def test_recent_lists_an_opened_weak_result_by_name(
+    library: Library, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    strong = library.search("ps", 5)[0]
+    weak = replace(library.search("tar", 5)[0], weak=True)
+    monkeypatch.setattr(library, "search", lambda _query, _limit: [strong, weak])
+    app = make_app(library, query="tar")
+    async with app.run_test(size=WIDE) as pilot:
+        await pilot.pause()
+        await pilot.press("down", "enter")
+        await pilot.pause()
+        assert names_of(results_of(app)) == ["ps", "tar"]
+        await pilot.press("enter")
+        await pilot.pause()
+        screen = screen_of(app)
+        assert [result.name for result in screen.recent] == [weak.name]
+
+        screen.set_query("")
+        await pilot.pause()
+
+        recent = screen.query_one("#recent", ResultList)
+        assert names_of(recent) == [weak.name]
+        assert recent.option_count == 1

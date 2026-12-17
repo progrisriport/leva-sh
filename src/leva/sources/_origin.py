@@ -34,10 +34,14 @@ def origin_of_file(path: Path) -> Origin:
     """Return the origin of an existing file, following a link out of `/usr/local`.
 
     Homebrew on Intel Macs links its commands in `/usr/local/bin`, where other installers put
-    theirs too: the target of the link tells them apart.
+    theirs too: the target of the link tells them apart. A link that cannot be resolved (a
+    loop) keeps the origin of its place: it never aborts the build.
     """
     origin = origin_for(path)
     if origin is Origin.OTHER and path.is_relative_to(_LOCAL):
-        target = origin_for(path.resolve())
+        try:
+            target = origin_for(path.resolve())
+        except (OSError, RuntimeError):  # Python 3.11 raises RuntimeError on a symlink loop
+            return origin
         return Origin.HOMEBREW if target is Origin.HOMEBREW else origin
     return origin

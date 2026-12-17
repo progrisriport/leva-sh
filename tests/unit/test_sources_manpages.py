@@ -305,6 +305,18 @@ def test_locate_origin_follows_the_directory(tmp_path: Path) -> None:
     assert man.origin is Origin.MACOS
 
 
+def test_locate_skips_a_circular_link_in_usr_local(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    local = tmp_path / "local"
+    monkeypatch.setattr("leva.sources._origin._LOCAL", local)
+    monkeypatch.setattr("leva.sources._origin._OTHER_PREFIXES", (local,))
+    touch(local, "man1/ls.1")
+    (local / "man1" / "loop.1").symlink_to(local / "man1" / "loop.1")
+
+    assert listing(ManPageLocator([local])) == [("ls", "1")]
+
+
 def test_locate_does_not_resolve_dir_dots(tmp_path: Path) -> None:
     touch(tmp_path, "man1/ls.1")
     (tmp_path / "sub").mkdir()

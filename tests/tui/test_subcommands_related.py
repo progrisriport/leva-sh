@@ -94,7 +94,8 @@ async def test_enter_on_a_subcommand_without_a_page_opens_a_synthesized_card(
         card = cast(CardScreen, app.screen).card
         assert card.entry.name == "git"
         assert card.summary == "show the working tree state"
-        assert text_of(app, "#explain") == "Subcommand of git. The manual is in tab 5."
+        assert card.sections == ()
+        assert text_of(app, "#explain") == "Subcommand of git."
         commands = [example.id for example in card.examples]
         assert commands == ["git-status"]
 

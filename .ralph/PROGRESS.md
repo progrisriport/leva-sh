@@ -709,3 +709,10 @@
 - Interactive session. Asked for by the user: full test of the app before releasing 0.1.0. Phase 12 is the release (review, facts, end-to-end, visual, documents, gate); Phase 13 (git cards) is optional and comes after the gate.
 - The help texts of npm, npx, mvn, docker, docker-compose, kubectl, gh, bun, node, pip3, gem, bundle, psql and java/javac/jar may be read as listed in the loop permissions: `<tool> --help`, and `<tool> help <cmd>` where the tool has it. Forms like `docker run --help` are denied: use `docker help run`.
 - The user publishes: no tag and no release from the loop.
+
+## 2026-12-17T23:20:02+01:00 T-12.1 Strict review of the commits after T-FINAL — DONE
+- Review note `reviews/phase-12.md` (T-12.1 section), findings F-1..F-10. Three real defects fixed, each with a test that fails without the fix: F-1 a weak result opened from behind "more" hid in Recent (`_remember` stores it with `weak=False`); F-2 a `/usr/local` link that cannot be resolved aborted the build (3.11 `RuntimeError`, 3.13 `OSError`); F-3 a subcommand card without a body pointed to the hidden Manual tab.
+- D-082 and D-084 amended (no new number). Two coverage gaps closed (F-5 tab fallback, F-6 tab keys inert in the preview).
+- Not fixed, noted: `tldr_summary` cuts at `e.g.` (F-4, no installed entry affected), float `==` in `_is_weak` (F-8).
+- Warning for T-12.R: the F-2 real-loop tests exercise the fix only on 3.11 (on 3.13 `resolve` does not raise); `make py311` must pass.
+- make check green (2559 passed); make live and `pytest -m macos_live` 1471 passed. Next: T-12.2–T-12.4.

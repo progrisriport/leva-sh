@@ -979,7 +979,7 @@ UI note: T-8.1 to T-8.10 use only conventions the design system already approves
 
 Rules of this phase (user, 2026-12-17): only fixes, content and documentation; no new features and no changes to how the interface looks or works. A defect in the interface (cut or overlapping text, wrong colour, dead key, crash, behaviour against UX.md, D-082 or the design system) is a fix and is allowed. A matter of taste is written down, not changed. Never publish: no tag, no GitHub release, no PyPI or brew. Never reinstall or change the `leva` installed on this Mac; every run uses `LEVA_HOME=$(mktemp -d)`. A task of this phase marked `[!]` does not block T-12.5 or T-12.R: they run anyway and report it (exception to R1).
 
-- [ ] T-12.1 Strict review of the commits after T-FINAL (`c6c11b6..bbf150f`)
+- [x] T-12.1 Strict review of the commits after T-FINAL (`c6c11b6..bbf150f`)
 - Refs: PLAN §4 RC; D-063, D-082, D-083, D-084; CLAUDE.md
 - Files: the code and tests those commits touched; `docs/design/leva-sh/reviews/phase-12.md` (new). Not the curated cards: T-12.2 owns them.
 - Steps:

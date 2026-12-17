@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import replace
 from typing import cast
 
 import pytest
@@ -12,7 +13,7 @@ from textual.widgets import Static, Tab, TabbedContent, Tabs
 
 from leva.clipboard import FakeClipboard
 from leva.library import Card, Library
-from leva.model import Entry, Kind, Note, Origin
+from leva.model import Entry, Kind, Note, Origin, Section
 from leva.tui.screens import CardScreen, LevaScreen, SearchScreen
 from leva.tui.widgets import (
     CRUMB_SEPARATOR,
@@ -196,8 +197,36 @@ async def test_synthesized_subcommand_card_is_not_marked_curated(library: Librar
 
         assert view.border_title == "git status"
         assert text_of(app, "#lead") == "show the working tree state"
-        assert text_of(app, "#explain") == "Subcommand of git. The manual is in tab 5."
+        assert text_of(app, "#explain") == "Subcommand of git."
         assert subtitle_of(view) == ""
+
+
+async def test_subcommand_card_with_a_manual_points_to_its_tab() -> None:
+    entry = make_entry()
+    card = replace(
+        make_card(entry),
+        breadcrumb=(entry.name, "sub"),
+        sections=(Section("DESCRIPTION", "does the thing", 0),),
+    )
+    app = HostApp(lambda: _BareScreen(card))
+    async with app.run_test(size=MEDIUM) as pilot:
+        await pilot.pause()
+
+        assert text_of(app, "#explain") == f"Subcommand of {entry.name}. The manual is in tab 5."
+
+
+async def test_subcommand_card_without_a_manual_does_not_point_to_the_hidden_tab() -> None:
+    entry = make_entry()
+    card = replace(make_card(entry), breadcrumb=(entry.name, "sub"))
+    app = HostApp(lambda: _BareScreen(card))
+    async with app.run_test(size=MEDIUM) as pilot:
+        await pilot.pause()
+
+        assert text_of(app, "#explain") == f"Subcommand of {entry.name}."
+        assert (
+            app.screen.query_one(CardView).query_one(TabbedContent).get_tab("manual").display
+            is False
+        )
 
 
 async def test_explain_is_hidden_for_an_own_curated_card_without_text() -> None:
@@ -350,6 +379,26 @@ async def test_a_card_hides_its_empty_tabs_and_ignores_their_keys() -> None:
         await pilot.press("l")
         await pilot.pause()
         assert view_of(app).active_tab == "overview"
+
+
+async def test_a_card_without_the_active_tab_falls_back_to_overview_and_keys_still_work(
+    library: Library,
+) -> None:
+    bare = make_card(make_entry(), related=("other",))
+    app = card_app(library, opened(library, "tar"))
+    async with app.run_test(size=MEDIUM) as pilot:
+        await pilot.press("5")
+        await pilot.pause()
+        assert view_of(app).active_tab == "manual"
+
+        view_of(app).show(bare)
+        await pilot.pause()
+        assert view_of(app).active_tab == "overview"
+
+        for key, tab in (("h", "related"), ("h", "overview"), ("l", "related")):
+            await pilot.press(key)
+            await pilot.pause()
+            assert view_of(app).active_tab == tab
 
 
 async def test_hidden_tabs_come_back_with_the_next_card(library: Library) -> None:
@@ -558,6 +607,20 @@ async def test_preview_without_examples_points_to_the_manual(library: Library) -
 
         assert preview_of(app).border_title == "cat"
         assert str(preview_of(app).query_one("#explain", Static).content) == OPEN_FOR_MANUAL
+
+
+async def test_tab_keys_do_nothing_in_the_preview(library: Library) -> None:
+    app = search_app(library)
+    async with app.run_test(size=WIDE) as pilot:
+        await type_text(pilot, "tar")
+        app.screen.query_one("#results").focus()
+        await pilot.press("tab")
+        await pilot.pause()
+
+        for key in ("2", "5", "m", "l", "h"):
+            await pilot.press(key)
+            await pilot.pause()
+            assert preview_of(app).active_tab == "overview"
 
 
 async def test_tab_from_the_results_moves_the_focus_into_the_preview(library: Library) -> None:

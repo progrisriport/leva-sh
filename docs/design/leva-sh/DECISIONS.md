@@ -462,6 +462,7 @@ Rules for editing this file:
   - Rows: no tag for a macOS command of section 1, the ordinary case. The other tags stay, and the legend lists only those.
   - Tabs with nothing to show are hidden, and their keys do nothing. The others keep their number.
   - An entry without a summary of its own takes the first sentence of its tldr description (48 entries on the development Mac, among them docker, npm and gcc). The card no longer points to a manual that does not exist.
+  - Amended 2026-12-17: the card of a subcommand without a page and without a body (no Manual tab) says `Subcommand of <parent>.` and no longer "The manual is in tab 5."; and a result opened from behind the "more" row is stored in Recent as a normal one, so Recent always lists the opened cards by name (D-063). Reason: Phase 12 review, F-1 and F-3.
 - **D-083 Curated cards for programming (2026-12-15).** Reason: asked for by the user, whose first search was `java`. 36 new cards, 234 in all.
   - Java: java, javac, jar, javap, jshell, javadoc, keytool, jdeps, mvn. C and C++: gcc, g++, clang++, ar, strip, size, c++filt, gcov, leaks, sample, patch, ctags. JavaScript: node, npm, npx. Python and Ruby: pip3, gem, bundle, irb, rake. Containers: docker, docker-compose, kubectl. Others: gh, psql, sqlite3, vim.
   - Tools outside macOS follow D-074 rule 2: `static` examples and a note. Those without a man page (npm, npx, docker, docker-compose, kubectl, mvn) cannot have a flag in an example, because the checker has no text to find it in; the common flags are named in `explain`, read from `--help` by hand.
@@ -472,3 +473,4 @@ Rules for editing this file:
   - After the system directories and before `extra_bin_dirs` the scan reads `~/.local/bin`, `~/.bun/bin` and `~/.cargo/bin`, under the `HOME` of the injected environment. Missing folders are ignored, as before.
   - New `Origin.OTHER` (`other`, tag `[other]`): paths under `/usr/local` or `/Users`. `/opt/homebrew` and `/usr/local/{Cellar,Caskroom,Homebrew,opt}` are Homebrew. A link in `/usr/local` whose target is Homebrew is Homebrew too, which is how Homebrew works on Intel Macs (not tried on one).
   - New cards: uv (with a `help_probe`) and bun; 236 in all.
+  - Amended 2026-12-17: a link of `/usr/local` that cannot be resolved (a symlink loop; Python 3.11 documents a `RuntimeError`, 3.13 an `OSError`) keeps the origin of its place instead of aborting the build. Reason: Phase 12 review, F-2.
