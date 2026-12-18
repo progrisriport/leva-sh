@@ -74,7 +74,7 @@ uv tool install ./leva-sh
 leva
 ```
 
-The first launch builds the index, which takes about ten seconds and 60 MB of
+The first launch builds the index, which takes about ten seconds and 55 MB of
 disk; after that Leva starts in about a quarter of a second. If something looks
 wrong, run `leva doctor`.
 
@@ -145,17 +145,19 @@ Run `leva --rebuild` after a change.
 ## Status
 
 Version 0.1.0, not released yet: complete and usable from source.
-Last updated 2026-12-15.
+Last updated 2026-12-18.
 
 - 236 curated commands with 1436 examples, all verified: 63% by running them in a
   sandbox, the rest against the manual, or only by name when the tool has none.
-- About 3400 commands indexed on the development Mac (macOS 27).
+- 3438 commands indexed on the development Mac (macOS 27).
 - 50 "I forgot the command" queries: the right one is in the first three results
   48 times. Five cards were tuned on queries that had failed; on 30 other queries,
   not used for tuning, it was 27 times.
 
 Known limits: the placeholders of an example are not highlighted; the interface
-and the content are in English only.
+and the content are in English only; only Apple Silicon with macOS 27 has been tried;
+the search can miss a command named inside a long question (`chmod` works, `what does
+chmod do` does not). More in `CHANGELOG.md`.
 
 Recipes are planned for v1.x and tutorials for v2.
 

@@ -1019,7 +1019,7 @@ Rules of this phase (user, 2026-12-17): only fixes, content and documentation; n
   - Fix defects only, each with a test that fails first; review every changed snapshot. Taste and ideas go in the report, ordered by importance, for the user to decide.
 - Accept: report with a table screen x size and its result; no known visual defect left open without a line in the report; `make check`.
 
-- [ ] T-12.5 Release documents and installation from a clean clone
+- [x] T-12.5 Release documents and installation from a clean clone
 - Blocked-by: T-12.1, T-12.2, T-12.4
 - Refs: D-081; README; NOTICE.md; `reviews/final.md`
 - Files: `CHANGELOG.md` (new, Keep a Changelog format, 0.1.0 marked as not released yet), `docs/release-notes-0.1.0.md` (new, draft for the GitHub release), `README.md`, `docs/CONTENT-GUIDE.md` if a fact changed, `tests/unit/test_readme.py` if needed.

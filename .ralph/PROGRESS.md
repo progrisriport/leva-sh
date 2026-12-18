@@ -737,3 +737,12 @@
 - README screenshots are out of date since D-082: T-12.5.
 - The executor's emptied scratch files `tests/live/test_shots_{analyze,builtin,keys,scratch}.py` and `tests/tui/test_scratch_cjk.py` (docstring only) are untracked and not committed; the reviewer could not delete them (rm denied): delete them. `.cache/shots/` holds the frames (gitignored).
 - make check green (2573 passed); make live and `uv run pytest -m macos_live` 1545 passed.
+
+## 2026-12-18T04:29:13+01:00 T-12.5 Release documents and installation from a clean clone — DONE
+- New `CHANGELOG.md` (Keep a Changelog 1.1.0, `[0.1.0] - not released yet`) and `docs/release-notes-0.1.0.md` (draft, for users); README Status updated (3438 entries, 55 MB, date, known limits).
+- Numbers measured in this task: verify stats 1436 examples, exec 62.5%, static 37.5%, skip 0; `--rebuild` 3438 entries in 8.6 s idle and 12.0 s under `make check`; index 55M; gold set 0.96 (48 of 50, same two misses). The 27 of 30 control set is quoted from D-077, not re-measured.
+- Reviewer fixed the release notes: a change of `config.toml` does not rebuild by itself (it is `SYSTEM_CHANGED`: only the home hint `system changed: press r twice to rebuild`); added F-9 (60x12 boxes lose their bottom border).
+- Clean-clone install passed with temporary `UV_TOOL_DIR`/`UV_TOOL_BIN_DIR`/`LEVA_HOME` (`--offline` sufficed); the user's `uv tool list` was the same before and after. `git pull` was not run (not allowed in the loop; the clone had nothing new).
+- README screenshots (05063d7) already show the D-082 screen; kept. CONTENT-GUIDE unchanged (no fact changed in Phase 12).
+- For T-13.x: the curated counts live in README, CHANGELOG and the release notes (three places).
+- make check green (2573 passed); `tests/unit/test_readme.py` 8 passed.
