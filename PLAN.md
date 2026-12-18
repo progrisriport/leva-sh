@@ -1008,7 +1008,7 @@ Rules of this phase (user, 2026-12-17): only fixes, content and documentation; n
   - Fix defects, each with a test that fails first. List every journey and its result in the report.
 - Accept: `uv run pytest tests/live/test_journeys_live.py -q`; report section; `make live`; `make check`.
 
-- [ ] T-12.4 Visual and usability check of every screen
+- [x] T-12.4 Visual and usability check of every screen
 - Blocked-by: T-12.3
 - Refs: `docs/design/design-system-snapshot.md` ("Applicare" 1–6); CLAUDE.md "TUI rules"; UX.md; D-012, D-013, D-076, D-082
 - Files: `src/leva/tui` only for defects found, with their tests and snapshots; `docs/design/leva-sh/reviews/usability-0.1.0.md` (sections "Screens" and "Usability").

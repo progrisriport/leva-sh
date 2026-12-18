@@ -57,7 +57,8 @@ _TAB_CONTENT: Final[Mapping[str, str]] = MappingProxyType(
         "manual": "#manual-view",
     }
 )
-_TAB_ACTIONS: Final = frozenset({"show_tab", "next_tab", "previous_tab"})
+_TAB_ACTIONS: Final = frozenset({"show_tab", "show_manual", "next_tab", "previous_tab"})
+_TAB_PADDING: Final = 2
 _OVERVIEW_EXAMPLES: Final = 3
 
 
@@ -184,7 +185,7 @@ class CardView(Vertical):
         Binding("5", "show_tab('manual')", "Manual", show=False),
         Binding("h,left", "previous_tab", "Previous tab", show=False),
         Binding("l,right", "next_tab", "Next tab", show=False),
-        Binding("m", "show_tab('manual')", "manual"),
+        Binding("m", "show_manual", "manual"),
         Binding("c", "copy_example", "copy"),
         Binding("pageup", "scroll_overview('page_up')", "Page up", show=False),
         Binding("pagedown", "scroll_overview('page_down')", "Page down", show=False),
@@ -301,18 +302,48 @@ class CardView(Vertical):
                 tabs.hide_tab(tab)
             else:
                 tabs.show_tab(tab)
+        self._fit_tabs()
         self.refresh_bindings()
 
+    def on_resize(self, _event: events.Resize) -> None:
+        self._fit_tabs()
+
+    def _fit_tabs(self) -> None:
+        """Take the gap after each tab label away when the bar would not fit whole.
+
+        Textual scrolls a bar that is too wide, which cuts a label without a mark; five tabs
+        need 60 columns, the card gives 56 at the smallest terminal.
+        """
+        needed = sum(len(title) + _TAB_PADDING for title in self._shown_titles())
+        self.set_class(needed > self.content_size.width, "-tight")
+
+    def _shown_titles(self) -> list[str]:
+        return [
+            title for tab, title in zip(TAB_IDS, TAB_TITLES, strict=True) if tab not in self._empty
+        ]
+
     def check_action(self, action: str, parameters: tuple[object, ...]) -> bool | None:
-        """Disable the tab keys in the compact view, and the key of a tab that is hidden."""
+        """Disable the tab keys in the compact view, and the key of a tab that is hidden.
+
+        The footer lists only keys that do something (D-076): `1-5` needs a second tab and `m`
+        a Manual tab that is not the active one.
+        """
         if action in _TAB_ACTIONS and self._compact:
             return False
-        if action == "show_tab" and parameters[0] in self._empty:
+        if action == "show_tab" and (parameters[0] in self._empty or len(self._shown_titles()) < 2):
             return False
+        if action == "show_manual":
+            return "manual" not in self._empty and not self._on_manual()
         return super().check_action(action, parameters)
+
+    def _on_manual(self) -> bool:
+        return self._card is not None and self.active_tab == "manual"
 
     def action_show_tab(self, tab: str) -> None:
         self.select_tab(tab)
+
+    def action_show_manual(self) -> None:
+        self.select_tab("manual")
 
     def action_copy_example(self) -> None:
         self.post_message(CopyRequested(self.selected_example))
@@ -337,6 +368,7 @@ class CardView(Vertical):
         The focus stays where it is when it sits elsewhere (the search box).
         """
         self._load_manual()
+        self.refresh_bindings()
         if self._owns_focus():
             self.focus_content()
 

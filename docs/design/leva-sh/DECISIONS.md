@@ -478,3 +478,8 @@ Rules for editing this file:
   - `j` and `k` move the highlight in every list of the card (examples, subcommands, related), as the README key table and D-063 promise for the result list. They were dead there. The Help row reads `↑↓  j k  move the selection`.
   - `?` is text in the filter of the Help screen (it always has the focus, D-066), so only `Esc` closes it. The Help row reads `?  show this help`, not "show or hide".
   - With a data folder that cannot be created, `log_to_file` installs a `NullHandler`: a `leva` log record no longer reaches the stdlib's last-resort handler, which printed a stack trace on stderr (D-071: no stack trace).
+- **D-086 Footer keys that work, tabs that fit, progress that does not wrap (2026-12-18).** Reason: Phase 12 visual check (T-12.4), findings F-4..F-7 of `reviews/usability-0.1.0.md`. Refines D-063, D-068, D-076 and UX.md §3.1; no new feature.
+  - On the home, `↑↓` and `Enter` act on the Recent list when it shows (UX.md §3.1 draws them in the home footer, but from the search box they reached the hidden result list). With no Recent, and on "no match", they are disabled, so the footer omits them (D-076); `/ search` stays.
+  - `m` is its own action (`show_manual`): disabled while the Manual tab is active or hidden. `1-5 tabs` is disabled on a card with fewer than two tabs.
+  - `CardView` sets `-tight` when its tab labels (`len + 2` each) are wider than its content; `leva.tcss` then drops the left padding of each tab. It happens with five tabs at 60-63 columns; no cut label, no scrolled bar.
+  - A progress line of the IngestScreen never wraps: it is cut with `…` (D-063), the percentage first.

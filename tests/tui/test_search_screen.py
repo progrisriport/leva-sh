@@ -602,16 +602,55 @@ async def test_footer_shows_search_move_and_open(library: Library) -> None:
 
         keys = app.screen.query_one(FooterBar).render().plain
         assert "/ search" in keys
+
+        screen_of(app).set_query("echo")
+        await pilot.pause()
+
+        keys = app.screen.query_one(FooterBar).render().plain
         assert "↑↓ move" in keys
         assert "Enter open" in keys
 
-        screen_of(app).set_query("echo")
         results_of(app).focus()
         await pilot.pause()
 
         keys = app.screen.query_one(FooterBar).render().plain
         assert keys.count("Enter open") == 1
         assert not {"j ", "k ", "g ", "G "} & set(keys.split("   "))
+
+
+async def test_footer_lists_no_move_or_open_key_when_there_is_no_list_to_use(
+    library: Library,
+) -> None:
+    app = make_app(library)
+    async with app.run_test(size=MEDIUM) as pilot:
+        footer = app.screen.query_one(FooterBar)
+        await pilot.pause()
+        assert "↑↓" not in footer.render().plain, "the home has no Recent yet"
+        assert "Enter" not in footer.render().plain
+
+        screen_of(app).set_query("zzqqxxyy")
+        await pilot.pause()
+        assert "↑↓" not in footer.render().plain, "a search without a match has no list"
+        assert "Enter" not in footer.render().plain
+
+
+async def test_down_and_enter_from_the_box_use_the_recent_list_on_the_home(
+    library: Library,
+) -> None:
+    app = make_app(library)
+    async with app.run_test(size=MEDIUM) as pilot:
+        screen = screen_of(app)
+        await open_query(pilot, screen, "tar")
+        await open_query(pilot, screen, "ps")
+        screen.set_query("")
+        await pilot.pause()
+        assert "↑↓ move" in screen.query_one(FooterBar).render().plain
+        assert "Enter open" in screen.query_one(FooterBar).render().plain
+
+        await pilot.press("down", "enter")
+        await pilot.pause()
+
+        assert app.messages_of(OpenCard)[-1].card.entry.name == "tar"
 
 
 async def test_enter_on_the_focused_results_opens_the_highlighted_row(library: Library) -> None:

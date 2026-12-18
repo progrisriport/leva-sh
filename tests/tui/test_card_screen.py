@@ -710,3 +710,43 @@ async def test_preview_error_is_reported_and_hides_the_preview(library: Library)
 
 def _crumb(app: HostApp, index: int) -> Crumb:
     return list(app.screen.query(Crumb))[index]
+
+
+@pytest.mark.parametrize("key", ["1", "3", "5"])
+async def test_five_tabs_stay_whole_at_60_columns(library: Library, key: str) -> None:
+    app = card_app(library, opened(library, "git"))
+    async with app.run_test(size=(60, 12)) as pilot:
+        await pilot.press(key)
+        await pilot.pause()
+
+        bar = app.screen.query_one(Tabs)
+        shown = [tab for tab in app.screen.query(Tab) if tab.display]
+        assert [str(tab.label) for tab in shown] == list(TAB_TITLES)
+        assert all(bar.region.contains_region(tab.region) for tab in shown)
+
+
+async def test_footer_has_no_tab_key_on_a_card_with_one_tab() -> None:
+    app = HostApp(lambda: _BareScreen(make_card(make_entry())))
+    async with app.run_test(size=MEDIUM) as pilot:
+        await pilot.pause()
+
+        keys = app.screen.query_one(FooterBar).render().plain
+        assert "1-5 tabs" not in keys
+        assert "c copy" in keys
+
+
+async def test_footer_drops_the_manual_key_while_the_manual_is_shown(library: Library) -> None:
+    app = card_app(library, opened(library, "tar"))
+    async with app.run_test(size=MEDIUM) as pilot:
+        footer = app.screen.query_one(FooterBar)
+        await pilot.pause()
+        assert "m manual" in footer.render().plain
+
+        await pilot.press("5")
+        await pilot.pause()
+        assert "m manual" not in footer.render().plain
+        assert "1-5 tabs" in footer.render().plain
+
+        await pilot.press("1")
+        await pilot.pause()
+        assert "m manual" in footer.render().plain

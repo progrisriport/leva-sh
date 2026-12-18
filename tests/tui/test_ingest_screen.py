@@ -544,3 +544,24 @@ async def test_cancel_is_idempotent_and_sets_the_token(tmp_path: Path) -> None:
         assert cancel.is_set()
         await app.workers.wait_for_complete()
         await pilot.pause()
+
+
+def report_a_real_sized_render(sink: ProgressSink) -> None:
+    sink.phase("scan", None)
+    sink.phase("render", 2598)
+    sink.advance(1240)
+
+
+async def test_a_progress_line_is_cut_with_an_ellipsis_at_60_columns_not_wrapped(
+    tmp_path: Path,
+) -> None:
+    builder = FakeBuilder([REPORT], script=report_a_real_sized_render, gate=threading.Event())
+    app = make_app(tmp_path, builder, needs_build=True)
+    async with app.run_test(size=(60, 12)) as pilot:
+        screen = ingest_screen(app)
+        await until(pilot, lambda: any(phase.done == 1240 for phase in screen.progress.phases))
+        await pilot.pause()
+
+        shown = screen.query_one("#ingest-progress", Static)
+        assert shown.size.height == len(render_progress(screen.progress).plain.splitlines())
+        assert "…" in shown.render_line(1).text

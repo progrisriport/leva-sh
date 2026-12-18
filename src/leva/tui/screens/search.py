@@ -197,16 +197,20 @@ class SearchScreen(LevaScreen):
         action: str,
         parameters: tuple[object, ...],  # noqa: ARG002 - signature fixed by Textual
     ) -> bool | None:
-        """Disable movement and Enter of the screen while another list or the manual has the focus.
+        """Disable movement and Enter of the screen while they have nothing to act on.
 
-        That list is "Start here" or an example, subcommand or related list of the preview; each,
-        like the preview's manual, uses the keys itself.
+        Another list or the manual may have the focus: "Start here" or an example, subcommand or
+        related list of the preview; each, like the preview's manual, uses the keys itself. From
+        the search box the keys need results or a Recent list to move in (D-076: the footer lists
+        only keys that work).
         """
         if action in _LIST_ACTIONS:
             focused = self.focused
-            if isinstance(focused, ManualView):
+            if isinstance(focused, ResultList):
+                return True
+            if isinstance(focused, ManualView | OptionList):
                 return False
-            return not (isinstance(focused, OptionList) and not isinstance(focused, ResultList))
+            return self._current_view == "results" or self._shows_recent()
         return True
 
     def action_focus_query(self) -> None:
@@ -271,10 +275,20 @@ class SearchScreen(LevaScreen):
     def _results_list(self) -> ResultList:
         return self.query_one("#results", ResultList)
 
+    def _shows_recent(self) -> bool:
+        return self._current_view == "home" and bool(self._recent)
+
     def _active_list(self) -> ResultList:
-        """The focused result list, else `#results` (the keys work from the search box too)."""
+        """The focused result list, else Recent on the home or `#results`.
+
+        The keys work from the search box too.
+        """
         focused = self.focused
-        return focused if isinstance(focused, ResultList) else self._results_list
+        if isinstance(focused, ResultList):
+            return focused
+        if self._shows_recent():
+            return self.query_one("#recent", ResultList)
+        return self._results_list
 
     def _apply_layout(self) -> None:
         self.set_class(is_wide(self.size.width), "-wide")
@@ -325,6 +339,7 @@ class SearchScreen(LevaScreen):
         self.query_one("#start").display = view == "home"
         self.set_class(view == "home", "-home")
         self._refresh_preview()
+        self.refresh_bindings()
 
     def _refresh_preview(self) -> None:
         """Show the card of the highlighted result in `#preview`, only when it has room (D-028).

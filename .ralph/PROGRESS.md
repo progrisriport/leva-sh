@@ -729,3 +729,11 @@
 - Reviewer: tightened the unit test of the `NullHandler` (exactly one added). The executor's scratch `tests/live/test_probe_tmp.py` (docstring only) was left untracked, not committed: delete it.
 - Warning for T-12.4: the live suite now takes about 4 minutes (two real builds more in the journeys).
 - make check green (2565 passed); make live and `pytest -m macos_live` 1545 passed.
+
+## 2026-12-18T04:13:13+01:00 T-12.4 Visual and usability check of every screen — DONE
+- Report `reviews/usability-0.1.0.md`: sections Screens (219 frames, 43 states x 5 sizes plus guard sizes; table + F-4..F-14) and Usability (five tasks, key counts, ideas ordered by importance). Not every frame was read as an image: the rest by painted text and automated checks over all SVGs (palette, bold, borders); the report says which.
+- Four defects fixed with failing-first tests over the fixture index (D-086): F-4 `↑↓`/`Enter` on the home now act on Recent and leave the footer when there is no list; F-5 `1-5 tabs` and `m manual` leave the footer when they do nothing (`m` is its own action `show_manual`); F-6 five tabs at 60-63 cols cut a label (`CardView.-tight`); F-7 IngestScreen progress line wrapped at 60 cols (now cut with `…`). Four snapshots changed, footer text only.
+- Open for T-12.R / a later task: F-10 `manparse.extract_builtins` indexes prose words of zshbuiltins(1)/bash(1) as builtins (`to`, `of`, `All`, `accepting`, ...): outside `tui`, a real defect of the index, list it in `final.md`. F-8/F-9 (no card body at 60x12), F-11..F-14 and the light-terminal contrast are taste, for the user.
+- README screenshots are out of date since D-082: T-12.5.
+- The executor's emptied scratch files `tests/live/test_shots_{analyze,builtin,keys,scratch}.py` and `tests/tui/test_scratch_cjk.py` (docstring only) are untracked and not committed; the reviewer could not delete them (rm denied): delete them. `.cache/shots/` holds the frames (gitignored).
+- make check green (2573 passed); make live and `uv run pytest -m macos_live` 1545 passed.
