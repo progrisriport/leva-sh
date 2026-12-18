@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Final
+from typing import ClassVar, Final
 
 from rich.text import Text
 from textual import on
+from textual.binding import BindingType
 from textual.containers import VerticalScroll
 from textual.geometry import Region
 from textual.widgets import OptionList
@@ -16,6 +17,7 @@ from leva.model import Example
 from leva.placeholders import to_plain
 from leva.tui.messages import CopyRequested
 from leva.tui.theme import STYLE_ACCENT
+from leva.tui.widgets._keys import MOVE_KEYS
 
 TLDR_LABEL: Final = "from tldr-pages"
 
@@ -38,6 +40,8 @@ def example_prompt(example: Example) -> Text:
 
 class ExampleList(OptionList):
     """Examples of a card; Enter, click or `c` (bound on `CardView`) copies the selected one."""
+
+    BINDINGS: ClassVar[list[BindingType]] = [*MOVE_KEYS]
 
     def __init__(
         self,

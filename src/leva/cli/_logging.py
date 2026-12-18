@@ -46,7 +46,9 @@ def log_to_file(log_dir: Path) -> Iterator[Path | None]:
     The handler rotates at `MAX_LOG_BYTES` and keeps `LOG_BACKUPS` files. The `leva` logger is
     set to DEBUG with `propagate=False` inside the block; its previous level, propagate flag and
     handlers are restored afterwards and the handler is removed and closed even when the block
-    raises. Nothing is ever logged to stdout or stderr.
+    raises. Nothing is ever logged to stdout or stderr: when `log_dir` cannot be created a
+    `NullHandler` takes the records, because a record that finds no handler is printed on stderr
+    by the stdlib's last-resort handler.
 
     Args:
         log_dir: Directory of the log file; created when missing.
@@ -54,17 +56,15 @@ def log_to_file(log_dir: Path) -> Iterator[Path | None]:
     Yields:
         The log file path, or None when `log_dir` cannot be created (the block still runs).
     """
-    handler = _open_handler(log_dir)
-    if handler is None:
-        yield None
-        return
+    file_handler = _open_handler(log_dir)
+    handler: logging.Handler = logging.NullHandler() if file_handler is None else file_handler
     logger = logging.getLogger("leva")
     level, propagate = logger.level, logger.propagate
     logger.addHandler(handler)
     logger.setLevel(logging.DEBUG)
     logger.propagate = False
     try:
-        yield log_dir / LOG_FILE_NAME
+        yield None if file_handler is None else log_dir / LOG_FILE_NAME
     finally:
         logger.removeHandler(handler)
         logger.setLevel(level)

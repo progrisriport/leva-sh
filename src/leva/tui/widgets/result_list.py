@@ -15,6 +15,7 @@ from textual.widgets.option_list import Option
 from leva.library import SearchResult
 from leva.model import Kind, Origin
 from leva.tui.theme import STYLE_SECONDARY
+from leva.tui.widgets._keys import MOVE_KEYS
 
 NAME_COLUMN_MAX: Final = 20
 _DEFAULT_SECTION: Final = "1"
@@ -62,8 +63,7 @@ class ResultList(OptionList):
     """Ranked search results (or recent cards); Enter or click opens one."""
 
     BINDINGS: ClassVar[list[BindingType]] = [
-        Binding("j", "cursor_down", "Down", show=False),
-        Binding("k", "cursor_up", "Up", show=False),
+        *MOVE_KEYS,
         Binding("g", "first", "First", show=False),
         Binding("G", "last", "Last", show=False),
     ]

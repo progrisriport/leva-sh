@@ -997,7 +997,7 @@ Rules of this phase (user, 2026-12-17): only fixes, content and documentation; n
   - Correct only what is wrong. The review note has one line per card: what it was checked against, what changed.
 - Accept: `make verify CMD=<name>` for every changed card; review note with 38 lines; `make live`; `make check`.
 
-- [ ] T-12.3 End-to-end test of the app on the real index
+- [x] T-12.3 End-to-end test of the app on the real index
 - Blocked-by: T-12.1
 - Refs: PRD user stories; UX.md; DITS §14; D-062, D-063, D-076, D-080, D-082; README usage and keys
 - Files: `tests/live/test_journeys_live.py` (new); `tests/live/conftest.py` if needed; `src/leva/{tui,cli,library,search}` only for defects found, with their tests; `docs/design/leva-sh/reviews/usability-0.1.0.md` (new, section "Journeys").

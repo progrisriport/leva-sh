@@ -474,3 +474,7 @@ Rules for editing this file:
   - New `Origin.OTHER` (`other`, tag `[other]`): paths under `/usr/local` or `/Users`. `/opt/homebrew` and `/usr/local/{Cellar,Caskroom,Homebrew,opt}` are Homebrew. A link in `/usr/local` whose target is Homebrew is Homebrew too, which is how Homebrew works on Intel Macs (not tried on one).
   - New cards: uv (with a `help_probe`) and bun; 236 in all.
   - Amended 2026-12-17: a link of `/usr/local` that cannot be resolved (a symlink loop; Python 3.11 documents a `RuntimeError`, 3.13 an `OSError`) keeps the origin of its place instead of aborting the build. Reason: Phase 12 review, F-2.
+- **D-085 Keys of the card lists, help text of `?`, silent log on an unwritable folder (2026-12-18).** Reason: Phase 12 end-to-end test (T-12.3), findings F-1..F-3 of `reviews/usability-0.1.0.md`. Refines D-063, D-066 and D-071; no new feature.
+  - `j` and `k` move the highlight in every list of the card (examples, subcommands, related), as the README key table and D-063 promise for the result list. They were dead there. The Help row reads `↑↓  j k  move the selection`.
+  - `?` is text in the filter of the Help screen (it always has the focus, D-066), so only `Esc` closes it. The Help row reads `?  show this help`, not "show or hide".
+  - With a data folder that cannot be created, `log_to_file` installs a `NullHandler`: a `leva` log record no longer reaches the stdlib's last-resort handler, which printed a stack trace on stderr (D-071: no stack trace).

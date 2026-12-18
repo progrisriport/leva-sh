@@ -273,6 +273,23 @@ async def test_down_then_c_copies_the_second_example(library: Library) -> None:
         assert clipboard.last == "tar -xf archive.tar.gz"
 
 
+@pytest.mark.parametrize("tab", ["overview", "examples"])
+async def test_j_and_k_move_the_selected_example_like_down_and_up(
+    library: Library, tab: str
+) -> None:
+    clipboard = FakeClipboard()
+    app = card_app(library, "tar", clipboard)
+    async with app.run_test(size=MEDIUM) as pilot:
+        await pilot.pause()
+        if tab != "overview":
+            await pilot.press("2")
+
+        await pilot.press("j", "c", "k", "c")
+        await pilot.pause()
+
+        assert clipboard.history == ("tar -xf archive.tar.gz", "tar -czf archive.tar.gz folder")
+
+
 async def test_select_tab_moves_the_focus_before_any_further_message(library: Library) -> None:
     # A key typed right after the tab key must reach the new tab's list: the focus may not
     # wait for a later message or refresh (the race that made the gate flaky under load).

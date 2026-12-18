@@ -3,16 +3,18 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Final
+from typing import ClassVar, Final
 
 from rich.text import Text
 from textual import on
+from textual.binding import BindingType
 from textual.message import Message
 from textual.widgets import OptionList
 from textual.widgets.option_list import Option
 
 from leva.model import Subcommand
 from leva.tui.theme import STYLE_SECONDARY
+from leva.tui.widgets._keys import MOVE_KEYS
 from leva.tui.widgets.result_list import NAME_COLUMN_MAX
 
 SUBCOMMAND_NOT_FOUND: Final = "subcommand not found"
@@ -34,6 +36,8 @@ def subcommand_prompt(subcommand: Subcommand, name_width: int) -> Text:
 
 class SubcommandList(OptionList):
     """Subcommands of a card; Enter or a click posts `Opened` for the chosen one."""
+
+    BINDINGS: ClassVar[list[BindingType]] = [*MOVE_KEYS]
 
     class Opened(Message):
         """A subcommand was chosen with Enter or a click."""

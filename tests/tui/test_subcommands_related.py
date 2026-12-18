@@ -164,6 +164,28 @@ async def test_related_tab_opens_a_related_command_and_back_returns(library: Lib
         assert cast(CardScreen, app.screen).card.entry.name == "tar"
 
 
+async def test_j_and_k_move_in_the_subcommand_list_like_down_and_up(library: Library) -> None:
+    app = card_app(library, opened(library, "git"))
+    async with app.run_test(size=MEDIUM) as pilot:
+        await pilot.press("3", "j", "j")
+        await pilot.pause()
+        shown = app.screen.query_one(SubcommandList)
+        assert shown.highlighted_subcommand is not None
+        assert shown.highlighted_subcommand.name == "status"
+
+        await pilot.press("k")
+        await pilot.pause()
+        assert shown.highlighted_subcommand.name == "log"
+
+
+async def test_j_moves_in_the_related_list_like_down(library: Library) -> None:
+    app = card_app(library, opened(library, "tar"))
+    async with app.run_test(size=MEDIUM) as pilot:
+        await pilot.press("4", "j", "enter")
+        await pilot.pause()
+        assert crumb_texts(app) == ["search", "tar", "zip"]
+
+
 async def test_related_name_without_an_entry_is_a_hint_and_keeps_the_history(
     library: Library,
 ) -> None:

@@ -246,6 +246,25 @@ async def test_question_mark_toggles_the_help_screen(library: Library, tmp_path:
         assert isinstance(app.screen, SearchScreen)
 
 
+async def test_question_mark_in_the_help_filter_is_text_and_the_help_does_not_say_it_hides(
+    library: Library, tmp_path: Path
+) -> None:
+    # The filter box always has the focus, so `?` types there (D-066): only Esc can close the help.
+    app = make_app(lambda: library, StartTarget("search", "tar"), tmp_path=tmp_path)
+    async with app.run_test(size=MEDIUM) as pilot:
+        await pilot.pause()
+        await _open_help(app, pilot)
+
+        await pilot.press("question_mark")
+        await pilot.pause()
+
+        assert isinstance(app.screen, HelpScreen)
+        assert app.screen.query_one("#help-filter", Input).value == "?"
+        global_keys = dict(KEY_GROUPS[0][1])
+        assert global_keys["?"] == "show this help"
+        assert global_keys["Esc"] == "back, close"
+
+
 async def test_the_help_scrolls_to_its_last_key_while_the_filter_has_the_focus(
     library: Library, tmp_path: Path
 ) -> None:

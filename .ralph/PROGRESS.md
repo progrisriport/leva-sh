@@ -722,3 +722,10 @@
 - leaks-stacks now uses `MallocStackLogging=YES` (`-atExit` already sets `lite`, leaks(1)).
 - Warning: clang(1) on this Mac names gnu++98 as the C++ default; the clang++/g++ notes quote the manual. The compiler itself may default to a newer standard; recheck if the Command Line Tools page changes.
 - No YAML intents changed. Verify stats: exec 62.5%, static 37.5%, skip 0%. Gold set 0.96 (48 of 50); make live 1471 passed; make check 2549 passed.
+
+## 2026-12-18T03:14:44+01:00 T-12.3 End-to-end test of the app on the real index — DONE
+- `tests/live/test_journeys_live.py`: 74 live tests, journeys 1-31 of the brief (TUI under Pilot over the session index or a private copy, CLI forms in a subprocess); entries picked by kind from the index, no skip on this Mac. Report `reviews/usability-0.1.0.md` (section Journeys only; T-12.4 adds Screens and Usability).
+- Three defects fixed, each with a fast test over the fixture index (D-085): F-1 `j`/`k` dead in the card lists (shared `MOVE_KEYS` in `tui/widgets/_keys.py`), F-2 Help said `?` hides the help, F-3 a stack trace on stderr with an unwritable data folder (`log_to_file` installs a `NullHandler`). Help snapshots updated, text only.
+- Reviewer: tightened the unit test of the `NullHandler` (exactly one added). The executor's scratch `tests/live/test_probe_tmp.py` (docstring only) was left untracked, not committed: delete it.
+- Warning for T-12.4: the live suite now takes about 4 minutes (two real builds more in the journeys).
+- make check green (2565 passed); make live and `pytest -m macos_live` 1545 passed.

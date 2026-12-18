@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import ClassVar
 
 from rich.text import Text
 from textual import on
+from textual.binding import BindingType
 from textual.message import Message
 from textual.widgets import OptionList
 from textual.widgets.option_list import Option
+
+from leva.tui.widgets._keys import MOVE_KEYS
 
 
 def no_entry_message(name: str) -> str:
@@ -21,6 +25,8 @@ class RelatedList(OptionList):
 
     Names are not checked against the index: a related name may have no entry on this Mac.
     """
+
+    BINDINGS: ClassVar[list[BindingType]] = [*MOVE_KEYS]
 
     class Opened(Message):
         """A related command was chosen with Enter or a click."""

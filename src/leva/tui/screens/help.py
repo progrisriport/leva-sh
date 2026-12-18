@@ -23,7 +23,7 @@ KEY_GROUPS: Final[tuple[KeyGroup, ...]] = (
         "global",
         (
             ("/", "focus search"),
-            ("?", "show or hide this help"),
+            ("?", "show this help"),
             ("a", "about, licences"),
             ("Esc", "back, close"),
             ("q", "quit (not in text fields)"),
@@ -46,7 +46,7 @@ KEY_GROUPS: Final[tuple[KeyGroup, ...]] = (
             ("1-5", "switch tab"),
             ("h l  ← →", "previous, next tab"),
             ("m", "manual tab"),
-            ("↑↓", "select an example"),
+            ("↑↓  j k", "move the selection"),
             ("pgup pgdn  g G", "scroll the overview"),
             ("c  Enter", "copy the selected example"),
             ("Enter", "open the subcommand or related command"),

@@ -248,7 +248,30 @@ def test_log_to_file_without_a_writable_directory_yields_none(tmp_path: Path) ->
 
     with log_to_file(blocker) as path:
         assert path is None
-        assert logger.handlers == before
+        added = [h for h in logger.handlers if h not in before]
+        assert [type(h) for h in added] == [logging.NullHandler]
+
+    assert logger.handlers == before
+
+
+def test_log_to_file_stays_silent_when_the_log_directory_cannot_be_created(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # In the real process the root logger has no handler: a record that finds none is printed,
+    # with its traceback, by the stdlib's last-resort handler on stderr. Pytest's own handlers
+    # on the root logger would hide that.
+    monkeypatch.setattr(logging.getLogger(), "handlers", [])
+    blocker = tmp_path / "blocker"
+    blocker.write_text("a file, not a directory", encoding="utf-8")
+
+    with log_to_file(blocker):
+        try:
+            raise ValueError("lost")
+        except ValueError:
+            logging.getLogger("leva.cli").error("failed", exc_info=True)
+
+    captured = capsys.readouterr()
+    assert (captured.out, captured.err) == ("", "")
 
 
 def test_log_to_file_never_writes_to_stderr_when_the_log_file_cannot_be_opened(
