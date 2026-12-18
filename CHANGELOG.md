@@ -9,10 +9,10 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
-## [0.1.0] - not released yet
+## [0.1.0] - 2026-12-18
 
-The date is set when the release is published. Until then 0.1.0 is installed from source (see
-`README.md`); there is no package on PyPI or Homebrew.
+First release. It is installed from source (see `README.md`); there is no package on PyPI or
+Homebrew.
 
 ### Added
 

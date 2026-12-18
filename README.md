@@ -144,7 +144,7 @@ Run `leva --rebuild` after a change.
 
 ## Status
 
-Version 0.1.0, not released yet: complete and usable from source.
+Version 0.1.0, released on 2026-12-18 and installed from source.
 Last updated 2026-12-18.
 
 - 236 curated commands with 1436 examples, all verified: 63% by running them in a

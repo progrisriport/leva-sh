@@ -1,5 +1,3 @@
-> **Draft.** Not published. The user decides if and when to turn it into a GitHub release.
-
 # Leva 0.1.0
 
 *Less effort, more thought.*

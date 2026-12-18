@@ -753,3 +753,7 @@
 - Step 5 (`--rebuild`, `doctor`) measured through `tests/live/test_cli_live.py` (temp `HOME`: 3412 entries, 234 curated, no `bun`/`uv`); real home 3417 entries, 236 curated. README says "about 3400", the release notes quote both.
 - Warning: the index fingerprint does not include the code, so an index built before R-1 (the user's install of 2026-12-15) keeps the prose builtins until `leva --rebuild` or `r` twice; `make verify` also reuses a fresh `.cache/leva/index.db` (use `uv run python -m tools.build_index --out .cache/leva/index.db --force`).
 - Reviewer reran: make check 2586 passed, coverage gate passed; `uv run pytest -m macos_live -q` and `make live` 1545 passed each; `make py311` 2586 passed; gold set 0.96 (same two misses).
+
+## 2026-12-18T15:27:25+01:00 release 0.1.0 — DONE
+- Interactive session. The user approved the release: tag v0.1.0 and a GitHub release from docs/release-notes-0.1.0.md. README, CHANGELOG and notes no longer say "not released". No PyPI, no Homebrew (D-081).
+- Open: Phase 13 (git cards), T-8.11, the [USER] tasks.
