@@ -1029,7 +1029,7 @@ Rules of this phase (user, 2026-12-17): only fixes, content and documentation; n
   - Try the README installation: `git clone --no-local . <tmp>/leva-sh`, then `env UV_TOOL_DIR=<tmp>/tools UV_TOOL_BIN_DIR=<tmp>/bin uv tool install <tmp>/leva-sh`; with a temporary `LEVA_HOME` run that `<tmp>/bin/leva` with `--version`, `--rebuild`, `doctor` and `--about`; then the update and uninstall of the README with the same variables. `uv tool list` without the variables must be the same before and after.
 - Accept: the installation steps pass, with their output in the commit body; `make check`.
 
-- [ ] T-12.R Release gate
+- [x] T-12.R Release gate
 - Refs: T-FINAL steps 1–8; PRD §7
 - Files: `docs/design/leva-sh/reviews/final.md`, `docs/design/leva-sh/reviews/phase-12.md`; fixes of findings.
 - Steps:

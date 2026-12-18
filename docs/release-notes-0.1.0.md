@@ -33,8 +33,8 @@ There is no package on PyPI or Homebrew yet. If something looks wrong, run `leva
 
 ## First launch
 
-The first launch builds the index of the commands of this Mac. It took 8.6 s to 12.0 s on the
-development Mac (3438 entries) and the index takes 55 MB of disk. It is rebuilt with
+The first launch builds the index of the commands of this Mac. It took 9.4 s to 12.0 s on the
+development Mac (3412 to 3417 entries) and the index takes 55 MB of disk. It is rebuilt with
 `leva --rebuild` or by pressing `r` twice; do one of them after a change of `config.toml`. When
 the programs or man pages of the Mac change, the home screen says `system changed: press r twice
 to rebuild`. Later launches start in about a quarter of a second.
@@ -49,7 +49,8 @@ and `uv`; to copy, `pbcopy`. Nothing leaves your Mac.
 
 Measured on the development Mac (macOS 27.3, Apple Silicon) on 2026-12-18.
 
-- 3438 commands indexed, of which 236 have a curated card with 1436 examples.
+- 3417 commands indexed, of which 236 have a curated card with 1436 examples (3412 and 234 when
+  the home folder has no `bun` and no `uv`: a card exists only for an installed command).
 - Every curated example is verified: 62.5% (898) by running it in a sandbox, 37.5% (538) against
   the manual, or only by name when the tool has no manual (docker, npm). No example is skipped.
 - 50 "I forgot the command" queries: the right command is among the first three results 48 times
@@ -67,8 +68,6 @@ Measured on the development Mac (macOS 27.3, Apple Silicon) on 2026-12-18.
   chmod do`); the name alone finds it. Two gold queries miss the top three: `which macos version
   do i have` (`sw_vers`) and `how long has the computer been on` (`uptime`).
 - `local` has no card of its own.
-- Some words of the prose of the zsh and bash man pages are indexed as shell builtins (`to`,
-  `of`, `All`), so a search for those words finds a card that is not a command.
 - The cards of the Java tools (`java`, `javac`, `jar`, ...) need a JDK; macOS has no Java of its
   own. Their examples were run with one.
 - Tools in your home folder are indexed only from `~/.local/bin`, `~/.bun/bin` and `~/.cargo/bin`;
@@ -84,6 +83,9 @@ Measured on the development Mac (macOS 27.3, Apple Silicon) on 2026-12-18.
   column to the right; the preview of the highlighted result paints its first example in bold
   accent as if it were selected; the About screen shows the tldr attribution as plain Markdown
   text; `[ ]` stays in the footer of the Manual tab when the page fits the screen.
+- Two small points of the code with no effect on this Mac: the summary taken from a tldr page is
+  cut at `e.g.` when a capital follows (no installed command has such a page), and the test for a
+  loose match compares two weights with `==`, which is only right while they differ.
 - Leva has been installed on the development Mac only since 2026-12-15, so it has not had two
   weeks of daily use yet.
 

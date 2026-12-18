@@ -149,7 +149,8 @@ Last updated 2026-12-18.
 
 - 236 curated commands with 1436 examples, all verified: 63% by running them in a
   sandbox, the rest against the manual, or only by name when the tool has none.
-- 3438 commands indexed on the development Mac (macOS 27).
+- About 3400 commands indexed on the development Mac (macOS 27): 3417 with the home folder
+  of the developer, 3412 with an empty one.
 - 50 "I forgot the command" queries: the right one is in the first three results
   48 times. Five cards were tuned on queries that had failed; on 30 other queries,
   not used for tuning, it was 27 times.

@@ -52,8 +52,6 @@ The date is set when the release is published. Until then 0.1.0 is installed fro
   the name alone (`chmod`) finds it.
 - Two of the 50 queries of the gold set miss the top three: `which macos version do i have` and
   `how long has the computer been on`.
-- Some words of the prose of the zsh and bash man pages are indexed as shell builtins (`to`, `of`,
-  `All`).
 - At the smallest size (60x12) the card has no room for its examples.
 - The colours are made for dark terminals; on a white background the text and the accent are hard
   to read.

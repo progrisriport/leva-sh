@@ -746,3 +746,10 @@
 - README screenshots (05063d7) already show the D-082 screen; kept. CONTENT-GUIDE unchanged (no fact changed in Phase 12).
 - For T-13.x: the curated counts live in README, CHANGELOG and the release notes (three places).
 - make check green (2573 passed); `tests/unit/test_readme.py` 8 passed.
+
+## 2026-12-18T05:49:27+01:00 T-12.R Release gate — DONE
+- `final.md` has `## Release gate 0.1.0 (2026-12-18)`: steps table, PRD §7 table, coverage line, open list, `Verdict: 0.1.0 can be released: yes` (source-only, D-081) after the user runs step 7 (design-system diff; reading the external file is denied in the loop). `phase-12.md` has the T-12.R section (RC 1-10, R-1..R-5).
+- R-1 fixed T-12.4 F-10: `manparse.extract_builtins` drops wrapped prose and synopsis continuation lines and keeps only names shaped `[a-z][a-z0-9_-]*` or `. : [ -`; live index 178 -> 157 builtin rows, the 21 removed are all non-commands, no real builtin lost (reviewer checked a forced rebuild). Six new unit tests, failing first.
+- Step 5 (`--rebuild`, `doctor`) measured through `tests/live/test_cli_live.py` (temp `HOME`: 3412 entries, 234 curated, no `bun`/`uv`); real home 3417 entries, 236 curated. README says "about 3400", the release notes quote both.
+- Warning: the index fingerprint does not include the code, so an index built before R-1 (the user's install of 2026-12-15) keeps the prose builtins until `leva --rebuild` or `r` twice; `make verify` also reuses a fresh `.cache/leva/index.db` (use `uv run python -m tools.build_index --out .cache/leva/index.db --force`).
+- Reviewer reran: make check 2586 passed, coverage gate passed; `uv run pytest -m macos_live -q` and `make live` 1545 passed each; `make py311` 2586 passed; gold set 0.96 (same two misses).

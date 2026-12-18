@@ -62,3 +62,49 @@ what the decisions already say.
 - `uv run pytest -m macos_live -q -o log_cli=true --log-cli-level=INFO`: 1471 passed; gold set 50 queries, top-3 share 0.96 (48 of 50, same two misses as before).
 - `uv run python -m tools.build_index --out .cache/leva/index.db` for F-4 (3438 entries, 236 curated, 1 skipped).
 - Reviewer (Opus): `make check` green (2559 passed, coverage gate passed); `make live` and `uv run pytest -m macos_live -q` 1471 passed each.
+
+## T-12.R Release gate
+
+- Date: 2026-12-18 · Scope: `git diff 9156cd9..HEAD` (55 files: code, tests, snapshots, docs and YAML) · Reviewer: Ralph executor (Sonnet), checked by the reviewer (Opus)
+- Read: every line of the code and test diff (`src/leva` without the YAML, `tests/unit`, `tests/tui`, the snapshots by their `git diff`, `tests/live/test_journeys_live.py` for sleeps, skips and ignores); for the docs, the numbers of README, CHANGELOG, release notes and `final.md` against what the gates printed.
+
+### RC checklist
+
+| # | Item | Verdict |
+|---|---|---|
+| 1 | Public API matches DITS + DECISIONS | ok. No public signature changed in Phase 12; `tui.widgets._keys.MOVE_KEYS` is a private module. `extract_builtins` keeps its signature; its post condition (the names of builtins) is now true (R-1) |
+| 2 | Docstrings | ok. `log_to_file`, `origin_of_file`, `check_action`, `_fit_tabs`, `_synopsis_terms` and `_name_of` say what they do and why |
+| 3 | `LevaError` boundary, `from exc` | ok. The new `except` clause (`origin_of_file`) returns a value and never raises across a package |
+| 4 | No global mutable state, injected env | ok. `MOVE_KEYS`, `_NAME`, `_SYMBOL_NAMES` and `_PROSE` are immutable constants; `os.environ` stays in `cli` |
+| 5 | C901 <= 10, no duplication, naming | ok (`ruff check` clean). `MOVE_KEYS` removed the `j`/`k` duplication between five lists; `_TAB_PADDING = 2` repeats the default padding of a Textual `Tab` (one line in `leva.tcss`, `CardView.-tight`) |
+| 6 | Tests meaningful, deterministic | ok. No `sleep` in the diff; `pilot.pause()` only. `tests/live/test_journeys_live.py` has four data-dependent `pytest.skip` (each with a reason); none was taken: `1545 passed`, no skipped test. See R-2 |
+| 7 | Coverage gates | ok: overall 99.3 %, tui 98.0 %, store 99.4 %, cli 99.3 %, verify 99.6 %, every other package 100 % (`tools/coverage_gate.py`) |
+| 8 | No `Any` in public APIs, no unjustified `cast` | ok. The `# type: ignore` and `# noqa` of the journeys test carry a code and a reason |
+| 9 | Layers and arch tests | ok: `make check` runs `lint-imports` and the arch tests |
+| 10 | Docs consistent | fixed. The release notes, README and CHANGELOG quoted 3438 entries and a known limit about builtins; R-1 and R-3 corrected them. `final.md` says what was and was not run (R-4) |
+
+### Findings
+
+| # | file:line | finding | severity | fix or reason |
+|---|---|---|---|---|
+| R-1 | `src/leva/manparse/_builtins.py` (`_synopsis_terms`, `_name_of`) | (T-12.4 F-10.) `extract_builtins` took the first token of every term line of a definition item. In zshbuiltins(1) and bash(1) the introductory prose of the section is read as definition items, and a wrapped synopsis gives its continuation line as a term: `All`, `Some`, `Typically,`, `Unless`, `accepting`, `arguments`, `behaviour`, `confusion`, `entries;`, `letter`, `of`, `options.`, `processing.`, `that`, `to`, `{1..9}'` (prose), `]`, `delim]`, `wordlist]` (continuations) and `job` (the argument line `job ... &` of `bg`, `fg`, `disown`): 21 of the 178 builtin rows of the index. A search for `to` or `of` found a card that said `[bash builtin]` | medium (a real defect of the index, not taste) | fixed with three rules: a term line with a backtick or an apostrophe, or that ends a sentence (`word.`, `;`, `,`), is prose, and so is the line before it (a wrapped sentence); a line that comes while a `[` of the line before is still open is a continuation; a name must be a symbol (`. : [ -`) or `[a-z][a-z0-9_-]*` and must not be followed by `...`. Tests failed first (`assert ['Some', 'avoid', ..., 'real'] == ['real']`); six new tests (13 cases) in `tests/unit/test_manparse_builtins.py`. Checked against the real pages: every name found in zshbuiltins(1) and bash(1) is a command, and no real builtin of the old index is missing. After the fix the live index has `builtins=157` |
+| R-2 | `tests/live/test_journeys_live.py:156,423,738,1095` | Four `pytest.skip` for a Mac that has no entry of some kind, no weak result for the candidate queries, no related command, or a man-only pick with examples | low | not changed: the skip depends on the data of the Mac, the reason is in the message, and a skip would show in the count (`1545 passed`, none skipped). Same pattern as `test_ingest_live.py` |
+| R-3 | `README.md`, `CHANGELOG.md`, `docs/release-notes-0.1.0.md` | Numbers that no run reproduces: `3438 entries` and `8.6 s to 12.0 s` (T-12.5), `236 of 3438 have a curated card`; the live CLI test reports 3412 entries and 234 curated, the live suite 3417 and 236; a known limit about prose builtins that R-1 removes | medium (RC 10) | fixed: README "about 3400 commands (3417 with the developer's home, 3412 with an empty one)"; release notes "3417 commands ... 3412 and 234 when the home has no `bun` and no `uv`", "9.4 s to 12.0 s", the builtin limit removed (also from CHANGELOG). The two cards missing in the CLI test are `bun` and `uv`: that test runs with a temporary `HOME`, so `~/.bun/bin` and `~/.local/bin` (D-084) are not scanned (a listing of the three user bin folders shows only `bun`, `uv` and `uvx`; the live suite builds with the real home and attaches 236 of 236, `test_every_curated_command_is_attached_to_an_entry`). T-12.1 F-4 and F-8, open and not in the release notes, are now one known limit there |
+| R-4 | `docs/design/leva-sh/reviews/final.md` | Step 7 (the design system diff) cannot run in the loop (reading the external file is not allowed) | medium (a step not run is not a pass) | recorded as `not run in the loop`, with the exact command for the user, in the steps table, in Open and in the verdict |
+| R-5 | `docs/design/leva-sh/reviews/usability-0.1.0.md` | F-10 still said `open` | low | marked fixed in T-12.R |
+
+### Decisions
+
+None. R-1 makes the code do what DITS gives for `extract_builtins` (the names of the builtins) and D-043 (the section lists builtins); no decision is refined, so DECISIONS.md is unchanged.
+
+### Commands run
+
+- `make check` before the work: green (2573 passed). After the work: `uv run ruff format .`, `make check` green: `2586 passed, 1545 deselected`, 24 snapshots passed, coverage gate passed.
+- Failing first: `uv run pytest tests/unit/test_manparse_builtins.py -q -x` (`assert ['Some', 'avo..., 'real', ...] == ['real']`); then 48 passed.
+- `make live`: `1545 passed, 2586 deselected in 238.37s`. `uv run pytest -m macos_live -q`: `1545 passed, 2586 deselected in 238.91s`. `make py311`: `2586 passed, 1545 deselected in 160.78s`.
+- `uv run pytest -m integration tests/integration/test_packaging.py -q`: 15 passed. `uv run leva --version`: `leva 0.1.0 (content 083d9e32b3d7)`; `uv run leva --help` printed the usage.
+- `uv run pytest -m macos_live tests/live/test_cli_live.py -q -o log_cli=true --log-cli-level=INFO`: 10 passed; `3412 entries, 234 curated, 3 skipped in 12.0s`; every `doctor` line `ok`. `tests/live/test_ingest_live.py` with the log on: `entries=3417 man_pages=2783 skipped=1 curated=236 seconds=9.43`, `builtins=157`.
+- `make verify CMD=ls`: 8 passed; `--stats`: 1436 examples, exec 898 (62.5%), static 538 (37.5%), skip 0 (0.0%); `du -h .cache/leva/index.db`: `55M`.
+- Gold set (`-m macos_live tests/live/test_gold_set.py`; the form without `-m macos_live` deselects it): `top-3 share 0.96`, the two known misses.
+- `uv run python -m tools.bench_startup`: median 246 ms, min 220 ms, max 248 ms. `uv build` into a temporary folder: wheel 1.1M, sdist 2.2M.
+- Denied by the loop and not run: `leva --rebuild` and `leva doctor` as shell commands (measured through the live CLI test instead) and the design system diff (step 7).

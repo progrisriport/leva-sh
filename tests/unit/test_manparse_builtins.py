@@ -232,3 +232,75 @@ def test_builtin_doc_invariants(kwargs: dict[str, str]) -> None:
 
 def test_builtin_doc_accepts_a_200_char_summary() -> None:
     assert len(BuiltinDoc("cd", "cd", "x" * 200, "x" * 200).summary) == 200
+
+
+def _names(*lines: str) -> list[str]:
+    return [doc.name for doc in extract_builtins(_page(("SHELL BUILTIN COMMANDS", lines)))]
+
+
+def test_prose_lines_wrapped_as_terms_are_not_builtins() -> None:
+    names = _names(
+        "Some shell builtin commands take options as described in individual",
+        "entries; these are often referred to as `flags' to",
+        "avoid confusion with shell options.",
+        "        In this introductory section, `option' means a flag.",
+        "",
+        "that take an argument accept it either immediately following the option",
+        "letter or after white space, for example `print -C3 {1..9}' or",
+        "equivalent.",
+        "        Arguments to options are not the same as arguments.",
+        "",
+        "real [ -x ] name",
+        "        Does the real thing.",
+    )
+
+    assert names == ["real"]
+
+
+def test_a_prose_line_does_not_hide_the_term_after_it() -> None:
+    names = _names(
+        "Unless otherwise noted, each builtin documented here accepts",
+        "options.",
+        ": [arguments]",
+        "        No effect.",
+    )
+
+    assert names == [":"]
+
+
+@pytest.mark.parametrize(
+    "name", ["All", "Typically,", "delim]", "]", "options.", "{1..9}'", "9lives", "a.b"]
+)
+def test_a_term_that_is_not_shaped_like_a_name_is_skipped(name: str) -> None:
+    assert _names(f"{name} words", "        Text.") == []
+
+
+def test_a_wrapped_synopsis_does_not_add_names() -> None:
+    names = _names(
+        "read [-ers] [-u fd] [-t timeout] [-d",
+        "delim] [name ...]",
+        "        One line is read.",
+    )
+
+    assert names == ["read"]
+
+
+def test_a_job_argument_line_is_not_a_builtin() -> None:
+    names = _names("bg [ job ... ]", "job ... &", "        Put each job in the background.")
+
+    assert names == ["bg"]
+
+
+def test_symbol_and_lowercase_names_are_kept() -> None:
+    names = _names(
+        "- simple",
+        "        Precommand.",
+        "",
+        "[ expr ]",
+        "        Test.",
+        "",
+        "zle-x_1 w",
+        "        Z.",
+    )
+
+    assert names == ["-", "[", "zle-x_1"]
